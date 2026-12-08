@@ -1,15 +1,9 @@
 {
-  "lastRun": "2026-12-08T11:29:21.361Z",
+  "lastRun": "2026-12-08T22:10:44.278Z",
   "result": "ok",
   "failingStep": null,
   "error": null,
-  "lastSuccess": "2026-12-08T11:29:21.361Z",
+  "lastSuccess": "2026-12-08T22:10:44.278Z",
   "failingSince": null,
-  "runId": "48050152854",
-  "pending": [
-    "0022601212",
-    "0022601213",
-    "0022601214",
-    "0022601215"
-  ]
+  "runId": "48173396942"
 }
