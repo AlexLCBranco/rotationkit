@@ -45,6 +45,121 @@ He left the "how" open; this design is Claude's (the site already knows, per gam
 - Works at phone width with no sideways scroll.
 **Tests:** unit: squares and the "out last N" / "back N" tag for: played all, missed the middle two, missed the latest two, traded in mid-sample (games before the trade are not "out"); e2e: MEM last 5 shows Ty Jerome with 3 filled and 2 crossed squares, and hover names the dates; the player page lists the missed games.
 
+### RK-22 — One team picker: a button that opens all 30 teams by division
+**In short:** Instead of a long strip of team chips that scrolls sideways, each page has one button showing the chosen team; pressing it opens all 30 teams at once, grouped by division.
+**Batch:** C
+From the owner, 2026-12-14, after Claude's live review of the site (1440 px and 390 px): "put everything in man". First suggested for Averages only ("replace both with calendarkit's division-panel team picker, on one line"); the review found the same strip on Games and Leaders too. The design below is Claude's.
+Seen live: the strip (`PageRows.tsx`, used by `GameView.tsx`, `TeamView.tsx`, `LeadersView.tsx`) shows 4 of 30 teams at 390 px and about 10 at 1440 px; Averages stacks two strips (TEAM and VERSUS), each with its own scrollbar.
+- One control, the same on Games, Averages (TEAM and VERSUS) and Leaders: a button with the team's logo and full name ("Atlanta Hawks"); Leaders' button can also say "All teams", the VERSUS button "No matchup".
+- Pressing it opens a panel with all 30 teams, East and West side by side, one block per division, logo + three letters + name. Nothing in the panel scrolls sideways. Desktop: the panel hangs under the button. Phone: it fills the screen, one conference under the other.
+- Typing while the panel is open narrows the teams ("bos", "celtics"); Enter picks the first; Esc or a click or tap outside closes it. The chosen team is highlighted. Arrow keys move between teams.
+- On Averages, TEAM and VERSUS sit on one line as two buttons with "vs" between them; the VERSUS panel has "No matchup" on top.
+- The team-strip chips are removed everywhere; no `<select>` is added (RK-8's rule). Addresses and what a pick does stay exactly as today.
+- Build the panel as one component: RK-20's start page will reuse it.
+**Tests:** e2e desktop + phone: Games, Averages and Leaders have no sideways-scrolling team strip; the panel shows 30 teams in 6 division blocks with no scroll inside it at 1280 px, and no sideways scroll at 390 px; picking BOS on each page lands on the same address a chip click gave before; typing "bos" + Enter picks Boston; Esc closes; Averages shows TEAM and VERSUS on one line at 1280 px.
+
+### RK-23 — Row labels say what they are: SEASON and VIEW
+**In short:** The small labels "WHAT" and "HOW" at the top of each page become "SEASON" and "VIEW".
+**Batch:** C
+From the owner, 2026-12-14: "put everything in man" (Claude's review, point 10: the labels say nothing).
+- "WHAT" → "SEASON" (it sits next to 2026-27 | 2025-26). "HOW" → "VIEW" (Whole game | 4th quarter; Minutes & points | Full 4th quarters). "TEAM", "VERSUS" and "DAY" stay.
+- Same change in the breadcrumb, the help page and anywhere else the two words name these rows.
+**Tests:** e2e: no page shows a row label "WHAT" or "HOW"; "SEASON" and "VIEW" are there on Games, By day, Averages and Leaders, desktop and phone.
+
+### RK-24 — The chart comes first: filters, legends and settings fold away
+**In short:** On a phone the rotation chart is on the first screen instead of two thumbs down; explanations move behind the "?" and the chart's switches behind one settings button.
+**Batch:** C
+From the owner, 2026-12-14: "put everything in man" (Claude's review, point 1, the worst problem found). The design below is Claude's.
+Seen live at 390 × 844: the first player row of the game chart starts about 700 px down, on Averages about 620 px. Before it come: season, view, games button, team strip, score, tags, three checkboxes, Readout, two hint lines, the foul legend (two lines).
+- Phone, Averages and player page: the filter groups (Last 5 / 10 / Season, All / Home / Away, rest, Hide blowout time, All games / With / Without) fold into ONE line that says the current choice in words ("Last 5 · All games · Any rest") with "Change" next to it; pressing it opens the same chips as today, and it folds again after a pick. Desktop: the filters stay open as today (desktop shows more, never less).
+- Game page, desktop and phone: "Foul trouble colors", "Usual", "Compact (both teams)" and Readout's options live in one "⚙ Settings" button (the Readout button becomes it). Same options, same saved choices.
+- Legends and hints leave the page flow on phone and go behind the "?" that already sits next to each term: the foul-trouble legend, the typical-rotation legend, "Hover a row…" / "Tap a row…", "What is a bar?". On desktop they shrink to one line each, under the chart instead of above it.
+- Nothing is removed: every option and every explanation is still one tap away.
+- Target: at 390 × 844 the first player row starts no lower than 480 px on the game page and 400 px on Averages.
+**Tests:** e2e phone: first chart row's top ≤ 480 px on a game page and ≤ 400 px on Averages (default filters); the filter line names the current choice and changes after picking "Last 10"; every option of the old toolbar is reachable from ⚙ Settings and keeps its saved value after a reload. e2e desktop: Averages filters are visible without a click; no legend sits between the page title and the chart.
+
+### RK-25 — Games list: one line per game, every tag in its own place, nothing cut
+**In short:** In a team's list of games every row has the same height, each kind of tag always sits in the same column, and no tag is cut with "…".
+**Batch:** D
+From the owner, 2026-12-14: "The schedule tags are cut with '…' ('B2…', '7in11 · …', 'NBA …'). I hate '…'. Suggested: fixed slots or a second line." Confirmed live, plus rows of different heights (tags stack one to three high, desktop and phone); then "put everything in man".
+- Dates lose the year: "Oct 21", not "10/21/2026" (the list is one season; the season is named above it). That width goes to the tags.
+- Fixed columns after the score, each as wide as its widest tag in that list: back-to-back ("B2B 1" / "B2B 2"), busy stretch ("7in11 · 3rd"), TV / Cup ("NBA TV", "Amazon", "CUP", "CUP KO"), rest days. An empty slot stays empty, so tags line up down the list.
+- A game with two tags of the same kind (seen: "Amazon" + "CUP KO") shows both side by side in that column; the column is sized for it.
+- Desktop: one line per row, always. Phone: date, opponent and score on line one; all tags on line two, in the same order, for every row (rows with no tag keep line one only).
+- Dragging the list narrower hides whole columns from the right (rest days, then TV / Cup, then stretch, then back-to-back); a tag is whole or absent, never cut. This replaces "badges cut with '…'" in the list.
+- Fits with RK-18 (newest first) and RK-19 (pop-up colours): only the row layout changes here.
+**Tests:** e2e desktop: every finished-game row of ATL 2026-27 has the same height; no element in the list has cut text (scrollWidth > clientWidth with text-overflow ellipsis); the "B2B" tags share one left edge, the stretch tags another; at the narrowest width no tag is partly shown. e2e phone: rows are one or two lines, never three; no sideways scroll.
+
+### RK-26 — Tag explanations in the games list move behind the "?"
+**In short:** The three lines that explain B2B and 3in4 above a team's list of games become one small "?" that opens them.
+**Batch:** D
+From the owner, 2026-12-14: "put everything in man" (Claude's review, point 11: the legend costs three lines on every visit).
+- Above the games list: the opponent box and one "? What do the tags mean" link. Pressing it opens the same explanations (hover pop-up on desktop, tap on phone, like the other "?"), with a link to the help page's "Schedule tags" part.
+- By day's three legend lines get the same treatment.
+**Tests:** e2e desktop + phone: the games list's first row starts at most 60 px under the opponent box; the "?" opens text naming B2B 1, B2B 2 and the busy stretch; By day shows its first game card at most 200 px from the top at 390 px.
+
+### RK-27 — Phone: the game's title line is tidy
+**In short:** On a phone the line with the two teams and the score no longer starts its second line with a stray dot, and both team logos are the same size.
+**Batch:** D
+From the owner, 2026-12-14: "put everything in man" (Claude's review, point 12).
+Seen live at 390 px on ATL @ POR, Dec 12 2026: the date wraps to its own line and starts with "· "; Portland's logo draws as a large wordmark, bigger than Atlanta's.
+- When the date and "Final" wrap under the score they start with the date, no leading "·".
+- Both logos in the title are drawn in the same square box as the list's logos, whatever the picture's shape.
+**Tests:** e2e phone: on that game the title's second line does not start with "·"; both title logos have the same width and height. Run the logo check over all 30 teams' latest games.
+
+### RK-28 — No cut text anywhere
+**In short:** Nothing on the site ends in "…" any more: long names, tags and the path at the top are shown whole.
+**Batch:** E
+From the owner, 2026-12-14: "No '…' cut text"; "I hate '…'"; then "put everything in man". The games list is RK-25; this is every other place found live.
+- Player names on the game chart and Averages (seen: "Nickeil Alexande…" at 1440 px): desktop sizes the name column to the longest name on that page; phone wraps to a second line (as it already does for "Alexander-Walker").
+- By day cards on phone (seen: "Shai Gilgeous-Ale…"): the name wraps to a second line; the five rows of the two teams stay level with each other.
+- Player page game rows (seen: a tag followed by "…" on Dec 8 vs BOS and Dec 4 vs PHI): every tag of the game is shown; desktop widens the column, phone puts tags on a second line.
+- Path at the top on phone (seen: "Dec 12 · ATL @ P…" and "Whole ga…"): it shows as many parts as fit whole, dropping the earliest first; the last part always shows whole; no part is cut.
+- A guard for the future: a test that fails when any text on a page is cut.
+**Tests:** e2e desktop + phone, on every route the route screenshots already visit: no element has cut text (text-overflow ellipsis with scrollWidth > clientWidth); the ATL game with Nickeil Alexander-Walker shows his full name at 1280 px; no page scrolls sideways at 390 px.
+
+### RK-29 — Names and dates look the same everywhere
+**In short:** A player is written the same way on every chart and table of a page, and a date is written the same way across the site.
+**Batch:** E
+From the owner, 2026-12-14: "put everything in man" (Claude's review, point 9); "Alignment matters".
+Seen live: Averages writes "Jalen Johnson" with a photo in Typical stints but "Johnson" in Heat map, Game by game, "Minutes & fouls" and Closers (the tables with no photo). Dates come as "10/21/2026" (games list), "Dec 12" (player page, Game by game) and "13/12/2026" (By day's date box, which follows the browser's language).
+- Desktop: photo + full name in every chart and table that lists players. Phone: last name (two lines when long), photo where the row has room; the same choice for every table of a page.
+- Dates: "Dec 12" inside a season's pages; "Dec 12, 2026" where the year is needed (page titles, By day). Never numbers only.
+- By day's date box shows "Sat · Dec 12, 2026" in the site's own words, the same in every browser; pressing it still opens the calendar to pick a day.
+**Tests:** unit: the one date formatter gives "Dec 12" and "Dec 12, 2026". e2e desktop: on Averages every player cell in the three tabs and both tables has a photo and the full name; e2e with the browser set to pt-BR: By day's date reads "Dec 13, 2026", not "13/12/2026"; no page shows a date like "10/21/2026".
+
+### RK-30 — Player page starts with the player
+**In short:** A player's page opens with his photo, his name in big letters and his team at the very top, and on a phone the numbers on his bars no longer run into each other.
+**Batch:** F
+From the owner, 2026-12-14: "put everything in man" (Claude's review, point 6).
+Seen live: his name is small text on the readout line, under the filters; at 390 px it comes after the roster fold, four filter groups and two sentences. On phone, stint labels are drawn outside their bars and on top of each other (Jalen Johnson, 2026-27: "16:23", "17:53", "14:39").
+- Top of the page, above the filters: photo, full name as the page's heading, team logo + name (a link to the team's Averages), and the team switch for a player with several teams. The readout line keeps only the readout.
+- Phone: a label is drawn only when it fits inside its own bar; otherwise it is left out and a tap on the bar shows it. No label touches another label or lies outside its bar.
+- The menu place stays as today (the page sits under Averages).
+**Tests:** e2e desktop + phone: the page's first heading is the player's full name and sits above the first filter; phone: on Jalen Johnson 2026-27 no two stint labels overlap and each label's box is inside its bar's box.
+
+### RK-31 — "When he sits" in plain words, one box per quarter
+**In short:** The long line of codes that says when a player usually rests becomes four small boxes, one per quarter, that anyone can read.
+**Batch:** F
+From the owner, 2026-12-14: "put everything in man" (Claude's review, point 5). The design below is Claude's.
+Seen live: Averages' "When he sits" column reads "Q1 out ~2:50 (21) · Q1 in ~1:10 (4) · Q2 in ~8:10 (20) · …" and scrolls sideways inside the table even at 1440 px; the player page prints the same sentence.
+- Four columns Q1 to Q4 under one heading "First change (usual clock)". A cell shows "sits 2:50" (he usually leaves the court for the first time with 2:50 left) and / or "in 8:10" (he usually comes in with 8:10 left), one per line; an empty cell is "—".
+- Hover or tap a cell: the full sentence with the count, from the same numbers as today: "In 21 of 24 games he first sat down with about 2:50 left in the 1st quarter."
+- Same rule as today for what is shown (`sitPattern`: seen in at least 3 games). No number changes, only how it is written.
+- The player page shows the same four boxes instead of the sentence.
+- The table no longer scrolls sideways at 1280 px.
+**Tests:** unit: cells for a starter, a bench player and a player with nothing to show. e2e: Averages ATL season, the "Minutes & fouls" table has no sideways scroll at 1280 px, no cell contains "~" or "(21)"; hover on a cell gives the full sentence; phone: no page-level sideways scroll.
+
+### RK-32 — Desktop: the two narrow tables use the empty half of the screen
+**In short:** On a computer the "Full 4th quarters" list runs in two columns, and the Closers table gets the list of close games next to it.
+**Batch:** F
+From the owner, 2026-12-14: "Desktop should use its space: more detail on desktop, never less"; then "put everything in man" (Claude's review, point 7). The design below is Claude's.
+Seen live at 1440 px: the Full 4th quarters leaderboard and Averages' Closers table each fill about 40% of the width; the rest is empty.
+- Full 4th quarters, 1280 px and wider: the leaderboard flows into two columns side by side (ranks continue in the second), same columns in each.
+- Closers, 1280 px and wider: beside the table, the close games it counts (the ones behind "based on N close games"), newest first: date, opponent, score, W / L, each a link to that game's 4th quarter view.
+- Phone and narrow windows: as today.
+**Tests:** e2e desktop 1280: Full 4th quarters shows two columns and rank 1 is on the left's first row; the Closers list has exactly N rows for "based on N close games" and its first link opens a `/q4/` page. Phone: one column, no sideways scroll.
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 ### RK-20 — A real start page
