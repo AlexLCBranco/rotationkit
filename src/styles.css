@@ -1071,7 +1071,12 @@ th .help-q { margin-left: 2px; }
 
 /* RK-24 (phone): the chart's first row on the first screen (game ≤ 480 px, Averages ≤ 400 px down at 390 × 844) */
 @media (max-width: 767px) {
-  .page.main-screen { padding-top: 4px; }
+  .page { padding-top: 4px; }
+  .filters-fold { margin: 2px 0 4px; }
+  .filter-line { min-height: 34px; padding-top: 2px; padding-bottom: 2px; }
+  .team-block .block-head { margin-top: 4px; }
+  .block-head .logo { width: 24px; height: 24px; }
+  .view-line .view-seg { margin-top: 2px; }
   .rk-prows { margin-top: 0; }
   .rk-prows-line { gap: 4px 12px; }
   .game-head { margin-bottom: 2px; }

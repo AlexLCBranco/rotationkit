@@ -19,6 +19,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
   A team's list of games starts with its latest game and goes back to the opener; the next 3 games to come sit just above it, dimmed.
 - RK-17 — Team logos in the leaders tables (v0.8.0)
   The Team column of By day's leaders, Leaders and Full Q4 shows the team's logo next to its three letters instead of a small colour block.
+### Internal
+- CI fix: a little less space above Averages' chart on a phone, so the RK-24 check (first row by 400 px) also passes on GitHub's runner, whose fonts sit 15 px lower
 
 ## 2026-11-24
 ### Internal
