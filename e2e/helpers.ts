@@ -82,3 +82,14 @@ export async function pickTeam(page: Page, testId: string, tri: string, tap = fa
   await (tap ? item.tap() : item.click());
   await expect(page.getByTestId(`${testId}-panel`)).toHaveCount(0);
 }
+
+/** RK-23: pages with page rows. */
+/** [page, address, has a View row] */
+export const ROW_PAGES: [string, string, boolean][] = [
+  ['Games', '/game/0022500020?t=IND&s=2025-26', true],
+  ['By day', '/games?view=day&date=2025-11-10&s=2025-26', false],
+  ['Averages', '/team/ORL?s=2025-26', false],
+  ['Leaders', '/leaders?s=2025-26', true],
+  ['Full Q4', '/fullq4?s=2025-26', true],
+  ['Player', '/player/ORL/1631094?s=2025-26', false],
+];

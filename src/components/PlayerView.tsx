@@ -137,7 +137,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
     <div className="page player-page">
       <PageRows
         line={
-          <Row label="What">
+          <Row label="Season">
             <SeasonChips seasons={seasons} season={season} onChange={(s) => go({ season: s })} />
             <SetChips season={season} value={route.filters.set ?? 'regular'} onChange={(s) => go({ filters: withSet(route.filters, s) })} />
           </Row>

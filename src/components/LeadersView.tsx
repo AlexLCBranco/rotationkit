@@ -68,12 +68,12 @@ export function LeadersView({ seasons, season, route, nav }: Props) {
       <PageRows
         line={
           <>
-            <Row label="What">
+            <Row label="Season">
               <SeasonChips seasons={seasons} season={season} onChange={(s) => set({}, undefined, s)} />
               <SetChips season={season} value={gset} onChange={(s) => nav({ ...route, season, filters: withSet(route.filters, s) })} />
             </Row>
-            <Row label="How">
-              <Switch label="How" testId="how" idPrefix="how" value="leaders" options={LEADERS_HOWS} onChange={(h) => nav(leadersHowRoute({ ...route, season }, h))} />
+            <Row label="View">
+              <Switch label="View" testId="how" idPrefix="how" value="leaders" options={LEADERS_HOWS} onChange={(h) => nav(leadersHowRoute({ ...route, season }, h))} />
             </Row>
             <Row label="Team">
               <TeamPicker team={q.only} onChange={(t) => set({ only: t || null })} label="Only this team" testId="leaders-team" none={['All teams', "Every team's players"]} />

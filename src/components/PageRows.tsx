@@ -1,6 +1,6 @@
 // RK-8: the page rows under the pinned header (NAV_PATTERN.md §2): Season as chips, never a <select>; the team as
 // one button that opens all 30 teams (RK-22, TeamPicker.tsx); View as a small switch; then the page's own controls. They scroll away with the
-// page; a page without a What or a How skips that row. Styles copied from footykit FK-65 (src/components/nav.css).
+// page; a page without a Season or a View skips that row. Styles copied from footykit FK-65 (src/components/nav.css).
 
 import type { ReactNode } from 'react';
 import { seasonHasPostseason } from '../app/data.ts';
@@ -8,7 +8,7 @@ import type { GameSet } from '../domain/gameSet.ts';
 
 export type Option<T> = [value: T, text: ReactNode, tip?: string, label?: string];
 
-/** A segmented switch (How). */
+/** A segmented switch (View). */
 export function Switch<T extends string | number>({ value, options, onChange, label, testId, idPrefix }: { value: T; options: Option<T>[]; onChange: (v: T) => void; label: string; testId?: string; idPrefix?: string }) {
   return (
     <div className="rk-switch" role="tablist" aria-label={label} data-testid={testId}>

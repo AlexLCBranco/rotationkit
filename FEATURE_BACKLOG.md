@@ -6,14 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### RK-23 — Row labels say what they are: SEASON and VIEW
-**In short:** The small labels "WHAT" and "HOW" at the top of each page become "SEASON" and "VIEW".
-**Batch:** C
-From the owner, 2026-12-14: "put everything in man" (Claude's review, point 10: the labels say nothing).
-- "WHAT" → "SEASON" (it sits next to 2026-27 | 2025-26). "HOW" → "VIEW" (Whole game | 4th quarter; Minutes & points | Full 4th quarters). "TEAM", "VERSUS" and "DAY" stay.
-- Same change in the breadcrumb, the help page and anywhere else the two words name these rows.
-**Tests:** e2e: no page shows a row label "WHAT" or "HOW"; "SEASON" and "VIEW" are there on Games, By day, Averages and Leaders, desktop and phone.
-
 ### RK-24 — The chart comes first: filters, legends and settings fold away
 **In short:** On a phone the rotation chart is on the first screen instead of two thumbs down; explanations move behind the "?" and the chart's switches behind one settings button.
 **Batch:** C

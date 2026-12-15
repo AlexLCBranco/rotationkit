@@ -55,12 +55,12 @@ export function FullQ4View({ seasons, season, route, nav }: Props) {
       <PageRows
         line={
           <>
-            <Row label="What">
+            <Row label="Season">
               <SeasonChips seasons={seasons} season={season} onChange={(s) => set({}, s)} />
               <SetChips season={season} value={gset} onChange={(s) => nav({ ...route, season, filters: withSet(route.filters, s) })} />
             </Row>
-            <Row label="How">
-              <Switch label="How" testId="how" idPrefix="how" value="fullq4" options={LEADERS_HOWS} onChange={(h) => nav(leadersHowRoute({ ...route, season }, h))} />
+            <Row label="View">
+              <Switch label="View" testId="how" idPrefix="how" value="fullq4" options={LEADERS_HOWS} onChange={(h) => nav(leadersHowRoute({ ...route, season }, h))} />
             </Row>
           </>
         }

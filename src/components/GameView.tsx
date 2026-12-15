@@ -176,11 +176,11 @@ export function GameView({ seasons, season, route, nav, rememberedTeam }: Props)
       <PageRows
         line={
           <>
-            <Row label="What">
+            <Row label="Season">
               <SeasonChips seasons={seasons} season={gameSeason} onChange={pickSeason} />
             </Row>
-            <Row label="How">
-              <Switch label="How" testId="how" idPrefix="how" value={tab} options={GAME_HOWS} onChange={(h) => nav({ ...route, game: current ?? route.game, tab: h })} />
+            <Row label="View">
+              <Switch label="View" testId="how" idPrefix="how" value={tab} options={GAME_HOWS} onChange={(h) => nav({ ...route, game: current ?? route.game, tab: h })} />
             </Row>
             <span className="game-nav" data-testid="game-nav">
                 {!listShown && (

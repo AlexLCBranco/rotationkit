@@ -59,7 +59,7 @@ export function DayView({ seasons, season, route, nav }: Props) {
       <PageRows
         line={
           <>
-            <Row label="What">
+            <Row label="Season">
               <SeasonChips seasons={seasons} season={season} onChange={(s) => set({ date: null }, s)} />
             </Row>
             {c && (

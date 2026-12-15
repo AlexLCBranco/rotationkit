@@ -117,7 +117,7 @@ test('places: each one opens, is highlighted, and the URL round-trips (reload, h
   expect(errors).toEqual([]);
 });
 
-test('What and How: every season chip, every team in the picker, every How option navigates and survives a reload', async ({ page }) => {
+test('Season, Team and View: every season chip, every team in the picker, every View option navigates and survives a reload', async ({ page }) => {
   test.setTimeout(120_000);
   const errors = trackErrors(page);
   // How: Games (whole game | 4th quarter), Leaders (minutes & points | full 4th quarters)
