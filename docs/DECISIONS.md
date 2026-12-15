@@ -488,3 +488,16 @@ Scripts route through `HTTPS_PROXY` automatically when it is set (cloud session)
   the team actually opened last, and a visitor who only looks around still has none.
 - Home's team pills (desktop) show logo + three letters, full name on hover, as in the approved mockup; the panel's
   full-name list stays for the pickers.
+
+### 2026-12-15 — GitHub "Checks" red since RK-25 (fixed in v0.15.1)
+- Locally (cloud session) every e2e test passed; on GitHub 4 failed from a10034d and 8 from d067377. Causes, found by
+  running Chrome for Testing 141 (CI's build, `RK_CHROMIUM`) with fontconfig minus Inter (CI has DejaVu Sans) and logos
+  failing after 300 ms (cdn.nba.com fails on the runners):
+  - A logo that failed took a different box than the logo: `TeamCellLogo`'s fallback 8 px + 2×5 px margin = 18 px
+    (fine in tables) but 40 px in the 30 px game title (RK-27), so the title wrapped late (layout shift 0.27–0.39) and
+    Home on a phone was 394 px wide; `TeamLogo`'s fallback was the three letters with a border, hidden in the team
+    picker button (the button shrank between two reads). Now both fallbacks are a colour square centred in exactly
+    the logo's box. Real visitors on networks that block the logos saw the same jumps.
+  - Two tests assumed Inter's text widths: listresize expected all 4 tag columns at the default width (with DejaVu
+    they need more than 600 px, so the rest-days column hides, as RK-25 says), and marginusual rounded the strip's
+    0.01 px edges again to 0.1 px (ties at some widths). Both now check the rule, not one font's numbers.

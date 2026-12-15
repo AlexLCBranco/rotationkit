@@ -24,9 +24,13 @@ export function Headshot({ id, name }: { id: number; name: string }) {
 }
 
 /** Team logo with a fallback to the tricode. */
+/** A logo that cannot load (cdn.nba.com refuses some networks, e.g. CI runners): the team's colour as a small square
+ * in exactly the logo's box, so nothing around it moves or wraps (2026-12-15). */
+const fallbackStyle = (tri: string) => ({ '--tc': teamColor(tri) }) as React.CSSProperties;
+
 export function TeamLogo({ teamId, tri }: { teamId: number; tri: string }) {
   const [failed, setFailed] = useState(false);
-  if (failed || !teamId) return <span className="logo-fallback">{tri}</span>;
+  if (failed || !teamId) return <span className="logo logo-fallback" aria-hidden="true" style={fallbackStyle(tri)} />;
   return <img className="logo" src={`https://cdn.nba.com/logos/nba/${teamId}/global/L/logo.svg`} alt="" onError={() => setFailed(true)} />;
 }
 
@@ -40,9 +44,9 @@ export function TeamCellLogo({ tri, decorative = false }: { tri: string; decorat
   const name = teamName(tri);
   if (failed || !team)
     return decorative ? (
-      <span className="team-cell-logo team-cell-fallback" aria-hidden="true" style={{ background: teamColor(tri) }} />
+      <span className="team-cell-logo team-cell-fallback" aria-hidden="true" style={fallbackStyle(tri)} />
     ) : (
-      <span className="team-cell-logo team-cell-fallback" role="img" aria-label={name} style={{ background: teamColor(tri) }} />
+      <span className="team-cell-logo team-cell-fallback" role="img" aria-label={name} style={fallbackStyle(tri)} />
     );
   return (
     <img

@@ -148,7 +148,8 @@ svg .cursor { fill: none; stroke: #fff; stroke-width: 2; vector-effect: non-scal
 .page.wide { max-width: 1440px; }
 .game-title { gap: 6px 8px; }
 .logo { width: 30px; height: 30px; }
-.logo-fallback { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 2px 4px; }
+/* A logo that fails (TeamLogo, TeamCellLogo): the team's colour as a square in the middle of exactly the logo's box. */
+.logo-fallback, .team-cell-fallback { display: inline-block; background: linear-gradient(var(--tc), var(--tc)) center / 45% 45% no-repeat; }
 .badges { display: inline-flex; gap: 6px; flex-wrap: wrap; font-size: 12px; font-weight: 600; }
 .badge { border-radius: 10px; padding: 2px 8px; border: 1px solid var(--line); white-space: nowrap; }
 .badge.kind-blowout { background: #3b1d1d; border-color: #7a3434; color: #ffb4b4; }
@@ -412,7 +413,6 @@ svg .cursor { fill: none; stroke: #fff; stroke-width: 2; vector-effect: non-scal
 .gl-date:hover { text-decoration: underline; }
 .gl-team { font-weight: 600; }
 .gl-team .logo { width: 18px; height: 18px; vertical-align: -4px; margin-right: 4px; }
-.gl-team .logo-fallback { display: none; }
 .gl-at { text-align: center; font-size: 12px; }
 .gl-result { font-weight: 600; }
 .gl-result.win { color: #4ade80; }
@@ -573,7 +573,6 @@ a.tif-sq:hover { background: #7c4dcc; }
 .ld-player .link { color: #6fb2ff; font-weight: 600; }
 /* RK-17: team logo in a table's Team cell (games-list size); the fallback is the team's colour block, same box */
 .team-cell-logo { display: inline-block; width: 18px; height: 18px; vertical-align: -4px; flex: none; }
-.team-cell-fallback { width: 8px; height: 8px; margin: 0 5px; border-radius: 2px; vertical-align: 1px; }
 .ld-table th.sortable .link { color: inherit; font: inherit; }
 .ld-table th.sorted { color: var(--text); }
 .avg-table th.sorted { color: var(--text); }
@@ -965,7 +964,6 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
 }
 .tpk-btn:hover, .tpk.open .tpk-btn { border-color: var(--accent); }
 .tpk-btn .logo { width: 22px; height: 22px; flex: none; }
-.tpk-btn .logo-fallback { display: none; }
 .tpk-btn-text { white-space: nowrap; overflow: hidden; }
 .tpk-caret { color: var(--muted); font-size: 11px; }
 .tpk-vs { color: var(--muted); font-size: 13px; }
@@ -989,7 +987,6 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
   background: none; color: var(--text); cursor: pointer; text-align: left; font-size: 13px;
 }
 .tpk-team .logo { width: 20px; height: 20px; flex: none; }
-.tpk-team .logo-fallback { display: inline-block; width: 20px; height: 20px; padding: 0; border: 0; font-size: 0; visibility: hidden; flex: none; }
 .tpk-tri { flex: none; width: 34px; font-variant-numeric: tabular-nums; }
 .tpk-name { min-width: 0; overflow-wrap: anywhere; color: var(--muted); }
 .tpk-team:hover:not(:disabled), .tpk-team:focus-visible, .tpk-none:hover, .tpk-none:focus-visible { background: #2a2a2a; outline: none; }

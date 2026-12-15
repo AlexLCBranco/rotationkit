@@ -3,7 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 // Claude Code cloud sessions ship one Chromium build at this path (the version Playwright downloads is not
 // installable there); use it when present so `npm run e2e` works before pushing. CI installs its own and skips this.
-const SESSION_CHROMIUM = '/opt/pw-browsers/chromium';
+// RK_CHROMIUM=<path> runs another build instead, e.g. the Chromium CI uses (see docs/DECISIONS.md, 2026-12-15).
+const SESSION_CHROMIUM = process.env.RK_CHROMIUM ?? '/opt/pw-browsers/chromium';
 const launchOptions = existsSync(SESSION_CHROMIUM) ? { executablePath: SESSION_CHROMIUM } : {};
 
 // Runs against the production build served by `vite preview` (same files Vercel serves).

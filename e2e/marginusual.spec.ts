@@ -14,11 +14,14 @@ const load = (id: string) => JSON.parse(readFileSync(`data/${SEASON}/games/${id}
 const teamGames = (team: string) =>
   (JSON.parse(readFileSync(`data/${SEASON}/index.json`, 'utf8')) as GameIndexEntry[]).filter((e) => e.id.startsWith('002') && (e.home === team || e.away === team)).map((e) => load(e.id));
 
-/** x of every vertical edge in an SVG step path (pairs of points with the same x). */
+/** x of every vertical edge in an SVG step path (pairs of points with the same x), as written (0.01 px). */
 const edges = (d: string) => {
   const pts = d.replace(/^M/, '').split(' L').map((p) => p.split(' ').map(Number) as [number, number]);
-  return new Set(pts.slice(1, -1).map(([x]) => Math.round(x * 10) / 10));
+  return pts.slice(1, -1).map(([x]) => x);
 };
+/** The path rounds to 0.01 px; rounding both sides again to 0.1 px failed for some fonts (a 12.345 → 12.35 → 12.4 vs
+ * 12.3 tie), so compare unrounded, within the path's own rounding. */
+const hasEdge = (xs: number[], x: number) => xs.some((e) => Math.abs(e - x) <= 0.006);
 
 async function stripMatchesAxis(page: Page, trackSel: string, from: number) {
   const g = load(GAME);
@@ -32,7 +35,7 @@ async function stripMatchesAxis(page: Page, trackSel: string, from: number) {
   const d = (await page.getByTestId('margin-away').getAttribute('d'))! + (await page.getByTestId('margin-home').getAttribute('d'))!;
   const xs = edges(d);
   // Every lead change of the stored margin timeline is an edge at (t − from) × k (the bars' mapping).
-  for (const [t] of marginSteps(g, from).slice(1, 30)) expect(xs.has(Math.round((t - from) * k * 10) / 10), `edge at t=${t}`).toBe(true);
+  for (const [t] of marginSteps(g, from).slice(1, 30)) expect(hasEdge(xs, (t - from) * k), `edge at t=${t}`).toBe(true);
   return { g, k, sb };
 }
 

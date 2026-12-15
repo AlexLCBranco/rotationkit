@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-15
+- Team logos that fail to load no longer push the page around (v0.15.1)
+  When a team logo can't load, a small square in the team's colour now takes exactly the logo's place, so the game title no longer jumps onto two lines and Home on a phone no longer scrolls sideways.
 - RK-33 — With or without several players at once (v0.15.0)
   Under "With…" or "Without…" on Averages and the player page you can now pick several team-mates (a second click takes one out), and the line says it in full: "Without F. Wagner, Black · 15 games".
 - RK-32 — Desktop: the two narrow tables use the empty half of the screen (v0.14.0)
@@ -41,6 +43,7 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
   The Team column of By day's leaders, Leaders and Full Q4 shows the team's logo next to its three letters instead of a small colour block.
 ### Internal
 - CI fix: a little less space above Averages' chart on a phone, so the RK-24 check (first row by 400 px) also passes on GitHub's runner, whose fonts sit 15 px lower
+- GitHub Checks green again: two tests no longer assume one font's text widths; `RK_CHROMIUM` runs CI's browser locally (v0.15.1)
 
 ## 2026-11-24
 ### Internal

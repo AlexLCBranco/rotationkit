@@ -66,7 +66,15 @@ test('default width fits every column (at most 600); drag narrows it (game view 
   expect(await width(page)).toBe(MAX);
   await expect(page.getByTestId('list-resize')).toHaveCSS('cursor', 'ew-resize');
   await expect(page.getByTestId('list-reset')).toHaveCount(0);
-  expect(await expectFits(page)).toBe(4);
+  // Every tag column when they all fit in 600 px; else the leftmost ones that fit (widths depend on the machine's font:
+  // GitHub's runner draws wider text than Inter, and then the rest-days column hides).
+  const all = (await attr(page, 'data-full')) <= CAP;
+  const shown0 = await expectFits(page);
+  if (all) expect(shown0).toBe(4);
+  else {
+    expect(shown0).toBeGreaterThanOrEqual(1);
+    expect(shown0).toBeLessThan(4);
+  }
   const main0 = await mainWidth(page);
   await drag(page, -40);
   expect(await width(page)).toBe(MAX - 40);
@@ -143,6 +151,11 @@ test('narrowest: only date, game and W/L; the tag columns come back from the lef
   for (const td of await row.locator('td.gl-k').all()) await expect(td).toBeHidden();
   await expectFits(page);
   await drag(page, (await maxW(page)) - MIN);
-  for (const td of await row.locator('td.gl-k').all()) await expect(td).toBeVisible();
-  await expectFits(page);
+  // Back at the default: every tag column when they all fit in 600 px, else the leftmost ones (expectFits checks they
+  // are the leftmost, whole); never none.
+  const shown = await expectFits(page);
+  const tds = await row.locator('td.gl-k').all();
+  if ((await attr(page, 'data-full')) <= CAP) expect(shown).toBe(4);
+  else expect(shown).toBeGreaterThanOrEqual(1);
+  for (const [i, td] of tds.entries()) await (i < shown ? expect(td).toBeVisible() : expect(td).toBeHidden());
 });
