@@ -1,5 +1,6 @@
 // Always-visible game list (left sidebar of the main screen), laid out like a game log: every finished game of the
-// team in the season, oldest at top. Click a row → that game; ↑ / ↓ while the list is focused → previous / next.
+// team in the season, newest at top (RK-18), the next scheduled games dimmed above it. Click a row → that game;
+// ↑ / ↓ while the list is focused → the row above / below.
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { remember } from '../app/hooks.ts';
@@ -11,6 +12,7 @@ import { BroadcastTags } from './GameBadge.tsx';
 import type { CupRound } from '../domain/types.ts';
 import { TeamLink } from './Links.tsx';
 import { navigate } from '../app/route.ts';
+import { newestFirst } from '../app/listOrder.ts';
 
 export interface ListGame {
   id: string;
@@ -78,9 +80,9 @@ interface Fit {
 const usDate = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}/${d.slice(0, 4)}`;
 
 interface Props {
-  /** Oldest first. */
+  /** Any order: drawn newest first. */
   games: ListGame[];
-  /** Next scheduled games, oldest first. */
+  /** Next scheduled games, any order: drawn above the played games, newest first. */
   upcoming?: UpcomingGame[];
   selected: string | null;
   onSelect: (id: string) => void;
@@ -151,11 +153,11 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
   };
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return s ? games.filter((g) => g.opp.toLowerCase().includes(s) || teamName(g.opp).toLowerCase().includes(s)) : games;
+    return newestFirst(s ? games.filter((g) => g.opp.toLowerCase().includes(s) || teamName(g.opp).toLowerCase().includes(s)) : games);
   }, [games, q]);
   const next = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return s ? upcoming.filter((g) => g.opp && (g.opp.toLowerCase().includes(s) || teamName(g.opp).toLowerCase().includes(s))) : upcoming;
+    return newestFirst(s ? upcoming.filter((g) => g.opp && (g.opp.toLowerCase().includes(s) || teamName(g.opp).toLowerCase().includes(s))) : upcoming);
   }, [upcoming, q]);
   // Keep the selected row in view (on load, on selection change, after filtering) — scrolls the list only.
   useEffect(() => {
@@ -163,10 +165,10 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
     const row = box?.querySelector<HTMLElement>('tr[aria-selected=true]');
     if (!box || !row) return;
     const head = box.querySelector('thead')?.getBoundingClientRect().height ?? 0;
-    const top = row.offsetTop - head;
-    // The latest game: show the upcoming games under it too (as far as they fit with the selected row in view).
-    const last = box.querySelector<HTMLElement>('tr.gl-upcoming:last-of-type');
-    const bottom = selected === shown.at(-1)?.id && last ? Math.min(last.offsetTop + last.offsetHeight, top + box.clientHeight) : row.offsetTop + row.offsetHeight;
+    const bottom = row.offsetTop + row.offsetHeight;
+    // The latest game: show the upcoming games above it too (as far as they fit with the selected row in view).
+    const firstUp = box.querySelector<HTMLElement>('tr.gl-upcoming');
+    const top = selected === shown[0]?.id && firstUp ? Math.max(firstUp.offsetTop - head, bottom - box.clientHeight) : row.offsetTop - head;
     if (top < box.scrollTop) box.scrollTop = top;
     else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight;
   }, [selected, shown, next]);
@@ -232,6 +234,61 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
             </tr>
           </thead>
           <tbody>
+            {next.map((g, i) => (
+              <tr
+                key={g.id}
+                className={`gl-upcoming${i === next.length - 1 ? ' last' : ''}${g.opp && matchupHref ? ' open' : ''}`}
+                title={
+                  (g.status === 'live' ? 'In progress. The chart appears about an hour after the game ends' : 'Not played yet') +
+                  (g.opp && matchupHref ? `. Click for the matchup: ${g.team} vs ${g.opp}, last 10 games.` : '')
+                }
+                onClick={() => g.opp && matchupHref && navigate(matchupHref(g.opp))}
+                data-testid="upcoming-row"
+                data-id={g.id}
+                data-opp={g.opp}
+              >
+                <td className="gl-date-future">
+                  {g.opp && matchupHref ? (
+                    <a className="gl-date-future" href={matchupHref(g.opp)} onClick={(e) => e.stopPropagation()} data-testid="upcoming-matchup">
+                      {usDate(g.date)}
+                    </a>
+                  ) : (
+                    usDate(g.date)
+                  )}
+                </td>
+                <td className="gl-team">
+                  <TeamLogo teamId={g.teamId} tri={g.team} />
+                  <TeamLink team={g.team} season={season}>
+                    {g.team}
+                  </TeamLink>
+                </td>
+                <td className="muted gl-at">{g.home ? 'vs' : '@'}</td>
+                <td className="gl-team">
+                  {g.opp ? (
+                    <>
+                      <TeamLogo teamId={g.oppId} tri={g.opp} />
+                      <TeamLink team={g.opp} season={season}>
+                        {g.opp}
+                      </TeamLink>
+                    </>
+                  ) : (
+                    <span className="muted">TBD</span>
+                  )}
+                </td>
+                <td className="gl-result-future" data-testid="upcoming-status">
+                  {g.status === 'live' ? 'live' : 'upcoming'}
+                </td>
+                <td className="gl-tags">
+                  <span className="gl-tags-in">
+                    <ScheduleChips tags={g.tags} rest={false} />
+                    <BroadcastTags tv={g.tv} cup={g.cup} id={g.id} label={g.label} />
+                  </span>
+                </td>
+                <td className="rest-days">
+                  <ScheduleChips tags={g.tags} chips={false} />
+                </td>
+              </tr>
+            ))}
             {shown.map((g) => {
               const won = g.us > g.them;
               return (
@@ -289,61 +346,6 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
                 </tr>
               );
             })}
-            {next.map((g, i) => (
-              <tr
-                key={g.id}
-                className={`gl-upcoming${i === 0 ? ' first' : ''}${g.opp && matchupHref ? ' open' : ''}`}
-                title={
-                  (g.status === 'live' ? 'In progress. The chart appears about an hour after the game ends' : 'Not played yet') +
-                  (g.opp && matchupHref ? `. Click for the matchup: ${g.team} vs ${g.opp}, last 10 games.` : '')
-                }
-                onClick={() => g.opp && matchupHref && navigate(matchupHref(g.opp))}
-                data-testid="upcoming-row"
-                data-id={g.id}
-                data-opp={g.opp}
-              >
-                <td className="gl-date-future">
-                  {g.opp && matchupHref ? (
-                    <a className="gl-date-future" href={matchupHref(g.opp)} onClick={(e) => e.stopPropagation()} data-testid="upcoming-matchup">
-                      {usDate(g.date)}
-                    </a>
-                  ) : (
-                    usDate(g.date)
-                  )}
-                </td>
-                <td className="gl-team">
-                  <TeamLogo teamId={g.teamId} tri={g.team} />
-                  <TeamLink team={g.team} season={season}>
-                    {g.team}
-                  </TeamLink>
-                </td>
-                <td className="muted gl-at">{g.home ? 'vs' : '@'}</td>
-                <td className="gl-team">
-                  {g.opp ? (
-                    <>
-                      <TeamLogo teamId={g.oppId} tri={g.opp} />
-                      <TeamLink team={g.opp} season={season}>
-                        {g.opp}
-                      </TeamLink>
-                    </>
-                  ) : (
-                    <span className="muted">TBD</span>
-                  )}
-                </td>
-                <td className="gl-result-future" data-testid="upcoming-status">
-                  {g.status === 'live' ? 'live' : 'upcoming'}
-                </td>
-                <td className="gl-tags">
-                  <span className="gl-tags-in">
-                    <ScheduleChips tags={g.tags} rest={false} />
-                    <BroadcastTags tv={g.tv} cup={g.cup} id={g.id} label={g.label} />
-                  </span>
-                </td>
-                <td className="rest-days">
-                  <ScheduleChips tags={g.tags} chips={false} />
-                </td>
-              </tr>
-            ))}
             {!shown.length && !next.length && (
               <tr>
                 <td colSpan={7} className="muted gl-empty">

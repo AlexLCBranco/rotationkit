@@ -63,12 +63,12 @@ State lives in the URL as a real path + query (RK-14, `src/app/route.ts`: link c
   row under it. **Every new name in a table, list or chart must use them.** Not linked: Q4 sentences, tooltips, chips.
 - **Stale banner** (`StaleBanner.tsx`): when the last update failed or the last success is older than 36 h.
 - **Games** (`/game/<id>?t=ORL&s=2026-27`; `/` = remembered team's latest game): left, the game list
-  (`GameList.tsx`): every finished game of the team, oldest first, date | team | @/vs | opponent | W/L | schedule chips
+  (`GameList.tsx`): every finished game of the team, newest first (RK-18, `app/listOrder.ts`; ↑/↓ follow the rows as drawn, ◀ ▶ stay older / newer), date | team | @/vs | opponent | W/L | schedule chips
   (B2B 1/2, 3-in-4, rest days; `scheduleTags.ts`) | ⚠ on flagged games; opponent filter; collapsible (remembered);
   drag its right border narrower only (500 px down to what date | game | W/L need, ~334 px; `rk.listWidth`; ↔ / dbl-click
   = 500); columns sized from their measured text (system font); badges cut with "…", hidden with rest days when < 30 px. **3-in-4 chip** (list, header, By day) = calendarkit's merged stretch (port of
   7a1c7f7): chained overlapping sets, "4in6 · 2nd"; hover pop-up: one square per day, a game in our data links to its page here (that team first), others are plain;
-  ↑/↓ moves; then the next 3 scheduled games, dimmed: ↑/↓ and ◀ ▶ skip them; a click opens Averages in matchup mode
+  ↑/↓ moves; above the latest game the next 3 scheduled games (furthest first), dimmed: ↑/↓ and ◀ ▶ skip them; a click opens Averages in matchup mode
   (this team `vs=` that opponent, last 10, other filters kept); the opponent's name is still its team link. ◀ ▶ in the rows. Right: game header (score, game-type badge, TV / CUP tags (also in the list and player rows),
   garbage-time chip, calendarkit icon link, both teams' schedule chips) and the **game chart**
   (`GameChart.tsx`, layout in `src/domain/gameChart.ts`):

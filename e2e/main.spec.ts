@@ -93,24 +93,24 @@ const inView = (page: Page, id: string) =>
     return r.top >= box.top + head - 1 && r.bottom <= box.bottom + 1 && r.bottom <= innerHeight;
   }, id);
 
-test('game list: every finished game, oldest first, columns, latest selected and scrolled into view', async ({ page }) => {
+test('game list: every finished game, newest first (RK-18), columns, latest selected and scrolled into view', async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto('/game/latest?t=ORL&s=2025-26');
   await expect(page).toHaveURL(new RegExp(`/game/${latest.id}\\?`));
   await expect(page.getByTestId('tag-legend')).toBeVisible();
   await expect(rows(page)).toHaveCount(ORL.length);
-  expect(await ids(page)).toEqual(oldestFirst.map((e) => e.id));
+  expect(await ids(page)).toEqual(newestFirst.map((e) => e.id));
   await expect(page.locator('.gl-table thead')).toContainText('DATE');
   await expect(page.locator('.gl-table thead')).toContainText('TM');
   await expect(page.locator('.gl-table thead')).toContainText('OPP');
   // Columns in order: date | TM | @/vs | OPP | result | tags | rest.
-  const first = oldestFirst[0]!;
+  const first = newestFirst[0]!;
   const cells = await cellTexts(rows(page).first());
   const [us, them] = first.home === 'ORL' ? [first.hs, first.as] : [first.as, first.hs];
   expect(cells.slice(0, 5).map((c) => c.trim())).toEqual([usDate(first.date), 'ORL', first.home === 'ORL' ? 'vs' : '@', first.home === 'ORL' ? first.away : first.home, `${us > them ? 'W' : 'L'} ${us}–${them}`]);
   const results = await page.locator('[data-testid=list-row] [data-testid=list-result]').allTextContents();
   expect(results.map((r) => r.replace('⚠', '').trim())).toEqual(
-    oldestFirst.map((e) => {
+    newestFirst.map((e) => {
       const [u, t] = e.home === 'ORL' ? [e.hs, e.as] : [e.as, e.hs];
       return `${u > t ? 'W' : 'L'} ${u}–${t}`;
     }),
@@ -121,7 +121,7 @@ test('game list: every finished game, oldest first, columns, latest selected and
   const sel = page.locator(`[data-testid=list-row][data-id="${latest.id}"]`);
   await expect(sel).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('[data-testid=list-row][aria-selected=true]')).toHaveCount(1);
-  expect(await sel.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(await rows(page).first().evaluate((el) => getComputedStyle(el).backgroundColor));
+  expect(await sel.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(await rows(page).last().evaluate((el) => getComputedStyle(el).backgroundColor));
   expect(await inView(page, latest.id)).toBe(true);
   // An old game opened by URL is scrolled into view too.
   await page.goto(`/game/${oldestFirst[3]!.id}?t=ORL&s=2025-26`);
@@ -140,13 +140,14 @@ test('clicking a row, the date link and arrow keys load the right game; URL upda
   await expect(page.getByTestId('game-count')).toHaveText(`Game 41 of ${ORL.length} · 2025-26`);
   await page.locator(`[data-testid=list-row][data-id="${oldestFirst[10]!.id}"] .gl-date`).click();
   await expect(page).toHaveURL(new RegExp(`/game/${oldestFirst[10]!.id}\\?`));
-  // Keyboard on the focused list: ↓ = next (newer), ↑ = previous (older).
+  // Keyboard on the focused list follows the list as drawn (RK-18, newest on top): ↑ = the row above (newer),
+  // ↓ = the row below (older).
   await page.getByTestId('game-list-rows').focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(page).toHaveURL(new RegExp(`/game/${oldestFirst[11]!.id}\\?`));
-  await page.keyboard.press('ArrowDown');
-  await expect(page).toHaveURL(new RegExp(`/game/${oldestFirst[12]!.id}\\?`));
   await page.keyboard.press('ArrowUp');
+  await expect(page).toHaveURL(new RegExp(`/game/${oldestFirst[11]!.id}\\?`));
+  await page.keyboard.press('ArrowUp');
+  await expect(page).toHaveURL(new RegExp(`/game/${oldestFirst[12]!.id}\\?`));
+  await page.keyboard.press('ArrowDown');
   await expect(page).toHaveURL(new RegExp(`/game/${oldestFirst[11]!.id}\\?`));
   const g = oldestFirst[11]!;
   await expect(page.locator('h1')).toContainText(`${g.away} ${g.as} @ ${g.home} ${g.hs}`);
@@ -175,7 +176,7 @@ test('prev / next arrows step through the team\'s games in order', async ({ page
 
 test('opponent search filters rows (tricode or team name)', async ({ page }) => {
   await page.goto('/game/latest?t=ORL&s=2025-26');
-  const vsBos = oldestFirst.filter((e) => e.home === 'BOS' || e.away === 'BOS');
+  const vsBos = newestFirst.filter((e) => e.home === 'BOS' || e.away === 'BOS');
   await page.getByLabel('Filter by opponent').fill('bos');
   await expect(rows(page)).toHaveCount(vsBos.length);
   expect(await ids(page)).toEqual(vsBos.map((e) => e.id));
@@ -351,7 +352,7 @@ test('Averages is a secondary tab; Games goes back to the latest game', async ({
   await expect(page).toHaveURL(new RegExp(`/game/${latest.id}\\?.*t=ORL`));
 });
 
-test('the list ends with the next 3 scheduled games: dimmed, with tags, skipped by ↓ and ▶', async ({ page }) => {
+test('the next 3 scheduled games sit above the latest game (RK-18): dimmed, with tags, skipped by ↑ and ▶', async ({ page }) => {
   type S = { id: string; date: string; home: string; away: string; status: string };
   const sched = JSON.parse(readFileSync('data/2026-27/schedule.json', 'utf8')) as S[];
   const played = new Set(index('2026-27').map((e) => e.id));
@@ -363,21 +364,23 @@ test('the list ends with the next 3 scheduled games: dimmed, with tags, skipped 
   await page.goto('/game/latest?t=ORL&s=2026-27');
   const up = page.getByTestId('upcoming-row');
   await expect(up).toHaveCount(next.length);
-  expect(await up.evaluateAll((els) => els.map((e) => e.getAttribute('data-id')))).toEqual(next.map((e) => e.id));
+  // RK-18: above the played games, newest first, so the next game sits right above the latest one.
+  expect(await up.evaluateAll((els) => els.map((e) => e.getAttribute('data-id')))).toEqual(next.map((e) => e.id).reverse());
   const first = next[0]!;
-  const cells = (await cellTexts(up.first())).map((c) => c.trim());
+  const cells = (await cellTexts(up.last())).map((c) => c.trim());
   expect(cells.slice(0, 5)).toEqual([usDate(first.date), 'ORL', first.home === 'ORL' ? 'vs' : '@', first.home === 'ORL' ? first.away : first.home, 'upcoming']);
   expect(Number(await up.first().evaluate((e) => getComputedStyle(e).opacity))).toBeLessThan(1);
-  // They come after every played game, the latest stays selected, and they are in view on load.
+  // They come before every played game, the latest stays selected, and they are in view on load.
   const latest27 = index('2026-27').filter((e) => e.home === 'ORL' || e.away === 'ORL').at(-1)!;
   await expect(page).toHaveURL(new RegExp(`/game/${latest27.id}\\?`));
   expect(await inView(page, latest27.id)).toBe(true);
   const box = await page.getByTestId('game-list-rows').boundingBox();
-  const lastUp = await up.last().boundingBox();
-  expect(lastUp!.y + lastUp!.height).toBeLessThanOrEqual(box!.y + box!.height + 1);
-  // Not a game to open: ↓ and ▶ from the latest game stay on it (a click opens the matchup: e2e/acrossgames.spec.ts).
+  const firstUp = await up.first().boundingBox();
+  expect(firstUp!.y).toBeGreaterThanOrEqual(box!.y - 1);
+  expect(await rows(page).first().getAttribute('data-id')).toBe(latest27.id);
+  // Not a game to open: ↑ and ▶ from the latest game stay on it (a click opens the matchup: e2e/acrossgames.spec.ts).
   await page.getByTestId('game-list-rows').focus();
-  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowUp');
   await expect(page).toHaveURL(new RegExp(`/game/${latest27.id}\\?`));
   await expect(page.getByTestId('next-game')).toBeDisabled();
   // A finished season has no upcoming games.

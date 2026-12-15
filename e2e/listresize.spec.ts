@@ -135,7 +135,7 @@ test('narrowest: only date, game and W/L; badges and rest days come back when wi
   await drag(page, -400);
   const MIN = await minW(page);
   expect(await width(page)).toBe(MIN);
-  const row = page.getByTestId('list-row').last();
+  const row = page.getByTestId('list-row').first(); // the latest game (RK-18: newest on top)
   await expect(row.locator('.gl-date')).toBeVisible();
   await expect(row.getByTestId('list-result')).toBeVisible();
   await expect(row.locator('.gl-tags')).toBeHidden();

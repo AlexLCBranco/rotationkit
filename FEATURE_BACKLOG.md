@@ -6,15 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### RK-18 — Games list: newest game on top
-**In short:** A team's list of games starts with the latest game and goes back in time.
-**Batch:** A
-From the owner, 2026-12-14 (picture: ATL's list running from 10/21 at the top down to December): "these lists should be from latest game to earliest".
-- The games list (`GameList.tsx`) is ordered newest first, on the team's game page and everywhere else the same list is drawn. Opening a team no longer needs a scroll to reach the latest game; the chosen game is still scrolled into view.
-- "Previous game / next game" keep their meaning in time (previous = the older one). The ↑ / ↓ keys follow the list as drawn.
-- The stretch tags (B2B 1 / 2, "7in11 · 3rd", rest days) keep their meaning; only the order of the rows flips.
-**Tests:** unit: order of a season with Cup and play-in games; e2e: ATL's first row is its latest game and the last row the opener; previous / next buttons still move one game back / forward in time.
-
 ### RK-19 — Stretch pop-up: green squares for wins, red for losses
 **In short:** In the little window that shows a team's busy stretch, games already played are green if the team won and red if it lost.
 **Batch:** A

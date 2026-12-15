@@ -550,7 +550,7 @@ a.tif-sq:hover { background: #7c4dcc; }
 .gl-table tbody tr.gl-upcoming.open:hover { opacity: 0.85; }
 a.gl-date-future { color: inherit; text-decoration: none; }
 a.gl-date-future:hover { text-decoration: underline; }
-.gl-table tbody tr.gl-upcoming.first td { border-top: 1px dashed #3a3a3a; }
+.gl-table tbody tr.gl-upcoming.last td { border-bottom: 1px dashed #3a3a3a; }
 .gl-date-future { color: var(--muted); }
 .gl-result-future { color: var(--muted); font-style: italic; font-size: 12px; }
 
