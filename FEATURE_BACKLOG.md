@@ -6,15 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### RK-17 — Team logos in the leaders tables
-**In short:** Where a table shows a team as a small colour block and three letters, it shows the team's logo instead.
-**Batch:** A
-From the owner, 2026-12-14 (picture: "Q4 minutes leaders", Team column with a colour block + HOU, SAC, NOP ...): "i should get the actual team logos here on hoop rotations".
-Found in the code: `DayView.tsx` draws `<span className="swatch">` there, while the rest of the site already uses `TeamLogo`.
-- Replace the colour block with `TeamLogo` (same logo size as the games list) in the By day leaders table, the Leaders page, and any other table that still uses the block. The three letters stay next to it and stay a link to the team.
-- A logo that fails to load falls back to the colour block. Row height does not grow, on desktop and phone.
-**Tests:** e2e: By day and Leaders show an image with the team's name as its label in every Team cell and no `.swatch`; row height equals today's; phone width has no sideways scroll.
-
 ### RK-18 — Games list: newest game on top
 **In short:** A team's list of games starts with the latest game and goes back in time.
 **Batch:** A

@@ -39,3 +39,37 @@ export const PLACES: [string, string][] = [
 ];
 
 export const FOOTER_NOTICE = 'Unofficial fan site. Not affiliated with or endorsed by the NBA. Data, logos and player photos: NBA.com.';
+
+/** RK-17: the tables that show a Team column, with their row test id; today's row heights (before RK-17) per project. */
+export const TEAM_TABLES: [string, string, string][] = [
+  ['By day leaders', '/games?view=day&date=2025-11-10&s=2025-26', 'dv-leader'],
+  ['Leaders', '/leaders?s=2025-26', 'leaders-row'],
+  ['Full Q4', '/fullq4?s=2025-26', 'fq-row'],
+];
+export const ROW_HEIGHT_BEFORE_RK17 = { desktop: 35.8, phone: 35.8 };
+
+/** RK-17: every Team cell has a picture labelled with the team's full name (the logo, or its colour block if the logo
+ * cannot load), next to the three letters; no colour-block `.swatch` is left; rows are no taller than before. */
+export async function checkTeamCells(page: Page, rowId: string, maxRowHeight: number) {
+  const rows = page.getByTestId(rowId);
+  await expect(rows.first()).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('.swatch')).toHaveCount(0);
+  const cells = await rows.evaluateAll((els) =>
+    els.map((tr) => {
+      const link = tr.querySelector('td [data-testid=team-link]') as HTMLElement | null;
+      const td = link?.closest('td');
+      const pic = td?.querySelector('img, [role=img]') as HTMLElement | null;
+      const label = pic ? (pic.getAttribute('alt') ?? pic.getAttribute('aria-label')) : null;
+      return { team: link?.getAttribute('data-team') ?? null, text: link?.textContent ?? null, label, height: tr.getBoundingClientRect().height };
+    }),
+  );
+  expect(cells.length).toBeGreaterThan(0);
+  const { teamName } = await import('../src/app/teams.ts');
+  for (const c of cells) {
+    expect(c.team, 'every row has a team link').not.toBeNull();
+    expect(c.text).toBe(c.team);
+    expect(c.label, `${c.team}: picture labelled with the team name`).toBe(teamName(c.team!));
+    expect(c.height, `${c.team}: row height`).toBeLessThanOrEqual(maxRowHeight + 0.5);
+  }
+}

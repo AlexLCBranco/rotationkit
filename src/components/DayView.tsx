@@ -7,7 +7,6 @@ import { loadGame, loadIndex, loadQuarters, loadSchedule } from '../app/data.ts'
 import { useAsync } from '../app/hooks.ts';
 import { formatMin, shortDate } from '../app/labels.ts';
 import { format, type DayQuery, type Nav, type Route } from '../app/route.ts';
-import { teamColor } from '../app/teams.ts';
 import { TEAM_BY_TRI } from '../data/teams.ts';
 import { scheduleTags } from '../domain/scheduleTags.ts';
 import { cardSide, dayQ4Leaders, slateDates, slateDay, tipLabel, type SlateGame } from '../domain/slate.ts';
@@ -15,7 +14,7 @@ import { REG_PERIODS } from '../domain/time.ts';
 import type { Game } from '../domain/types.ts';
 import { DateBar, NoBlowoutsToggle } from './DateBar.tsx';
 import { BroadcastTags } from './GameBadge.tsx';
-import { Headshot, TeamLogo } from './Headshot.tsx';
+import { Headshot, TeamCellLogo, TeamLogo } from './Headshot.tsx';
 import { PlayerLink, TeamLink } from './Links.tsx';
 import { ScheduleChips } from './ScheduleChips.tsx';
 import { PageRows, Row, SeasonChips } from './PageRows.tsx';
@@ -129,7 +128,7 @@ export function DayView({ seasons, season, route, nav }: Props) {
                           </PlayerLink>
                         </td>
                         <td>
-                          <span className="swatch" style={{ background: teamColor(r.team) }} /> <TeamLink team={r.team} season={season}>{r.team}</TeamLink>
+                          <TeamCellLogo tri={r.team} /> <TeamLink team={r.team} season={season}>{r.team}</TeamLink>
                         </td>
                         <td className="num">
                           <strong>{formatMin(r.q4)}</strong>

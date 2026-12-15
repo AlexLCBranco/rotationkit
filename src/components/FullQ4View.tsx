@@ -5,14 +5,13 @@ import { useMemo, useState } from 'react';
 import { loadQuarters } from '../app/data.ts';
 import { useAsync } from '../app/hooks.ts';
 import { type FullQ4Query, type Nav, type Route } from '../app/route.ts';
-import { teamColor } from '../app/teams.ts';
 import { leaderboard, seasonCounts, type FullQ4Threshold } from '../domain/fullQ4.ts';
 import { NoBlowoutsToggle } from './DateBar.tsx';
 import { PageRows, Row, SeasonChips, SetChips, Switch } from './PageRows.tsx';
 import { inSet, SET_WORDS, type GameSet } from '../domain/gameSet.ts';
 import { withSet } from '../domain/patterns.ts';
 import { LEADERS_HOWS, leadersHowRoute } from '../app/nav.ts';
-import { Headshot } from './Headshot.tsx';
+import { Headshot, TeamCellLogo } from './Headshot.tsx';
 import { PlayerLink, TeamLink } from './Links.tsx';
 import { HelpLink } from './HelpLink.tsx';
 
@@ -110,7 +109,7 @@ export function FullQ4View({ seasons, season, route, nav }: Props) {
                         </PlayerLink>
                       </td>
                       <td>
-                        <span className="swatch" style={{ background: teamColor(r.team) }} /> <TeamLink team={r.team}>{r.team}</TeamLink>
+                        <TeamCellLogo tri={r.team} /> <TeamLink team={r.team}>{r.team}</TeamLink>
                       </td>
                       <td className="num">
                         <strong>{r.full}</strong>

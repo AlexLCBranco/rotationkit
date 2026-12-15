@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-15
+- RK-17 — Team logos in the leaders tables (v0.8.0)
+  The Team column of By day's leaders, Leaders and Full Q4 shows the team's logo next to its three letters instead of a small colour block.
+
 ## 2026-11-24
 ### Internal
 - docs: new "Blocked" rule in CLAUDE.md: a Blocked line that only waits for other items unblocks itself at the next build; a question needs a "?" and still waits for the owner

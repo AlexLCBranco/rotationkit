@@ -17,7 +17,7 @@ import { PageRows, Row, SeasonChips, SetChips, Switch, TeamStrip } from './PageR
 import { inSet, SET_WORDS, type GameSet } from '../domain/gameSet.ts';
 import { withSet } from '../domain/patterns.ts';
 import { LEADERS_HOWS, leadersHowRoute } from '../app/nav.ts';
-import { Headshot } from './Headshot.tsx';
+import { Headshot, TeamCellLogo } from './Headshot.tsx';
 import { PlayerLink, TeamLink, useLinkContext } from './Links.tsx';
 import { playerHref } from '../app/links.ts';
 import { HelpLink } from './HelpLink.tsx';
@@ -300,8 +300,7 @@ function Table({
                 </PlayerLink>
               </td>
               <td>
-                <span className="swatch" style={{ background: teamColor(r.team) }} />{' '}
-                <TeamLink team={r.team}>{r.team}</TeamLink>
+                <TeamCellLogo tri={r.team} /> <TeamLink team={r.team}>{r.team}</TeamLink>
               </td>
               <td className="num">
                 {r.gp}

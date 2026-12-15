@@ -535,7 +535,9 @@ a.tif-sq:hover { background: #7c4dcc; }
 .ld-table tr.hover td { background: #24324a; }
 .ld-player { display: flex; align-items: center; gap: 8px; }
 .ld-player .link { color: #6fb2ff; font-weight: 600; }
-.ld-table .swatch { display: inline-block; width: 8px; height: 8px; border-radius: 2px; vertical-align: 1px; }
+/* RK-17: team logo in a table's Team cell (games-list size); the fallback is the team's colour block, same box */
+.team-cell-logo { display: inline-block; width: 18px; height: 18px; vertical-align: -4px; flex: none; }
+.team-cell-fallback { width: 8px; height: 8px; margin: 0 5px; border-radius: 2px; vertical-align: 1px; }
 .ld-table th.sortable .link { color: inherit; font: inherit; }
 .ld-table th.sorted { color: var(--text); }
 .avg-table th.sorted { color: var(--text); }
