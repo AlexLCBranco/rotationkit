@@ -50,6 +50,7 @@ const logoUrl = (tri: string) => {
  * stretch in words, then one square per day — a game day with the opponent's logo and "vs LAL" / "@ DEN" (RK-15: a
  * game that is in our data links to its rotation page here, this team first; a game not played yet or not in our data
  * is a plain square), a rest day empty with a dashed edge, tonight ringed — the day of the month under each.
+ * RK-19 (same as calendarkit CK-78): a game already played is green if this team won it, red if it lost it.
  */
 function StretchChip({ m, sets }: { m: MergedThreeInFour; sets: number }) {
   const chip = useRef<HTMLSpanElement>(null);
@@ -83,11 +84,12 @@ function StretchChip({ m, sets }: { m: MergedThreeInFour; sets: number }) {
   // Which of the stretch's games are in our data (the season's index: already loaded by the page, memoized).
   const season = seasonOf(m.games[0]!.id);
   // Only once the pop-up opens (a games list has dozens of chips: nothing to do for a closed one).
-  const [inData, setInData] = useState<Set<string>>(() => new Set());
+  // id → final score (home, away) of each game in our data.
+  const [inData, setInData] = useState<Map<string, { home: string; hs: number; as: number }>>(() => new Map());
   useEffect(() => {
     if (!open) return;
     let live = true;
-    void loadIndex(season).then((ix) => live && setInData(new Set(ix.map((e) => e.id))), () => undefined);
+    void loadIndex(season).then((ix) => live && setInData(new Map(ix.map((e) => [e.id, { home: e.home, hs: e.hs, as: e.as }]))), () => undefined);
     return () => void (live = false);
   }, [open, season]);
   const filters = useLinkContext()?.filters ?? DEFAULT_FILTERS;
@@ -127,7 +129,10 @@ function StretchChip({ m, sets }: { m: MergedThreeInFour; sets: number }) {
                     {game ? (
                       (() => {
                         const us = game.opp === game.home ? game.away : game.home;
-                        const words = `${teamName(us)} ${game.at === '@' ? 'at' : 'vs'} ${teamName(game.opp)}`;
+                        const played = inData.get(game.id);
+                        const [ours, theirs] = played ? (played.home === us ? [played.hs, played.as] : [played.as, played.hs]) : [0, 0];
+                        const result = played ? (ours > theirs ? 'win' : 'loss') : undefined;
+                        const words = `${teamName(us)} ${game.at === '@' ? 'at' : 'vs'} ${teamName(game.opp)}${played ? `. ${result === 'win' ? 'Won' : 'Lost'} ${ours}–${theirs}` : ''}`;
                         const inner = (
                           <>
                             {logo && <img src={logo} alt="" width={16} height={16} onError={(e) => (e.currentTarget.style.display = 'none')} />}
@@ -136,9 +141,10 @@ function StretchChip({ m, sets }: { m: MergedThreeInFour; sets: number }) {
                             </span>
                           </>
                         );
-                        return inData.has(game.id) ? (
+                        return played ? (
                           <a
-                            className="tif-sq"
+                            className={`tif-sq tif-${result}`}
+                            data-result={result}
                             href={format({ view: 'game', game: game.id, team: us, season: seasonOf(game.id), filters })}
                             title={`${words}. Open this game's rotations`}
                             aria-label={`${words}. Open this game's rotations`}

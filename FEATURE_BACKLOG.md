@@ -6,13 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### RK-19 — Stretch pop-up: green squares for wins, red for losses
-**In short:** In the little window that shows a team's busy stretch, games already played are green if the team won and red if it lost.
-**Batch:** A
-From the owner, 2026-12-14: see calendarkit CK-78 (same pop-up, same request, same picture). Kept identical in both apps.
-- In `ScheduleChips.tsx` a finished game's square is green for a win and red for a loss of the team whose list it is; games not played yet keep today's colour, rest days the dashed square, tonight's the yellow outline. A square still opens that game's rotations.
-**Tests:** e2e: a stretch with a win, a loss and a game to come shows green, red and today's colour.
-
 ### RK-21 — Missed games are shown, never hidden inside an average
 **In short:** Wherever the site sums up several games, it shows which of those games each player missed, and flags a player who is out right now.
 **Batch:** B

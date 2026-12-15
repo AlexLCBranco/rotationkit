@@ -436,6 +436,11 @@ body.gl-resizing { cursor: ew-resize; user-select: none; }
 .tif-sq { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 50px; height: 42px; border-radius: 5px; border: 1px solid #7c4dcc; box-sizing: border-box; color: var(--text); font-style: normal; text-decoration: none; }
 .tif-game .tif-sq, .tif-tonight .tif-sq { background: color-mix(in srgb, #7c4dcc 55%, #05070a); }
 a.tif-sq:hover { background: #7c4dcc; }
+/* RK-19 (calendarkit CK-78): a game already played, from this team's side: green = won, red = lost */
+.tif-day .tif-sq.tif-win { background: color-mix(in srgb, #22c55e 45%, #05070a); border-color: #4ade80; }
+.tif-day .tif-sq.tif-loss { background: color-mix(in srgb, #ef4444 45%, #05070a); border-color: #f87171; }
+.tif-day a.tif-sq.tif-win:hover { background: #22c55e; }
+.tif-day a.tif-sq.tif-loss:hover { background: #ef4444; }
 .tif-rest .tif-sq { background: transparent; border: 1px dashed #4c3d75; }
 .tif-tonight .tif-sq { outline: 2px solid #f5e042; outline-offset: 1px; }
 .tif-match { font-size: 11px; font-weight: 700; line-height: 1.1; }

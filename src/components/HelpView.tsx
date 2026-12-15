@@ -221,6 +221,7 @@ export function HelpView({ route, season }: { route: Extract<Route, { view: 'hel
             <li>"1d" means 1 day of rest before this game. "0d" means the team also played yesterday. "2d+" means 2 days or more.</li>
           </ul>
           <p>Point at a "3in4" tag (or tap it) to see the run day by day.</p>
+          <p>In that run, one square is one game. Green: the team won it. Red: the team lost it. Purple: not played yet. Tap a green or red square to open that game.</p>
         </>,
       )}
 

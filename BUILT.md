@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-15
+- RK-19 — Stretch pop-up: green squares for wins, red for losses (v0.8.0)
+  In the little window of a team's busy stretch, a game already played is green if the team won and red if it lost; games to come stay purple.
 - RK-18 — Games list: newest game on top (v0.8.0)
   A team's list of games starts with its latest game and goes back to the opener; the next 3 games to come sit just above it, dimmed.
 - RK-17 — Team logos in the leaders tables (v0.8.0)
