@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-15
+- RK-25 — Games list: one line per game, every tag in its own place, nothing cut (v0.12.0)
+  In a team's list of games every row is one line of the same height, each kind of tag has its own column so they line up, dates read "Oct 21", and nothing is cut with "…" (on a phone: the tags sit on a second line).
 - RK-20 — A real start page (v0.11.0)
   Opening the site now always shows Home: one line on what the site is, a big "Find a player or team" box, "Jump back in" with your last team and player, all 30 teams, then the latest games (the menu's "By day" is now "Home", first in the menu).
 - RK-24 — The chart comes first: filters, legends and settings fold away (v0.10.0)

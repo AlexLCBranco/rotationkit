@@ -86,7 +86,7 @@ test('phone: the games list has no scroll box of its own; a swipe over it scroll
   await expect(page.getByTestId('list-resize')).toHaveCount(0);
   expect(await rows.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
   // Badges never cut: every chip fits inside its cell.
-  const clipped = await page.locator('[data-testid=list-row] .gl-tags').evaluateAll((tds) =>
+  const clipped = await page.locator('[data-testid=list-row] .gl-k').evaluateAll((tds) =>
     tds.filter((td) => [...td.querySelectorAll('.chip-tag, .chip-tif, .badge')].some((c) => c.getBoundingClientRect().right > td.getBoundingClientRect().right + 0.5 || c.scrollWidth > c.clientWidth + 1)).length,
   );
   expect(clipped).toBe(0);

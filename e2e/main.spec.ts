@@ -84,7 +84,9 @@ test('the Games place with no team shows the main screen: team + game list + the
 const oldestFirst = [...newestFirst].reverse();
 const rows = (page: Page) => page.getByTestId('list-row');
 const ids = (page: Page) => rows(page).evaluateAll((els) => els.map((e) => e.getAttribute('data-id')));
-const usDate = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}/${d.slice(0, 4)}`;
+/** RK-25: "Oct 21" (the list is one season). */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const usDate = (d: string) => `${MONTHS[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8, 10))}`;
 /** The row is fully inside the list's visible area. */
 const inView = (page: Page, id: string) =>
   page.evaluate((id) => {
@@ -104,7 +106,7 @@ test('game list: every finished game, newest first (RK-18), columns, latest sele
   await expect(page.locator('.gl-table thead')).toContainText('DATE');
   await expect(page.locator('.gl-table thead')).toContainText('TM');
   await expect(page.locator('.gl-table thead')).toContainText('OPP');
-  // Columns in order: date | TM | @/vs | OPP | result | tags | rest.
+  // Columns in order: date | TM | @/vs | OPP | result | back-to-back | stretch | TV / Cup | rest (RK-25).
   const first = newestFirst[0]!;
   const cells = await cellTexts(rows(page).first());
   const [us, them] = first.home === 'ORL' ? [first.hs, first.as] : [first.as, first.hs];

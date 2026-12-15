@@ -63,10 +63,10 @@ State lives in the URL as a real path + query (RK-14, `src/app/route.ts`: link c
   row under it. **Every new name in a table, list or chart must use them.** Not linked: Q4 sentences, tooltips, chips.
 - **Stale banner** (`StaleBanner.tsx`): when the last update failed or the last success is older than 36 h.
 - **Games** (`/game/<id>?t=ORL&s=2026-27`; `/games?t=ORL` = that team's latest game): left, the game list
-  (`GameList.tsx`): every finished game of the team, newest first (RK-18, `app/listOrder.ts`; ↑/↓ follow the rows as drawn, ◀ ▶ stay older / newer), date | team | @/vs | opponent | W/L | schedule chips
-  (B2B 1/2, 3-in-4, rest days; `scheduleTags.ts`) | ⚠ on flagged games; opponent filter; collapsible (remembered);
-  drag its right border narrower only (500 px down to what date | game | W/L need, ~334 px; `rk.listWidth`; ↔ / dbl-click
-  = 500); columns sized from their measured text (system font); badges cut with "…", hidden with rest days when < 30 px. **3-in-4 chip** (list, header, By day) = calendarkit's merged stretch (port of
+  (`GameList.tsx`): every finished game of the team, newest first (RK-18, `app/listOrder.ts`; ↑/↓ follow the rows as drawn, ◀ ▶ stay older / newer), date ("Oct 21", no year) | team | @/vs | opponent | W/L (⚠ on flagged games)
+  | 4 tag columns (RK-25): B2B | stretch | TV / Cup / kind | rest (`scheduleTags.ts`), each as wide as its widest tag (2 of a kind side by side; empty slot stays empty); one line per row; opponent filter; collapsible;
+  default width = all columns (measured, system font), ≤ 600 px (`LIST_MAX_WIDTH`); drag narrower only (`rk.listWidth`; ↔ / dbl-click = default): whole tag columns hide from the right, never "…".
+  Phone: line one date, @/vs, opponent, score; line two the tags in the same columns (rows with no tag: one line). **3-in-4 chip** (list, header, By day) = calendarkit's merged stretch (port of
   7a1c7f7): chained overlapping sets, "4in6 · 2nd"; hover pop-up: one square per day, a game in our data links to its page here (that team first) and is green / red for this team's win / loss (RK-19, as calendarkit CK-78), others are plain;
   ↑/↓ moves; above the latest game the next 3 scheduled games (furthest first), dimmed: ↑/↓ and ◀ ▶ skip them; a click opens Averages in matchup mode
   (this team `vs=` that opponent, last 10, other filters kept); the opponent's name is still its team link. ◀ ▶ in the rows. Right: game header (score, game-type badge, TV / CUP tags (also in the list and player rows),

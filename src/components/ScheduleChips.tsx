@@ -10,23 +10,39 @@ import { useLinkContext } from './Links.tsx';
 import { TEAM_BY_TRI } from '../data/teams.ts';
 import { mergedChip, mergedDays, mergedLabel, mergedTip, restLabel, type MergedThreeInFour, type ScheduleTags } from '../domain/scheduleTags.ts';
 
-/** Compact schedule chips for one team's game: B2B 1 / B2B 2 / the merged 3-in-4 stretch ("4in6 · 2nd"), then days of rest (muted). */
-export function ScheduleChips({ tags, chips = true, rest: showRest = true }: { tags: ScheduleTags | undefined; chips?: boolean; rest?: boolean }) {
+/**
+ * Compact schedule chips for one team's game: B2B 1 / B2B 2 / the merged 3-in-4 stretch ("4in6 · 2nd"), then days of
+ * rest (muted). `chips` = both kinds of chip; `b2b` / `stretch` pick one kind (the games list gives each its own column, RK-25).
+ */
+export function ScheduleChips({
+  tags,
+  chips = true,
+  b2b = chips,
+  stretch = chips,
+  rest: showRest = true,
+}: {
+  tags: ScheduleTags | undefined;
+  chips?: boolean;
+  b2b?: boolean;
+  stretch?: boolean;
+  rest?: boolean;
+}) {
   if (!tags) return null;
+  if (!showRest && !(b2b && (tags.b2b1 || tags.b2b2)) && !(stretch && tags.merged)) return null;
   const rest = restLabel(tags.restDays);
   return (
     <span className="sched-chips">
-      {chips && tags.b2b1 && (
+      {b2b && tags.b2b1 && (
         <span className="chip-tag b2b1" title="First night of a back-to-back: plays again the next day" data-testid="tag-b2b1">
           B2B 1
         </span>
       )}
-      {chips && tags.b2b2 && (
+      {b2b && tags.b2b2 && (
         <span className="chip-tag b2b2" title="Second night of a back-to-back: played the day before" data-testid="tag-b2b2">
           B2B 2
         </span>
       )}
-      {chips && tags.merged && <StretchChip m={tags.merged} sets={tags.threeInFour.length} />}
+      {stretch && tags.merged && <StretchChip m={tags.merged} sets={tags.threeInFour.length} />}
       {showRest && (
         <span className="rest-days" title={rest ? 'Days of rest before this game' : 'First game of the season'} data-testid="tag-rest">
           {rest ?? 'opener'}

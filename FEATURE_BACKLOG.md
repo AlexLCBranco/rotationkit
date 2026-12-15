@@ -6,18 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### RK-25 — Games list: one line per game, every tag in its own place, nothing cut
-**In short:** In a team's list of games every row has the same height, each kind of tag always sits in the same column, and no tag is cut with "…".
-**Batch:** D
-From the owner, 2026-12-14: "The schedule tags are cut with '…' ('B2…', '7in11 · …', 'NBA …'). I hate '…'. Suggested: fixed slots or a second line." Confirmed live, plus rows of different heights (tags stack one to three high, desktop and phone); then "put everything in man".
-- Dates lose the year: "Oct 21", not "10/21/2026" (the list is one season; the season is named above it). That width goes to the tags.
-- Fixed columns after the score, each as wide as its widest tag in that list: back-to-back ("B2B 1" / "B2B 2"), busy stretch ("7in11 · 3rd"), TV / Cup ("NBA TV", "Amazon", "CUP", "CUP KO"), rest days. An empty slot stays empty, so tags line up down the list.
-- A game with two tags of the same kind (seen: "Amazon" + "CUP KO") shows both side by side in that column; the column is sized for it.
-- Desktop: one line per row, always. Phone: date, opponent and score on line one; all tags on line two, in the same order, for every row (rows with no tag keep line one only).
-- Dragging the list narrower hides whole columns from the right (rest days, then TV / Cup, then stretch, then back-to-back); a tag is whole or absent, never cut. This replaces "badges cut with '…'" in the list.
-- Fits with RK-18 (newest first) and RK-19 (pop-up colours): only the row layout changes here.
-**Tests:** e2e desktop: every finished-game row of ATL 2026-27 has the same height; no element in the list has cut text (scrollWidth > clientWidth with text-overflow ellipsis); the "B2B" tags share one left edge, the stretch tags another; at the narrowest width no tag is partly shown. e2e phone: rows are one or two lines, never three; no sideways scroll.
-
 ### RK-26 — Tag explanations in the games list move behind the "?"
 **In short:** The three lines that explain B2B and 3in4 above a team's list of games become one small "?" that opens them.
 **Batch:** D

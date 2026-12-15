@@ -12,6 +12,8 @@ import { BroadcastTags } from './GameBadge.tsx';
 import type { CupRound } from '../domain/types.ts';
 import { TeamLink } from './Links.tsx';
 import { navigate } from '../app/route.ts';
+import { shortDate } from '../app/labels.ts';
+import { gameKind, KIND_TAG } from '../domain/gameSet.ts';
 import { newestFirst } from '../app/listOrder.ts';
 
 export interface ListGame {
@@ -53,31 +55,53 @@ export interface UpcomingGame {
 }
 
 /**
- * The panel's width (px): the default is the widest it gets; it can only be dragged narrower. The columns are sized from
- * their measured text (the font is the system's, so widths differ between machines): the minimum is what date | team |
- * @/vs | opponent | W/L need; under `narrow` (badges would get less than LIST_MIN_TAGS px) badges and rest days hide.
+ * The panel's width (px): by default as wide as all its columns need, up to LIST_MAX_WIDTH (owner, 2026-12-15); it can
+ * only be dragged narrower. Every column is sized
+ * from its widest measured text in the list (the font is the system's, so widths differ between machines). RK-25:
+ * after the score come four tag columns — back-to-back, busy stretch, TV / Cup, rest days — each as wide as its widest
+ * tag, so tags line up down the list. Narrower than they all need, whole columns hide from the right (rest days first,
+ * back-to-back last): a tag is shown whole or not at all, never cut. The minimum is what date | team | @/vs |
+ * opponent | W/L need.
  */
-export const LIST_MAX_WIDTH = 500;
+export const LIST_MAX_WIDTH = 600;
 /** Used until the columns are measured. */
-const FALLBACK = { min: 334, narrow: 410 };
-export const LIST_MIN_TAGS = 30;
+const FALLBACK = { min: 300, full: 500 };
 /** Cell padding (4 + 4) + 1 px for rounding. */
 const CELL_PAD = 9;
 const WIDTH_KEY = 'rk.listWidth';
-const clampWidth = (w: number, min: number) => Math.round(Math.min(LIST_MAX_WIDTH, Math.max(min, w)));
+const clampWidth = (w: number, min: number, max: number) => Math.round(Math.min(max, Math.max(min, w)));
 const savedWidth = () => {
   const w = Number(remember(WIDTH_KEY));
-  return Number.isFinite(w) && w > 0 ? Math.min(LIST_MAX_WIDTH, Math.round(w)) : LIST_MAX_WIDTH;
+  return Number.isFinite(w) && w > 0 ? Math.round(w) : Infinity;
 };
-interface Fit {
-  /** Width per column (index 5, the badges, takes what is left). */
-  cols: number[];
-  min: number;
-  narrow: number;
+
+const MAIN_COLS = ['date', 'tm', 'at', 'opp', 'result'] as const;
+/** The tag columns, left to right; they hide from the right as the list gets narrower. */
+export const TAG_COLS = ['b2b', 'stretch', 'tv', 'rest'] as const;
+type TagCol = (typeof TAG_COLS)[number];
+type Col = (typeof MAIN_COLS)[number] | TagCol;
+
+/** Which tag columns a game fills. */
+function tagCols(g: { id: string; tags: ScheduleTags | undefined; tv?: string[] | undefined; cup?: CupRound | undefined }): Record<TagCol, boolean> {
+  return {
+    b2b: !!(g.tags?.b2b1 || g.tags?.b2b2),
+    stretch: !!g.tags?.merged,
+    tv: !!(g.tv?.length || g.cup || KIND_TAG[gameKind(g.id)]),
+    rest: !!g.tags,
+  };
 }
 
-/** m/d/yyyy */
-const usDate = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}/${d.slice(0, 4)}`;
+interface Fit {
+  /** Measured width per column, padding included (0 = nothing in that column). */
+  w: Record<Col, number>;
+  /** date | team | @/vs | opponent | W/L, + the panel's borders. */
+  base: number;
+  /** Everything. */
+  full: number;
+}
+
+/** "Oct 21": the list is one season (named above it), so no year. */
+const listDate = shortDate;
 
 interface Props {
   /** Any order: drawn newest first. */
@@ -90,7 +114,7 @@ interface Props {
   onCollapse: () => void;
   /** Link to the matchup view for an upcoming game (Averages, this team vs that opponent, last 10). */
   matchupHref?: (opp: string) => string;
-  /** Phone (RK-4): full width in the page, no drag-to-resize, no scroll box of its own, badges wrap instead of "…". */
+  /** Phone (RK-4): full width in the page, no drag-to-resize, no scroll box of its own; RK-25: tags on a second line. */
   phone?: boolean;
 }
 
@@ -100,34 +124,64 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
   // Drag the right border to resize (narrower only); remembered; double-click or ↺ restores the default width.
   const table = useRef<HTMLTableElement>(null);
   const [fit, setFit] = useState<Fit | null>(null);
-  const measured = useRef<{ key: string; cols: number[] } | null>(null);
-  const min = fit?.min ?? FALLBACK.min;
+  const measured = useRef<{ key: string; w: number[] } | null>(null);
+  const shown = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    return newestFirst(s ? games.filter((g) => g.opp.toLowerCase().includes(s) || teamName(g.opp).toLowerCase().includes(s)) : games);
+  }, [games, q]);
+  const next = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    return newestFirst(s ? upcoming.filter((g) => g.opp && (g.opp.toLowerCase().includes(s) || teamName(g.opp).toLowerCase().includes(s))) : upcoming);
+  }, [upcoming, q]);
+  // The tag columns some game of the list fills (an empty one is not drawn).
+  const cols = useMemo(() => {
+    const has = new Set<TagCol>();
+    for (const g of [...games, ...upcoming]) for (const [c, on] of Object.entries(tagCols(g))) if (on) has.add(c as TagCol);
+    return TAG_COLS.filter((c) => has.has(c));
+  }, [games, upcoming]);
+  const allCols: Col[] = [...MAIN_COLS, ...cols];
+  const min = fit?.base ?? FALLBACK.min;
+  const max = Math.max(min, Math.min(LIST_MAX_WIDTH, fit?.full ?? FALLBACK.full));
   const [chosen, setWidth] = useState(savedWidth);
-  const width = clampWidth(chosen, min);
-  const narrow = !phone && width < (fit?.narrow ?? FALLBACK.narrow);
+  const width = clampWidth(chosen, min, max);
+  // How many tag columns fit, from the left (phone: all, on their own line).
+  let shownTags = cols.length;
+  if (!phone && fit) {
+    let used = fit.base;
+    shownTags = 0;
+    for (const c of cols) {
+      if (used + fit.w[c] > width) break;
+      used += fit.w[c];
+      shownTags++;
+    }
+  }
+  const off = (c: Col) => (cols as readonly Col[]).indexOf(c) >= shownTags;
   // Measure each column's widest text (ranges ignore clipping and hidden cells), then size the columns from it.
   useLayoutEffect(() => {
     const t = table.current;
     if (!t) return;
-    const w = [0, 0, 0, 0, 0, 0, 0];
+    const w = allCols.map(() => 0);
     const r = document.createRange();
-    for (const tr of t.rows)
+    for (const tr of t.tBodies[0]?.rows ?? [])
       [...tr.cells].forEach((c, i) => {
-        if (i === 5 || c.colSpan > 1) return;
+        if (c.colSpan > 1 || !c.childNodes.length) return;
         r.selectNodeContents(c);
-        w[i] = Math.max(w[i]!, Math.ceil(r.getBoundingClientRect().width));
+        const x = Math.ceil(r.getBoundingClientRect().width);
+        if (x > 0) w[i] = Math.max(w[i]!, x + CELL_PAD);
       });
     // A measurement can only come out short (clipped text), never long: for the same rows, widths only grow.
-    const key = `${shown.map((g) => g.id).join()}|${next.map((g) => g.id).join()}`;
-    const prev = measured.current?.key === key ? measured.current.cols : null;
-    const cols = w.map((x, i) => Math.max(x + CELL_PAD, prev?.[i] ?? 0));
-    measured.current = { key, cols };
-    const base = cols.slice(0, 5).reduce((a, b) => a + b, 0) + 2; // + the panel's borders
-    const nextFit: Fit = { cols, min: Math.min(LIST_MAX_WIDTH, base), narrow: base + cols[6]! + LIST_MIN_TAGS };
-    setFit((f) => (f && f.min === nextFit.min && f.narrow === nextFit.narrow && f.cols.every((x, i) => x === cols[i]) ? f : nextFit));
+    const key = `${allCols.join()}|${shown.map((g) => g.id).join()}|${next.map((g) => g.id).join()}`;
+    const prev = measured.current?.key === key ? measured.current.w : null;
+    const ws = w.map((x, i) => Math.max(x, prev?.[i] ?? 0));
+    measured.current = { key, w: ws };
+    const byCol = Object.fromEntries(allCols.map((c, i) => [c, ws[i]!])) as Record<Col, number>;
+    for (const c of TAG_COLS) byCol[c] ??= 0;
+    const base = MAIN_COLS.reduce((a, c) => a + byCol[c], 0) + 2; // + the panel's borders
+    const nextFit: Fit = { w: byCol, base, full: base + cols.reduce((a, c) => a + byCol[c], 0) };
+    setFit((f) => (f && f.base === nextFit.base && f.full === nextFit.full && allCols.every((c) => f.w[c] === byCol[c]) ? f : nextFit));
   });
   const setSaved = (w: number) => {
-    const c = clampWidth(w, min);
+    const c = clampWidth(w, min, max);
     setWidth(c);
     remember(WIDTH_KEY, String(c));
   };
@@ -139,7 +193,7 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
     const handle = e.currentTarget;
     handle.setPointerCapture(e.pointerId);
     document.body.classList.add('gl-resizing');
-    const move = (ev: PointerEvent) => setWidth(clampWidth(w0 + ev.clientX - x0, min));
+    const move = (ev: PointerEvent) => setWidth(clampWidth(w0 + ev.clientX - x0, min, max));
     const up = (ev: PointerEvent) => {
       handle.removeEventListener('pointermove', move);
       handle.removeEventListener('pointerup', up);
@@ -151,14 +205,6 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
     handle.addEventListener('pointerup', up);
     handle.addEventListener('pointercancel', up);
   };
-  const shown = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    return newestFirst(s ? games.filter((g) => g.opp.toLowerCase().includes(s) || teamName(g.opp).toLowerCase().includes(s)) : games);
-  }, [games, q]);
-  const next = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    return newestFirst(s ? upcoming.filter((g) => g.opp && (g.opp.toLowerCase().includes(s) || teamName(g.opp).toLowerCase().includes(s))) : upcoming);
-  }, [upcoming, q]);
   // Keep the selected row in view (on load, on selection change, after filtering) — scrolls the list only.
   useEffect(() => {
     const box = scroller.current;
@@ -179,8 +225,30 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
     const next = i < 0 ? shown.at(e.key === 'ArrowUp' ? -1 : 0) : shown[i + (e.key === 'ArrowUp' ? -1 : 1)];
     if (next) onSelect(next.id);
   };
+  /** The tag cells of a row, one per tag column, in column order. */
+  const tagCells = (g: ListGame | UpcomingGame) =>
+    cols.map((c) => (
+      <td key={c} className={`gl-k gl-k-${c}${c === 'rest' ? ' rest-days' : ''}${off(c) ? ' gl-off' : ''}`} data-col={c} data-testid={c === 'rest' ? 'list-rest' : undefined}>
+        {c === 'b2b' && <ScheduleChips tags={g.tags} stretch={false} rest={false} />}
+        {c === 'stretch' && <ScheduleChips tags={g.tags} b2b={false} rest={false} />}
+        {c === 'tv' && <BroadcastTags tv={g.tv} cup={g.cup} id={g.id} label={'label' in g ? g.label : undefined} />}
+        {c === 'rest' && <ScheduleChips tags={g.tags} chips={false} />}
+      </td>
+    ));
+  const rowClass = (g: ListGame | UpcomingGame) => (Object.values(tagCols(g)).some(Boolean) ? '' : ' gl-notag');
+  const colWidth = (c: Col) => (fit ? (off(c) ? 0 : fit.w[c]) : undefined);
+  const tableWidth = fit && !phone ? allCols.reduce((a, c) => a + (colWidth(c) ?? 0), 0) : undefined;
+  const vars = fit ? Object.fromEntries(allCols.map((c) => [`--w-${c}`, `${fit.w[c]}px`])) : {};
   return (
-    <aside className={`gl${narrow ? ' gl-narrow' : ''}${phone ? ' gl-phone' : ''}`} data-testid="game-list" style={phone ? undefined : { width }} data-min={min} data-narrow-below={fit?.narrow ?? FALLBACK.narrow}>
+    <aside
+      className={`gl${phone ? ' gl-phone' : ''}`}
+      data-testid="game-list"
+      style={{ ...vars, ...(phone ? {} : { width }) } as React.CSSProperties}
+      data-min={min}
+      data-max={max}
+      data-full={fit?.full ?? ''}
+      data-tag-cols={cols.slice(0, shownTags).join(' ')}
+    >
       {!phone && <div
         className="gl-resize"
         role="separator"
@@ -189,9 +257,9 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
         title="Drag to resize · double-click for the default width"
         aria-valuenow={width}
         aria-valuemin={min}
-        aria-valuemax={LIST_MAX_WIDTH}
+        aria-valuemax={max}
         onPointerDown={startDrag}
-        onDoubleClick={() => setSaved(LIST_MAX_WIDTH)}
+        onDoubleClick={() => setSaved(max)}
         data-testid="list-resize"
       />}
       <div className="gl-top">
@@ -204,8 +272,8 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
-          {!phone && width < LIST_MAX_WIDTH && (
-            <button className="gl-collapse" onClick={() => setSaved(LIST_MAX_WIDTH)} title="Default width" aria-label="Restore the default width" data-testid="list-reset">
+          {!phone && width < max && (
+            <button className="gl-collapse" onClick={() => setSaved(max)} title="Default width" aria-label="Restore the default width" data-testid="list-reset">
               ↔
             </button>
           )}
@@ -216,10 +284,10 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
         <ScheduleLegend />
       </div>
       <div className="gl-scroll" ref={scroller} tabIndex={0} onKeyDown={onKey} aria-label="Games (↑ ↓ to move)" data-testid="game-list-rows">
-        <table className="gl-table" ref={table}>
+        <table className="gl-table" ref={table} style={tableWidth ? { width: tableWidth } : undefined}>
           <colgroup>
-            {['gl-c-date', 'gl-c-team', 'gl-c-at', 'gl-c-team', 'gl-c-result', '', 'gl-c-rest'].map((c, i) => (
-              <col key={i} className={c || undefined} style={i === 5 || !fit ? undefined : { width: i === 6 && narrow ? 0 : fit.cols[i] }} />
+            {allCols.map((c) => (
+              <col key={c} className={`gl-c-${c}`} style={colWidth(c) === undefined ? undefined : { width: colWidth(c) }} />
             ))}
           </colgroup>
           <thead>
@@ -229,15 +297,16 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
               <th />
               <th>OPP</th>
               <th />
-              <th />
-              <th />
+              {cols.map((c) => (
+                <th key={c} className={`gl-k${off(c) ? ' gl-off' : ''}`} />
+              ))}
             </tr>
           </thead>
           <tbody>
             {next.map((g, i) => (
               <tr
                 key={g.id}
-                className={`gl-upcoming${i === next.length - 1 ? ' last' : ''}${g.opp && matchupHref ? ' open' : ''}`}
+                className={`gl-upcoming${i === next.length - 1 ? ' last' : ''}${g.opp && matchupHref ? ' open' : ''}${rowClass(g)}`}
                 title={
                   (g.status === 'live' ? 'In progress. The chart appears about an hour after the game ends' : 'Not played yet') +
                   (g.opp && matchupHref ? `. Click for the matchup: ${g.team} vs ${g.opp}, last 10 games.` : '')
@@ -247,23 +316,23 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
                 data-id={g.id}
                 data-opp={g.opp}
               >
-                <td className="gl-date-future">
+                <td className="gl-date-future gl-c1">
                   {g.opp && matchupHref ? (
                     <a className="gl-date-future" href={matchupHref(g.opp)} onClick={(e) => e.stopPropagation()} data-testid="upcoming-matchup">
-                      {usDate(g.date)}
+                      {listDate(g.date)}
                     </a>
                   ) : (
-                    usDate(g.date)
+                    listDate(g.date)
                   )}
                 </td>
-                <td className="gl-team">
+                <td className="gl-team gl-tm">
                   <TeamLogo teamId={g.teamId} tri={g.team} />
                   <TeamLink team={g.team} season={season}>
                     {g.team}
                   </TeamLink>
                 </td>
                 <td className="muted gl-at">{g.home ? 'vs' : '@'}</td>
-                <td className="gl-team">
+                <td className="gl-team gl-opp">
                   {g.opp ? (
                     <>
                       <TeamLogo teamId={g.oppId} tri={g.opp} />
@@ -278,15 +347,7 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
                 <td className="gl-result-future" data-testid="upcoming-status">
                   {g.status === 'live' ? 'live' : 'upcoming'}
                 </td>
-                <td className="gl-tags">
-                  <span className="gl-tags-in">
-                    <ScheduleChips tags={g.tags} rest={false} />
-                    <BroadcastTags tv={g.tv} cup={g.cup} id={g.id} label={g.label} />
-                  </span>
-                </td>
-                <td className="rest-days">
-                  <ScheduleChips tags={g.tags} chips={false} />
-                </td>
+                {tagCells(g)}
               </tr>
             ))}
             {shown.map((g) => {
@@ -294,13 +355,14 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
               return (
                 <tr
                   key={g.id}
+                  className={rowClass(g).trim() || undefined}
                   aria-selected={g.id === selected}
                   onClick={() => onSelect(g.id)}
                   data-testid="list-row"
                   data-id={g.id}
                   data-opp={g.opp}
                 >
-                  <td>
+                  <td className="gl-c1">
                     <a
                       className="gl-date"
                       href={`#/game/${g.id}`}
@@ -309,17 +371,17 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
                         onSelect(g.id);
                       }}
                     >
-                      {usDate(g.date)}
+                      {listDate(g.date)}
                     </a>
                   </td>
-                  <td className="gl-team">
+                  <td className="gl-team gl-tm">
                     <TeamLogo teamId={g.teamId} tri={g.team} />
                     <TeamLink team={g.team} season={season}>
                       {g.team}
                     </TeamLink>
                   </td>
                   <td className="muted gl-at">{g.home ? 'vs' : '@'}</td>
-                  <td className="gl-team">
+                  <td className="gl-team gl-opp">
                     <TeamLogo teamId={g.oppId} tri={g.opp} />
                     <TeamLink team={g.opp} season={season}>
                       {g.opp}
@@ -334,21 +396,13 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
                       </span>
                     )}
                   </td>
-                  <td className="gl-tags">
-                    <span className="gl-tags-in">
-                      <ScheduleChips tags={g.tags} rest={false} />
-                      <BroadcastTags tv={g.tv} cup={g.cup} id={g.id} label={g.label} />
-                    </span>
-                  </td>
-                  <td className="rest-days" data-testid="list-rest">
-                    <ScheduleChips tags={g.tags} chips={false} />
-                  </td>
+                  {tagCells(g)}
                 </tr>
               );
             })}
             {!shown.length && !next.length && (
               <tr>
-                <td colSpan={7} className="muted gl-empty">
+                <td colSpan={allCols.length} className="muted gl-empty">
                   No games against “{q}”.
                 </td>
               </tr>
@@ -359,4 +413,3 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
     </aside>
   );
 }
-
