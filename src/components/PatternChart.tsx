@@ -15,6 +15,7 @@ import type { PlayerGame } from '../domain/types.ts';
 import { COLS } from './GameChart.tsx';
 import { Headshot } from './Headshot.tsx';
 import { PlayerLink } from './Links.tsx';
+import { SquaresLegend } from './GameSquares.tsx';
 
 function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -30,8 +31,6 @@ function useWidth<T extends HTMLElement>() {
 
 
 export const STRONG_SHARE = 0.75;
-// GP column ("10/10") is wider than the game chart's PF column.
-const GP_COL = { desktop: 52, phone: 46 };
 
 interface Props {
   sel: Selection;
@@ -39,11 +38,15 @@ interface Props {
   names: Map<number, string>;
   showRare: boolean;
   onToggleRare: () => void;
+  /** RK-21: the player's game squares (right column) and his "out last N" / "back N" tag (under the name). */
+  squares: (id: number) => React.ReactNode;
+  badge: (id: number) => React.ReactNode;
+  gpWidth: number;
 }
 
-export function PatternChart({ sel, tp, names, showRare, onToggleRare }: Props) {
+export function PatternChart({ sel, tp, names, showRare, onToggleRare, squares, badge, gpWidth }: Props) {
   const phone = usePhone();
-  const cols = { left: (phone ? COLS.phone : COLS.desktop).left, pf: phone ? GP_COL.phone : GP_COL.desktop };
+  const cols = { left: (phone ? COLS.phone : COLS.desktop).left, pf: gpWidth };
   const [boxRef, boxW] = useWidth<HTMLDivElement>();
   const W = timelineWidth(4, Math.max(0, boxW - cols.left - cols.pf));
   const k = W / REGULATION_LEN;
@@ -118,11 +121,14 @@ export function PatternChart({ sel, tp, names, showRare, onToggleRare }: Props) 
             <div className={`gc-row${rarelyUsed ? ' rare' : ''}`} key={p.id} data-testid="player-row" data-player={p.id} data-rare={rarelyUsed}>
               <div className="gc-left gc-sticky">
                 <Headshot id={p.id} name={p.name} />
-                <span className="gc-name" title={p.name}>
-                  <PlayerLink id={p.id} team={sel.team} season={sel.season}>
-                    <span className="full">{p.name}</span>
-                    <span className={`short${longWord ? ' long' : ''}`}>{name}</span>
-                  </PlayerLink>
+                <span className="gc-namebox">
+                  <span className="gc-name" title={p.name}>
+                    <PlayerLink id={p.id} team={sel.team} season={sel.season}>
+                      <span className="full">{p.name}</span>
+                      <span className={`short${longWord ? ' long' : ''}`}>{name}</span>
+                    </PlayerLink>
+                  </span>
+                  {badge(p.id)}
                 </span>
                 <span className="gc-min" data-testid="avg-min">
                   {formatMin(p.avgMin)}
@@ -197,9 +203,8 @@ export function PatternChart({ sel, tp, names, showRare, onToggleRare }: Props) 
                   </span>
                 ))}
               </div>
-              <div className="gc-pf gc-gp gc-sticky-r" data-testid="gp">
-                {p.gamesPlayed}
-                <span className="muted">/{tp.games}</span>
+              <div className="gc-pf gc-gp gc-sticky-r" data-testid="gp" data-played={p.gamesPlayed} style={{ width: gpWidth }}>
+                {squares(p.id)}
               </div>
             </div>
     );
@@ -224,6 +229,7 @@ export function PatternChart({ sel, tp, names, showRare, onToggleRare }: Props) 
             </span>
             <span className="muted">(stretches he plays in at least half of his games{tp.games >= 2 ? `; bars under ${formatMin(TEAM_PATTERN.minBarSeconds)} not drawn` : ''}; hover for exact counts)</span>
             {sel.games.some((g) => g.periods > 4) && <span className="muted">Overtime is not shown here.</span>}
+            <SquaresLegend />
           </div>
         </div>
         <div className="gc-row gc-axis">
@@ -250,8 +256,8 @@ export function PatternChart({ sel, tp, names, showRare, onToggleRare }: Props) 
               </span>
             ))}
           </div>
-          <div className="gc-pf gc-gp gc-sticky-r gc-colhead" title="Games played / games in selection">
-            GP
+          <div className="gc-pf gc-gp gc-sticky-r gc-colhead" title="One square per game of this selection, newest first" style={{ width: gpWidth }}>
+            Games
           </div>
         </div>
         {regular.map(renderRow)}

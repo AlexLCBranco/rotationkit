@@ -6,20 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### RK-21 — Missed games are shown, never hidden inside an average
-**In short:** Wherever the site sums up several games, it shows which of those games each player missed, and flags a player who is out right now.
-**Batch:** B
-From the owner, 2026-12-14 (picture: Averages, MEM, last 5 games; Ty Jerome "3/5", Scotty Pippen Jr. "2/5", only a small count at the far right): "ty jerome situations where hes been out for a few games should be displayed somehow somewhere and thats for the whole app really cause injuries and absences in general really matter here it cant just generalize stuff".
-He left the "how" open; this design is Claude's (the site already knows, per game, played / did not play / not in the box score: `domain/availability.ts`).
-- Averages (all three tabs): the "3/5" becomes a row of small squares, one per game of the sample, newest first: filled = played, hollow = in the box score but did not play, crossed = out (not in the box score). Hover or tap a square: date, opponent, what happened; a click opens that game.
-- Next to the name, when it applies: "out last 2" (missed the team's latest games, still out) or "back 1 game" (first games after missing 2 or more). Nothing when he played them all.
-- A player's bars are built only from the games he played; the page says so once in its legend line ("bars: games played only").
-- Player page: the same row of squares over the chosen games, and his missed games appear in his game-by-game list as a thin "did not play · out" row instead of being skipped.
-- Game page: no change (it already has its did-not-play rows).
-- The site has no reason for an absence (injury, rest, suspension) in its data: show only "out" or "did not play", never guess a reason.
-- Works at phone width with no sideways scroll.
-**Tests:** unit: squares and the "out last N" / "back N" tag for: played all, missed the middle two, missed the latest two, traded in mid-sample (games before the trade are not "out"); e2e: MEM last 5 shows Ty Jerome with 3 filled and 2 crossed squares, and hover names the dates; the player page lists the missed games.
-
 ### RK-22 — One team picker: a button that opens all 30 teams by division
 **In short:** Instead of a long strip of team chips that scrolls sideways, each page has one button showing the chosen team; pressing it opens all 30 teams at once, grouped by division.
 **Batch:** C

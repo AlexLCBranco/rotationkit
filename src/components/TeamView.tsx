@@ -23,6 +23,13 @@ import { closersTable, type CloserRow } from '../domain/closers.ts';
 import { CLOSE_GAME } from '../domain/config.ts';
 import type { Game as G } from '../domain/types.ts';
 import { HelpLink } from './HelpLink.tsx';
+import { GameSquares, MissedBadge, SquaresLegend, squaresPerLine, squaresWidth } from './GameSquares.tsx';
+import { gameMarks, missedTag, type GameMark, type MissedTag } from '../domain/missedGames.ts';
+import { seasonOf } from '../domain/season.ts';
+import { inSet } from '../domain/gameSet.ts';
+import { usePhone } from '../app/phone.ts';
+
+type PlayerAvail = { marks: GameMark[]; tag: MissedTag | null };
 
 interface Props {
   seasons: string[];
@@ -165,20 +172,16 @@ function TeamBlock({
   go: (patch: { season?: string }) => void;
   wwNote?: string | null;
 }) {
-  const ww = filters.withWithout;
   const data = useAsync(async () => {
     const [games, schedule] = await Promise.all([loadTeamGames(season, team), loadSchedule(season).catch(() => [])]);
-    const idx = ww ? await appearanceIndex(season, games) : undefined;
+    // RK-21: every view shows which games each player missed, so the appearance index is always loaded.
+    const idx = await appearanceIndex(season, games);
     return { games, idx, rest: restForTeam(schedule, team) };
-  }, [season, team, !!ww]);
+  }, [season, team]);
   const [hover, setHover] = useState<{ player: number; bucket: number; x: number; y: number } | null>(null);
   const [view, setView] = useState<'typical' | 'heat' | 'games'>('typical');
-  // Game by game needs to know why a player missed a game (with the team or not): the appearance index.
-  const gbgIdx = useAsync(
-    async () => (view === 'games' && data.status === 'ok' ? (data.value.idx ?? (await appearanceIndex(season, data.value.games))) : null),
-    [view, data.status, season, team, !!ww],
-  );
   const [showRare, setShowRare] = useState(false);
+  const phone = usePhone();
 
   const computed = useMemo(() => {
     if (data.status !== 'ok') return null;
@@ -194,6 +197,32 @@ function TeamBlock({
     return c;
   }, [data, season, team, filters]);
 
+  // RK-21: per player, one mark per game of the sample (newest first) and the "out last N" / "back N" tag.
+  // The tag depends on the team's whole season only, so it survives filter changes; the marks follow the sample.
+  const tags = useMemo(() => {
+    if (data.status !== 'ok') return null;
+    const { games, idx } = data.value;
+    const teamGames = games
+      .filter((g) => seasonOf(g.id) === season && (g.home.tri === team || g.away.tri === team) && inSet(g.id, filters.set ?? 'regular'))
+      .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+    const memo = new Map<number, MissedTag | null>();
+    return (id: number) => (memo.has(id) ? memo.get(id)! : memo.set(id, missedTag(teamGames, team, id, idx)).get(id)!);
+  }, [data, season, team, filters.set]);
+  const avail = useMemo(() => {
+    if (!computed || !tags || data.status !== 'ok') return null;
+    const { idx } = data.value;
+    const newest = [...computed.sel.games].reverse();
+    const memo = new Map<number, PlayerAvail>();
+    return (id: number): PlayerAvail => {
+      let v = memo.get(id);
+      if (!v) memo.set(id, (v = { marks: gameMarks(newest, team, id, idx), tag: tags(id) }));
+      return v;
+    };
+  }, [computed, tags, data, team]);
+  const squares = (id: number) =>
+    avail && <GameSquares marks={avail(id).marks} team={team} season={season} filters={filters} nav={nav} perLine={squaresPerLine(computed!.tp.games, phone)} />;
+  const badge = (id: number) => avail && <MissedBadge tag={avail(id).tag} />;
+
   const hp = hover && computed?.tp.players.find((p) => p.id === hover.player);
   // Team id (for the logo) from the team's own games.
   const g0 = data.status === 'ok' ? data.value.games[0] : undefined;
@@ -204,14 +233,17 @@ function TeamBlock({
     <div className={`tp-row${rare ? ' rare' : ''}`} key={p.id} data-testid="player-row" data-player={p.id} data-rare={rare}>
       <span className="tp-player">
         <Headshot id={p.id} name={p.name} />
-        <PlayerLink
-          id={p.id}
-          team={team}
-          season={season}
-          className={`tp-name${Math.max(...(computed!.names.get(p.id) ?? p.name).split(/[\s-]+/).map((w) => w.length)) > 10 ? ' long' : ''}`}
-        >
-          {computed!.names.get(p.id) ?? p.name}
-        </PlayerLink>
+        <span className="gc-namebox">
+          <PlayerLink
+            id={p.id}
+            team={team}
+            season={season}
+            className={`tp-name${Math.max(...(computed!.names.get(p.id) ?? p.name).split(/[\s-]+/).map((w) => w.length)) > 10 ? ' long' : ''}`}
+          >
+            {computed!.names.get(p.id) ?? p.name}
+          </PlayerLink>
+          {badge(p.id)}
+        </span>
       </span>
       <span className="tp-min">{formatMin(p.avgMin)}</span>
       <HeatStrip
@@ -223,9 +255,8 @@ function TeamBlock({
           setHover({ player: p.id, bucket: b, x: e.clientX - r.left, y: e.clientY - r.top });
         }}
       />
-      <span className="tp-gp" data-testid="gp">
-        {p.gamesPlayed}
-        <span className="muted">/{computed!.tp.games}</span>
+      <span className="tp-gp" data-testid="gp" data-played={p.gamesPlayed}>
+        {squares(p.id)}
       </span>
     </div>
   );
@@ -260,19 +291,18 @@ function TeamBlock({
           {computed.tp.players.length === 0 ? (
             <p className="muted">No games match these filters.</p>
           ) : view === 'games' ? (
-            gbgIdx.status === 'ok' && gbgIdx.value ? (
-              <GameByGame
-                sel={computed.sel}
-                tp={computed.tp}
-                names={computed.names}
-                idx={gbgIdx.value}
-                showRare={showRare}
-                onToggleRare={() => setShowRare(!showRare)}
-                nav={nav}
-              />
-            ) : (
-              <p className="muted">Loading…</p>
-            )
+            <GameByGame
+              sel={computed.sel}
+              tp={computed.tp}
+              names={computed.names}
+              idx={data.status === 'ok' ? data.value.idx : new Map()}
+              showRare={showRare}
+              onToggleRare={() => setShowRare(!showRare)}
+              nav={nav}
+              squares={squares}
+              badge={badge}
+              gpWidth={squaresWidth(computed.tp.games, phone)}
+            />
           ) : view === 'typical' ? (
             <PatternChart
               sel={computed.sel}
@@ -280,10 +310,13 @@ function TeamBlock({
               names={computed.names}
               showRare={showRare}
               onToggleRare={() => setShowRare(!showRare)}
+              squares={squares}
+              badge={badge}
+              gpWidth={squaresWidth(computed.tp.games, phone)}
             />
           ) : (
             <>
-              <div className="tp-grid" data-testid="team-grid" onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(null)}>
+              <div className="tp-grid" data-testid="team-grid" style={{ '--gp-w': `${squaresWidth(computed.tp.games, phone)}px` } as React.CSSProperties} onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(null)}>
                 <div className="tp-row tp-head">
                   <span className="tp-player">Player</span>
                   <span className="tp-min">MIN</span>
@@ -292,8 +325,8 @@ function TeamBlock({
                       <span key={q}>{q}</span>
                     ))}
                   </span>
-                  <span className="tp-gp" title="Games played / games in selection">
-                    GP
+                  <span className="tp-gp" title="One square per game of this selection, newest first">
+                    Games
                   </span>
                 </div>
                 {computed.tp.players.filter((p) => !isRarelyUsed(p.gamesPlayed, computed.tp.games)).map((p) => heatRow(p, false))}
@@ -319,6 +352,7 @@ function TeamBlock({
                   only garbage time (excluded)
                 </span>
                 <span className="muted">Hover or tap a strip for details.</span>
+                <SquaresLegend />
               </div>
             </>
           )}

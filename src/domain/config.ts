@@ -71,3 +71,13 @@ export const CLOSE_GAME = {
   margin: 5,
   lastSeconds: 300,
 } as const;
+
+/**
+ * RK-21 name tag on Averages and the player page: "back N games" shows while he has played at most `backMaxGames`
+ * of the team's games since missing at least `backAfterMissed` in a row. ("out last N" shows whenever he missed the
+ * team's latest game.)
+ */
+export const MISSED_TAG = {
+  backAfterMissed: 2,
+  backMaxGames: 3,
+} as const;

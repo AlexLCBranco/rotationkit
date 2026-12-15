@@ -293,7 +293,7 @@ svg .cursor { fill: none; stroke: #fff; stroke-width: 2; vector-effect: non-scal
 /* ---------- team pattern view (same look as the single-game chart) ---------- */
 .block-head { font-size: 21px; margin: 6px 0 4px; display: flex; gap: 10px; align-items: center; }
 .tp-grid { position: relative; margin-top: 6px; }
-.tp-row { display: grid; grid-template-columns: 230px 56px minmax(0, 1fr) 56px; align-items: center; column-gap: 10px; height: 36px; border-bottom: 1px solid #262626; }
+.tp-row { display: grid; grid-template-columns: 230px 56px minmax(0, 1fr) var(--gp-w, 56px); align-items: center; column-gap: 10px; min-height: 36px; border-bottom: 1px solid #262626; }
 .tp-head { height: 30px; border-bottom-color: #2e2e2e; font: 600 12px/1 system-ui, sans-serif; color: #7b7b7b; text-transform: uppercase; letter-spacing: 0.04em; }
 .tp-head .tp-min, .tp-head .tp-gp { font: inherit; color: inherit; }
 .tp-player { display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: 4px; }
@@ -309,7 +309,7 @@ svg .cursor { fill: none; stroke: #fff; stroke-width: 2; vector-effect: non-scal
 .tp-legend .ramp { width: 90px; background: linear-gradient(90deg, #101010, #22c55e); }
 .tp-legend i.excluded-swatch { background: repeating-linear-gradient(90deg, #3a3a3a 0 2px, #101010 2px 4px); }
 @media (max-width: 767px) {
-  .tp-row { grid-template-columns: 108px 40px minmax(0, 1fr) 34px; column-gap: 6px; }
+  .tp-row { grid-template-columns: 108px 40px minmax(0, 1fr) var(--gp-w, 34px); column-gap: 6px; }
   .tp-name { font-size: 13px; white-space: normal; line-height: 1.15; overflow-wrap: anywhere; text-overflow: clip; }
   .tp-name.long { font-size: 10.5px; }
   .tp-min { font-size: 13px; }
@@ -969,3 +969,31 @@ th .help-q { margin-left: 2px; }
 .gc-compact .gc-team-title { min-height: 18px; }
 /* in chips the fallback is an empty box of the logo's size (the code is already written next to it) */
 .rk-chip .logo-fallback { display: inline-block; width: 18px; height: 18px; padding: 0; border: 0; font-size: 0; visibility: hidden; flex: none; }
+
+/* RK-21: one square per game of the sample (GameSquares.tsx), newest first; size + gap = SQ_PITCH (10 px). */
+.sq-row { display: flex; flex-wrap: wrap; gap: 2px; padding: 4px 0; justify-content: flex-start; align-content: center; }
+.sq { display: inline-block; width: 8px; height: 8px; box-sizing: border-box; border-radius: 1px; flex: none; cursor: pointer; position: relative; }
+.sq-played { background: #3fb950; }
+.sq-dnp { border: 1.5px solid #9aa4ad; }
+.sq-out { border: 1.5px solid #f85149; background:
+  linear-gradient(45deg, transparent 42%, #f85149 42%, #f85149 58%, transparent 58%),
+  linear-gradient(-45deg, transparent 42%, #f85149 42%, #f85149 58%, transparent 58%); }
+.sq-not-with-team { background: #333; opacity: 0.6; }
+.sq:hover, .sq:focus-visible { outline: 1px solid #fff; outline-offset: 1px; }
+.tp-gp { display: flex; justify-content: center; }
+.gc-namebox { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.gc-namebox .gc-name { flex: none; }
+.miss-tag { align-self: flex-start; font: 600 11px/1.3 system-ui, sans-serif; padding: 0 5px; border-radius: 3px; white-space: nowrap; }
+.miss-out { color: #ffb3ad; background: rgba(248, 81, 73, 0.18); }
+.miss-back { color: #b6e3c0; background: rgba(63, 185, 80, 0.16); }
+.sq-legend { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.sq-legend > span { display: inline-flex; align-items: center; gap: 4px; }
+.sq-legend .sq { cursor: default; }
+@media (max-width: 767px) { .miss-tag { font-size: 10px; padding: 0 3px; } }
+/* RK-21 player page: squares line and the thin "did not play · out" rows. */
+.pl-squares { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 6px 0 8px; font-size: 13px; }
+.pl-squares .sq-row { padding: 0; }
+.player-grid .out-row > * { min-height: 0; }
+.player-grid .out-row .name { font-size: 12px; opacity: 0.8; }
+.out-strip { height: 14px; display: flex; align-items: center; border-radius: 3px; background: rgba(248, 81, 73, 0.08); }
+.out-text { padding-left: 8px; font-size: 11.5px; color: #ffb3ad; white-space: nowrap; overflow: visible; }

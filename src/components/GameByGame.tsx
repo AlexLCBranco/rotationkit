@@ -14,8 +14,8 @@ import { COLS } from './GameChart.tsx';
 import { Headshot } from './Headshot.tsx';
 import { PlayerLink, TeamLink } from './Links.tsx';
 import { RareToggle } from './PatternChart.tsx';
+import { SquaresLegend } from './GameSquares.tsx';
 
-const GP_COL = 52;
 const STRIP_PX = 10;
 
 function useWidth<T extends HTMLElement>() {
@@ -38,11 +38,15 @@ interface Props {
   showRare: boolean;
   onToggleRare: () => void;
   nav: (r: Route) => void;
+  /** RK-21: the player's game squares and his "out last N" / "back N" tag. */
+  squares: (id: number) => React.ReactNode;
+  badge: (id: number) => React.ReactNode;
+  gpWidth: number;
 }
 
-export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, nav }: Props) {
+export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, nav, squares, badge, gpWidth }: Props) {
   const [boxRef, boxW] = useWidth<HTMLDivElement>();
-  const cols = { left: COLS.desktop.left, pf: GP_COL };
+  const cols = { left: COLS.desktop.left, pf: gpWidth };
   const W = timelineWidth(4, Math.max(0, boxW - cols.left - cols.pf));
   const k = W / REGULATION_LEN;
   const ticks = useMemo(() => axisTicks(4), []);
@@ -68,17 +72,19 @@ export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, nav }:
         <div className="gc-row gbg-head">
           <div className="gc-left gc-sticky">
             <Headshot id={p.id} name={p.name} />
-            <span className="gc-name" title={p.name}>
-              <PlayerLink id={p.id} team={sel.team} season={sel.season}>
-                {names.get(p.id) ?? p.name}
-              </PlayerLink>
+            <span className="gc-namebox">
+              <span className="gc-name" title={p.name}>
+                <PlayerLink id={p.id} team={sel.team} season={sel.season}>
+                  {names.get(p.id) ?? p.name}
+                </PlayerLink>
+              </span>
+              {badge(p.id)}
             </span>
             <span className="gc-min">{formatMin(p.avgMin)}</span>
           </div>
           <div className="gc-track" style={{ width: W }} />
-          <div className="gc-pf gc-gp gc-sticky-r" data-testid="gp">
-            {p.gamesPlayed}
-            <span className="muted">/{tp.games}</span>
+          <div className="gc-pf gc-gp gc-sticky-r" data-testid="gp" data-played={p.gamesPlayed} style={{ width: gpWidth }}>
+            {squares(p.id)}
           </div>
         </div>
         {strips.map((s) => (
@@ -120,7 +126,7 @@ export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, nav }:
                 </span>
               )}
             </div>
-            <div className="gc-pf gc-gp gc-sticky-r gbg-min" data-testid="gbg-min">
+            <div className="gc-pf gc-gp gc-sticky-r gbg-min" data-testid="gbg-min" style={{ width: gpWidth }}>
               {s.played ? formatMin(s.stints.reduce((x, [a, b]) => x + b - a, 0) + s.otSeconds) : '—'}
             </div>
           </div>
@@ -139,6 +145,7 @@ export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, nav }:
               his actual stints in the last {Math.min(GAME_BY_GAME.games, games.length)} game{games.length === 1 ? '' : 's'} of this selection, newest on top · click a strip
               to open the game{games.some((g) => g.periods > 4) ? ' · overtime is not shown (MIN includes it)' : ''}
             </span>
+            <SquaresLegend />
           </div>
         </div>
         <div className="gc-row gc-axis">
@@ -158,8 +165,8 @@ export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, nav }:
               </span>
             ))}
           </div>
-          <div className="gc-pf gc-gp gc-sticky-r gc-colhead" title="Games played / games in selection (header); minutes that game">
-            GP
+          <div className="gc-pf gc-gp gc-sticky-r gc-colhead" title="One square per game of this selection, newest first (player line); minutes that game" style={{ width: gpWidth }}>
+            Games
           </div>
         </div>
         {rows.filter((r) => !r.rarelyUsed).map(renderPlayer)}

@@ -113,10 +113,10 @@ State lives in the URL as a real path + query (RK-14, `src/app/route.ts`: link c
   fouls per game" table (sortable by MIN / USG% / PF) with "when does he sit?"; **Closers** table (`src/domain/closers.ts`): over the selection's
   close games (`CLOSE_GAME` in config: margin ≤ 5 at some point in the last 5:00 of Q4 or in OT), per player close
   games played, times on court at the final buzzer (the Q4 view's closer), share, average Q4+OT minutes; sorted by
-  times closed; "based on N close games". Matchup mode `vs=` stacks the opponent.
+  times closed; "based on N close games". Matchup mode `vs=` stacks the opponent. **Missed games** (RK-21, `domain/missedGames.ts`, `GameSquares.tsx`): in all three tabs the "Games" column = one square per game of the selection, newest first (filled played · hollow did not play · crossed out · dim not with the team; ≤ 6 per line, phone 5, wrapping); hover / tap: date, opponent, what happened; click (touch: second tap) opens the game. Under the name: "out last N" (missed the team's latest N games of the season; words "out" / "did not play" only, never a reason) or "back N games" (≤ `MISSED_TAG.backMaxGames` games back after missing ≥ 2); legend: "bars: games played only".
 - **Player page** (`/player/ORL/<id>?…`, `PlayerView.tsx`): one row per game with actual stints (a "Q4" marker on
   games he played the full 4th; "Full Q4s: X of Y games" over the selection's games he played), minutes trend,
-  "when he sits", game log (USG% per game and on the average row), games missed (DNP rows and the missed list use the same DNP labels). Click a game → that
+  "when he sits", game log (USG% per game and on the average row), games missed (DNP rows and the missed list use the same DNP labels); RK-21: squares line over the rows, name tag, a thin "Did not play · out" row per selected game he was out. Click a game → that
   game. His name, headshot and team sit on the readout line right above the rows; a player with several teams in the
   season (season-wide `appearances.json`, `teamsOf`) gets a switch between them there. A stint across a quarter / OT break:
   one bar, a notch + a shade per quarter, each part labelled ("6:54 │ 12:00", pts after the last; too narrow → none; none
@@ -135,9 +135,8 @@ State lives in the URL as a real path + query (RK-14, `src/app/route.ts`: link c
 
 ## Testing
 - `npm test` — Vitest: 12 raw fixture games (`tests/fixtures/`), domain logic, CI logic, and **whole-season sweeps** over every committed game (`WHOLE_DATA_TIMEOUT`, `tests/data.ts`; `RK_TEST_GAMES=id,id` limits them, for the data update).
-- `npm run build && npm run e2e` — Playwright on the build (`vite preview`): **desktop** (1280 × 900, compact 1920 × 1080)
-  and **phone** (Pixel 7 390 × 844 touch, `e2e/phone*.spec.ts`: no sideways scroll + screenshot per route, game first, swipe, taps). `e2e/nav.spec.ts` / `phone-nav.spec.ts`: NAV_PATTERN §6 (header, URL round-trips, < 100 ms clicks, layout shift, no `<select>`). No console errors; By day date 2025-11-10. `E2E_ALL_GAMES=1`: all games. Shots → `screenshots/`.
-  `e2e/frontdoor.spec.ts` / `phone-frontdoor.spec.ts`: RK-9…16 (first visit, help, footer, report link, no old name, no outside game links); `postseason.spec.ts`, `pages.spec.ts` (+ phone): RK-13, RK-14.
+- `npm run build && npm run e2e` — Playwright on the build (`vite preview`): **desktop** (1280 × 900, compact 1920 × 1080) and **phone** (Pixel 7 390 × 844 touch, `e2e/phone*.spec.ts`: no sideways scroll + screenshot per route, game first, swipe, taps). `e2e/nav.spec.ts` / `phone-nav.spec.ts`: NAV_PATTERN §6 (header, URL round-trips, < 100 ms clicks, layout shift, no `<select>`). No console errors; By day date 2025-11-10. `E2E_ALL_GAMES=1`: all games. Shots → `screenshots/`.
+  `e2e/frontdoor.spec.ts` / `phone-frontdoor.spec.ts`: RK-9…16 (first visit, help, footer, report link, no old name, no outside game links); `postseason.spec.ts`, `pages.spec.ts` (+ phone): RK-13, RK-14; `missedgames.spec.ts` (+ phone): RK-21.
 - **Checks** (`.github/workflows/pr.yml`, every push to `main`): `npm ci`, `npm test`, `npm run build`, `npm run e2e`. Work goes straight to `main` (no PRs); run the same locally before pushing.
 
 ## Data updates (`.github/workflows/data-update.yml` "Data update" → `scripts/ci-update.ts`)

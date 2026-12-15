@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTapOutside } from '../app/phone.ts';
 
-const SKIP = 'input, select, textarea, option, .gc-content';
+const SKIP = 'input, select, textarea, option, .gc-content, .sq-row';
 
 export function TapTips() {
   const [tip, setTip] = useState<{ text: string; el: Element } | null>(null);

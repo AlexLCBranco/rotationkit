@@ -221,11 +221,11 @@ test('team page: rarely-used group follows the window\'s game count; no pattern 
     const toggle = page.getByTestId('rare-toggle');
     if ((await toggle.getAttribute('aria-expanded')) === 'true') await toggle.click(); // stays as the user left it
     await expect(page.locator('[data-testid=player-row][data-rare=true]')).toHaveCount(0); // collapsed
-    const regular = await rows.evaluateAll((els) => els.map((e) => Number(e.querySelector('[data-testid=gp]')!.firstChild!.textContent)));
+    const regular = await rows.evaluateAll((els) => els.map((e) => Number(e.querySelector('[data-testid=gp]')!.getAttribute('data-played'))));
     expect(regular.every((gp) => gp * 3 >= games), `regular rows ${regular} of ${games}`).toBe(true);
     await toggle.click();
     const rare = await page.locator('[data-testid=player-row][data-rare=true]').evaluateAll((els) =>
-      els.map((e) => Number(e.querySelector('[data-testid=gp]')!.firstChild!.textContent)),
+      els.map((e) => Number(e.querySelector('[data-testid=gp]')!.getAttribute('data-played'))),
     );
     expect(rare.length).toBeGreaterThan(0);
     expect(rare.every((gp) => gp * 3 < games), `rare rows ${rare} of ${games}`).toBe(true);
@@ -251,7 +251,7 @@ test('heat map: same "Rarely used" group and the same open/closed state as the d
   await expect(label(page)).toContainText('based on 10 games');
   const rareRows = page.locator('[data-testid=player-row][data-rare=true]');
   const gps = (sel: string) =>
-    page.locator(sel).evaluateAll((els) => els.map((e) => Number(e.querySelector('[data-testid=gp]')!.firstChild!.textContent)));
+    page.locator(sel).evaluateAll((els) => els.map((e) => Number(e.querySelector('[data-testid=gp]')!.getAttribute('data-played'))));
   // Typical view: collapsed → open it.
   const typicalRare = await page.getByTestId('rare-toggle').textContent();
   await page.getByTestId('rare-toggle').click();

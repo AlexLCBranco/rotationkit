@@ -22,7 +22,11 @@ import { rosterOf, SelectionSummary } from './TeamView.tsx';
 import { BroadcastTags, GameBadge } from './GameBadge.tsx';
 import { quarterStats } from '../domain/gameChart.ts';
 import { describeSit, minutesTrend, sitPattern, type Selection } from '../domain/patterns.ts';
-import { buildAppearances } from '../domain/availability.ts';
+import { gameMarks, missedTag, type GameMark } from '../domain/missedGames.ts';
+import { GameSquares, MissedBadge, SquaresLegend } from './GameSquares.tsx';
+import { seasonOf } from '../domain/season.ts';
+import { inSet } from '../domain/gameSet.ts';
+import type { Game } from '../domain/types.ts';
 import { MinutesTrend } from './MinutesTrend.tsx';
 import { dnpLabel, type DnpLabel } from '../app/dnp.ts';
 import { Headshot } from './Headshot.tsx';
@@ -41,11 +45,11 @@ interface Props {
 
 export function PlayerView({ seasons, season, route, nav }: Props) {
   const { team, player } = route;
-  const ww = route.filters.withWithout;
   const data = useAsync(async () => {
     const [games, schedule] = await Promise.all([loadTeamGames(season, team), loadSchedule(season).catch(() => [])]);
-    return { games, idx: ww ? await appearanceIndex(season, games) : undefined, rest: restForTeam(schedule, team), sched: new Map(schedule.map((e) => [e.id, e])) };
-  }, [season, team, !!ww]);
+    // RK-21: missed games are shown (squares, thin rows), so the appearance index is always loaded.
+    return { games, idx: await appearanceIndex(season, games), rest: restForTeam(schedule, team), sched: new Map(schedule.map((e) => [e.id, e])) };
+  }, [season, team]);
   // His teams this season (season-wide appearances, as the with/without rule uses): a traded player gets a switch.
   const teams = useAsync(async () => teamsOf(await loadSeasonAppearances(season), player), [season, player]);
   const links = useLinkContext();
@@ -69,12 +73,32 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
     const periods = Math.max(4, ...sel.games.filter((g) => inBox.has(g.id)).map((g) => g.periods));
     const anyName =
       games.flatMap((g) => g.players).find((p) => p.id === player)?.name ?? games.flatMap((g) => g.inactive ?? []).find((p) => p.id === player)?.name;
-    const trend = minutesTrend(sel, player, idx ?? buildAppearances(games));
+    const trend = minutesTrend(sel, player, idx);
     const fullQ4 = playerFullQ4(sel.games, player, team);
-    return { ...roster, sel, rows, missed, periods, trend, fullQ4, fullName: anyName ?? String(player) };
+    // RK-21: one mark per selected game (newest first) and the "out last N" / "back N" tag from the team's season.
+    const marks = gameMarks([...sel.games].reverse(), team, player, idx);
+    const teamGames = games
+      .filter((g) => seasonOf(g.id) === season && (g.home.tri === team || g.away.tri === team) && inSet(g.id, route.filters.set ?? 'regular'))
+      .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+    const tag = missedTag(teamGames, team, player, idx);
+    // Games he was out (not in the box score) while with the team: a thin row in his list instead of a gap.
+    const outRows = new Map(marks.filter((m) => m.status === 'out').map((m) => [m.game.id, m]));
+    return { ...roster, sel, rows, missed, periods, trend, fullQ4, marks, tag, outRows, fullName: anyName ?? String(player) };
   }, [data, season, team, player, route.filters]);
 
   const total = c ? periodEnd(c.periods) : 2880;
+  // His list, newest first: games he is in the box score for, plus thin "out" rows for the games he missed.
+  type Row = NonNullable<typeof c>['rows'][number];
+  type ListRow = Row | { out: GameMark };
+  const listRows = (games: Game[], rows: Row[]): ListRow[] => {
+    const byId = new Map(rows.map((r) => [r.gameId, r]));
+    return [...games].reverse().flatMap((g): ListRow[] => {
+      const r = byId.get(g.id);
+      if (r) return [r];
+      const out = c!.outRows.get(g.id);
+      return out ? [{ out }] : [];
+    });
+  };
   const fullName = c?.fullName;
   useEffect(() => {
     if (fullName && fullName !== String(player)) rememberPlayer({ id: player, name: fullName, team, season });
@@ -90,6 +114,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
           <Headshot id={player} name={c?.fullName ?? ''} />
           <span className="swatch" style={{ background: teamColor(team) }} />
           {c?.fullName ?? '…'}{' '}
+          {c && <MissedBadge tag={c.tag} />}
           <span className="muted">
             ·{' '}
             <TeamLink team={team} title={`${teamName(team)} averages`}>
@@ -138,6 +163,15 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
             <span className="muted"> · on court for the whole regulation 4th quarter (12:00) · games of this selection he played</span>
             <HelpLink section="fullq4" />
           </p>
+          {c.marks.length > 0 && (
+            <div className="pl-squares" data-testid="player-squares">
+              <span className="pl-squares-head">
+                <strong>Games:</strong> played {c.marks.filter((m) => m.status === 'played').length} of {c.marks.filter((m) => m.status !== 'not-with-team').length}
+              </span>
+              <GameSquares marks={c.marks} team={team} season={season} filters={route.filters} nav={nav} />
+              <SquaresLegend />
+            </div>
+          )}
           <div className="pl-readout-bar" data-testid="player-bar">
             {nameBlock}
             <div className="readout" aria-live="polite" data-testid="readout">
@@ -152,7 +186,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
               }}
             />
           </div>
-          {c.rows.length === 0 ? (
+          {c.rows.length === 0 && c.outRows.size === 0 ? (
             <p className="muted">He has no games in this selection.</p>
           ) : (
             <div className="grid player-grid" data-testid="player-grid">
@@ -161,7 +195,9 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
                 <AxisLabels periods={c.periods} />
               </div>
               <div className="gh num">MIN</div>
-              {[...c.rows].reverse().map((r) => (
+              {listRows(c.sel.games, c.rows).map((r) => 'out' in r ? (
+                <OutRow key={r.out.game.id} m={r.out} team={team} season={season} filters={route.filters} nav={nav} opp={opp} />
+              ) : (
                 <div
                   className="row clickable"
                   key={r.gameId}
@@ -341,5 +377,26 @@ function DnpTag({ label }: { label: DnpLabel }) {
       <span className={`dnp-tag ${label.kind}`}>{label.tag}</span>
       {label.detail && <span className="dnp-detail">{label.detail}</span>}
     </span>
+  );
+}
+
+/** RK-21: a game he missed while with the team (not in the box score): a thin row, never a gap in his list. */
+function OutRow({ m, team, season, filters, nav, opp }: { m: GameMark; team: string; season: string; filters: F; nav: (r: Route) => void; opp: (tri: string) => React.ReactNode }) {
+  const to: Route = { view: 'game', game: m.game.id, team, season, filters };
+  return (
+    <div className="row clickable out-row" data-testid="out-row" data-game={m.game.id} onClick={() => nav(to)}>
+      <span className="name">
+        <a className="link" href={format(to)} onClick={(e) => e.stopPropagation()}>
+          {shortDate(m.game.date)} {m.home ? 'vs' : '@'}
+        </a>{' '}
+        {opp(m.opp)}
+      </span>
+      <div className="strip out-strip">
+        <span className="out-text">
+          Did not play · out{m.estimated ? ' (estimated)' : ''}
+        </span>
+      </div>
+      <div className="num">—</div>
+    </div>
   );
 }

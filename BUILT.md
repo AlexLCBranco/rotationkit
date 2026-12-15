@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-15
+- RK-21 — Missed games are shown, never hidden inside an average (v0.9.0)
+  On Averages and the player page each player has one small square per game (green = played, empty = did not play, red cross = out), a tag like "out last 2" or "back 1 game" by his name, and the player page lists the games he was out.
 - RK-19 — Stretch pop-up: green squares for wins, red for losses (v0.8.0)
   In the little window of a team's busy stretch, a game already played is green if the team won and red if it lost; games to come stay purple.
 - RK-18 — Games list: newest game on top (v0.8.0)
