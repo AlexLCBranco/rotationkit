@@ -3,7 +3,7 @@
 
 import { test, expect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
-import { CURRENT, FOOTER_NOTICE, index, noSidewaysScroll, PLACES, settle, trackErrors } from './helpers.ts';
+import { FOOTER_NOTICE, index, noSidewaysScroll, PLACES, settle, trackErrors } from './helpers.ts';
 import { HELP_SECTIONS } from '../src/app/help.ts';
 import { SITE_NAME } from '../src/app/site.ts';
 

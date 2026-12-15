@@ -2,7 +2,7 @@
 
 import { test, expect } from '@playwright/test';
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
-import { CURRENT, FOOTER_NOTICE, index, noSidewaysScroll, PLACES, settle, trackErrors, pickTeam, openSettings } from './helpers.ts';
+import { CURRENT, FOOTER_NOTICE, index, noSidewaysScroll, PLACES, settle, trackErrors, openSettings } from './helpers.ts';
 import { HELP_SECTIONS } from '../src/app/help.ts';
 import { OG_IMAGE, REPORT_FORM_URL, SITE_NAME, SITE_TAGLINE, SITE_URL } from '../src/app/site.ts';
 import { garbageRule } from '../src/app/help.ts';
