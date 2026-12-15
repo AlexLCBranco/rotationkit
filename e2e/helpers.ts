@@ -93,3 +93,10 @@ export const ROW_PAGES: [string, string, boolean][] = [
   ['Full Q4', '/fullq4?s=2025-26', true],
   ['Player', '/player/ORL/1631094?s=2025-26', false],
 ];
+
+/** RK-24: open the game chart's ⚙ Settings (Foul trouble colors, Usual, Compact, readout); does nothing if open. */
+export async function openSettings(page: Page) {
+  const panel = page.getByTestId('readout-settings-panel');
+  if (!(await panel.isVisible())) await page.getByTestId('readout-settings').click();
+  await expect(panel).toBeVisible();
+}

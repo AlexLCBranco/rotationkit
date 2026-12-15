@@ -1,5 +1,5 @@
 // Single-game rotation chart, laid out like fantasyteamadvice.com/nba/rotations: per team a logo + name header,
-// foul-trouble legend, PLAYER | MIN | Q1–Q4 (+OT) | PF, one compact row per player with stints on a dark track.
+// (legend under the chart, RK-24), PLAYER | MIN | Q1–Q4 (+OT) | PF, one compact row per player with stints on a dark track.
 // Improvements: every stint shows its duration, numbered foul ticks with type/quarter/clock, per-quarter PF
 // badges, clock ticks, blowout shading, a floating tooltip, and a lineup cursor (hover; click/tap to pin).
 // Name + MIN are frozen on the left and PF on the right; the timeline scrolls sideways inside its own box when
@@ -131,9 +131,11 @@ interface Props {
   compact?: boolean;
   /** This team's rows first (the selected team); null = away first, as before. */
   first?: string | null;
+  /** RK-24: the legend's "?" (phone), next to the first team's PLAYER heading. */
+  hint?: React.ReactNode;
 }
 
-export function GameChart({ g, trouble, cursor, setCursor, names, segments, readout, usual = null, compact = false, first = null }: Props) {
+export function GameChart({ g, trouble, cursor, setCursor, names, segments, readout, usual = null, compact = false, first = null, hint = null }: Props) {
   const phone = usePhone();
   const cols = phone ? COLS.phone : COLS.desktop;
   const [boxRef, boxW] = useWidth<HTMLDivElement>();
@@ -267,6 +269,7 @@ export function GameChart({ g, trouble, cursor, setCursor, names, segments, read
             show={show}
             leave={() => (item.current = null)}
             usual={usual}
+            hint={i === 0 ? hint : null}
           />
         ))}
         {cursor && (
@@ -331,6 +334,7 @@ function TeamRows({
   show,
   leave,
   usual,
+  hint,
 }: {
   g: Game;
   team: TeamInfo;
@@ -348,6 +352,7 @@ function TeamRows({
   show: (text: string) => (e: React.PointerEvent | React.MouseEvent) => void;
   leave: () => void;
   usual: Map<number, Usual> | null;
+  hint: React.ReactNode;
 }) {
   const geo: ChartGeo = compact ? CHART_COMPACT : CHART;
   const [dnpOpen, setDnpOpen] = useState(false);
@@ -405,30 +410,12 @@ function TeamRows({
           <span className="gc-team-score">{team.score}</span>
         </div>
       </div>
-      {!compact && <div className="gc-legend-row">
-        <div className="gc-sticky gc-legend" data-testid="trouble-legend">
-          {trouble ? (
-            <>
-              <span className="gc-legend-title">Foul Trouble:</span>
-              <span>
-                <i className="lvl-ok" /> No trouble
-              </span>
-              <span>
-                <i className="lvl-caution" /> Caution
-              </span>
-              <span>
-                <i className="lvl-trouble" /> Foul trouble
-              </span>
-              <span className="muted">(thresholds adjust per quarter)</span>
-            </>
-          ) : (
-            <span className="muted">Foul-trouble colors off</span>
-          )}
-        </div>
-      </div>}
       {axis && <div className="gc-row gc-axis">
         <div className="gc-left gc-sticky gc-colhead">
-          <span className="gc-name">Player</span>
+          <span className="gc-name">
+            Player
+            {hint}
+          </span>
           <span className="gc-min">MIN</span>
         </div>
         <div className="gc-track" style={{ width: W }}>

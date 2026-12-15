@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import type { Filters as F, Venue, Window } from '../domain/patterns.ts';
 import { Chips, Switch, type Option } from './PageRows.tsx';
 import { HelpLink } from './HelpLink.tsx';
+import { usePhone } from '../app/phone.ts';
 
 interface Props {
   filters: F;
@@ -12,10 +14,56 @@ interface Props {
 const WINDOWS: [Window, string][] = [[5, 'Last 5'], [10, 'Last 10'], ['season', 'Season']];
 const VENUES: [Venue, string][] = [['all', 'All'], ['home', 'Home'], ['away', 'Away']];
 
-export function Filters({ filters, teammates, onFilters }: Props) {
+const VENUE_WORDS: Record<Venue, string> = { all: 'Home and away', home: 'Home games only', away: 'Away games only' };
+
+/** RK-24: the current choice in words, for the folded line on a phone ("Last 5 · All games · Any rest"; home / away and blowout time only when not the usual). */
+export function filterWords(f: F, teammates: { id: number; label: string }[] = []): string {
+  const win = f.window === 'season' ? 'Season' : `Last ${f.window}`;
+  const ww = f.withWithout;
+  const who = ww ? (teammates.find((t) => t.id === ww.player)?.label ?? 'a team-mate') : '';
+  const parts = [
+    win,
+    ww ? `${ww.mode === 'with' ? 'With' : 'Without'} ${who}` : 'All games',
+    f.rest === 'b2b' ? 'Back-to-backs' : f.rest === 'rested' ? 'Rested' : 'Any rest',
+  ];
+  if (f.venue !== 'all') parts.push(VENUE_WORDS[f.venue]);
+  if (!f.blowout) parts.push('Blowout time counted');
+  return parts.join(' · ');
+}
+
+/** Desktop: every filter open. Phone: one line naming the choice, with "Change"; it opens the same chips and folds
+ * again after a pick. */
+export function Filters(props: Props) {
+  const phone = usePhone();
+  const [open, setOpen] = useState(false);
+  if (!phone) return <FilterChips {...props} />;
+  return (
+    <div className="filters-fold" data-testid="filter-fold">
+      <button type="button" className="filter-line" aria-expanded={open} onClick={() => setOpen(!open)} data-testid="filter-line">
+        <span className="filter-words" data-testid="filter-words">
+          {filterWords(props.filters, props.teammates)}
+        </span>
+        <span className="filter-change">{open ? 'Done' : 'Change'}</span>
+      </button>
+      {open && (
+        <FilterChips
+          {...props}
+          onFilters={(f) => {
+            // the with/without player list opens with "With…" / "Without…": keep it open until a player is picked
+            const pickingPlayer = !!f.withWithout && !props.filters.withWithout;
+            if (!pickingPlayer) setOpen(false);
+            props.onFilters(f);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function FilterChips({ filters, teammates, onFilters }: Props) {
   const ww = filters.withWithout;
   return (
-    <div className="filters">
+    <div className="filters" data-testid="filter-chips">
       <div className="seg" role="group" aria-label="Game window">
         {WINDOWS.map(([w, label]) => (
           <button key={String(w)} aria-pressed={filters.window === w} onClick={() => onFilters({ ...filters, window: w })}>

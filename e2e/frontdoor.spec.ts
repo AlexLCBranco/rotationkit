@@ -2,7 +2,7 @@
 
 import { test, expect } from '@playwright/test';
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
-import { CURRENT, FOOTER_NOTICE, index, noSidewaysScroll, PLACES, settle, trackErrors, pickTeam } from './helpers.ts';
+import { CURRENT, FOOTER_NOTICE, index, noSidewaysScroll, PLACES, settle, trackErrors, pickTeam, openSettings } from './helpers.ts';
 import { HELP_SECTIONS } from '../src/app/help.ts';
 import { OG_IMAGE, REPORT_FORM_URL, SITE_NAME, SITE_TAGLINE, SITE_URL } from '../src/app/site.ts';
 import { garbageRule } from '../src/app/help.ts';
@@ -99,6 +99,8 @@ test.describe('RK-9: "How to read this"', () => {
       for (const s of sections) {
         await page.goto(url);
         await settle(page);
+        // RK-24: "Usual" is a switch inside the game chart's ⚙ Settings; its "?" sits next to it there
+        if (s === 'usual') await openSettings(page);
         const link = page.locator(`[data-testid=help-link][data-section=${s}]`).first();
         await expect(link, `${url}: "?" for ${s}`).toBeVisible();
         expect(await link.getAttribute('title')).toBe(HELP_SECTIONS.find(([id]) => id === s)![2]);

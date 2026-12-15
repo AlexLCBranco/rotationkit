@@ -14,7 +14,6 @@ import { COLS } from './GameChart.tsx';
 import { Headshot } from './Headshot.tsx';
 import { PlayerLink, TeamLink } from './Links.tsx';
 import { RareToggle } from './PatternChart.tsx';
-import { SquaresLegend } from './GameSquares.tsx';
 
 const STRIP_PX = 10;
 
@@ -138,16 +137,6 @@ export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, nav, s
   return (
     <div className="gc-box" ref={boxRef} data-testid="game-by-game">
       <div className="gc-content" style={{ width: cols.left + W + cols.pf }}>
-        <div className="gc-legend-row tp-legend-row">
-          <div className="gc-sticky gc-legend">
-            <span className="gc-legend-title">Game by game:</span>
-            <span className="muted">
-              his actual stints in the last {Math.min(GAME_BY_GAME.games, games.length)} game{games.length === 1 ? '' : 's'} of this selection, newest on top · click a strip
-              to open the game{games.some((g) => g.periods > 4) ? ' · overtime is not shown (MIN includes it)' : ''}
-            </span>
-            <SquaresLegend />
-          </div>
-        </div>
         <div className="gc-row gc-axis">
           <div className="gc-left gc-sticky gc-colhead">
             <span className="gc-name">Player / game</span>
@@ -177,3 +166,16 @@ export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, nav, s
   );
 }
 
+/** RK-24: Game by game's legend (under the chart on desktop, behind the "?" on a phone). */
+export function GameByGameLegend({ sel, phone }: { sel: Selection; phone: boolean }) {
+  const games = lastGames(sel.games);
+  return (
+    <span className="legend-part" data-testid="gbg-legend">
+      <span className="gc-legend-title">Game by game:</span>
+      <span className="muted">
+        his actual stints in the last {Math.min(GAME_BY_GAME.games, games.length)} game{games.length === 1 ? '' : 's'} of this selection, newest on top · {phone ? 'tap' : 'click'} a strip
+        to open the game{games.some((g) => g.periods > 4) ? ' · overtime is not shown (MIN includes it)' : ''}
+      </span>
+    </span>
+  );
+}

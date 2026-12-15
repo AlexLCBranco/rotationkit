@@ -13,13 +13,14 @@ import type { Game } from '../domain/types.ts';
 import { Filters } from './Filters.tsx';
 import { HeatDefs, HeatStrip } from './HeatStrip.tsx';
 import { Headshot, TeamLogo } from './Headshot.tsx';
-import { PatternChart, RareToggle } from './PatternChart.tsx';
+import { PatternChart, RareToggle, TypicalLegend } from './PatternChart.tsx';
+import { LegendLine, LegendQ } from './Legend.tsx';
 import { PageRows, Row, SeasonChips, SetChips } from './PageRows.tsx';
 import { TeamPicker } from './TeamPicker.tsx';
 import { SET_WORDS } from '../domain/gameSet.ts';
 import { withSet } from '../domain/patterns.ts';
 import { PlayerLink, TeamLink } from './Links.tsx';
-import { GameByGame } from './GameByGame.tsx';
+import { GameByGame, GameByGameLegend } from './GameByGame.tsx';
 import { closersTable, type CloserRow } from '../domain/closers.ts';
 import { CLOSE_GAME } from '../domain/config.ts';
 import type { Game as G } from '../domain/types.ts';
@@ -259,6 +260,34 @@ function TeamBlock({
     </div>
   );
 
+  // RK-24: the current view's legend (desktop: one line under the chart; phone: behind the "?" by the view switch)
+  const legend = (onPhone: boolean) =>
+    !computed ? null : view === 'typical' ? (
+      <TypicalLegend sel={computed.sel} tp={computed.tp} phone={onPhone} />
+    ) : view === 'games' ? (
+      <GameByGameLegend sel={computed.sel} phone={onPhone} />
+    ) : (
+      <span className="legend-part heat-legend" data-testid="heat-legend" aria-label="Color scale">
+        <span>On court:</span>
+        <span className="chip">
+          <i className="ramp" /> 0% → 100% of games
+        </span>
+        <span className="chip">
+          <i className="excluded-swatch" />
+          only garbage time (excluded)
+        </span>
+        <span className="muted">{onPhone ? 'Tap' : 'Hover or tap'} a strip for details.</span>
+      </span>
+    );
+  const legends = (onPhone: boolean) =>
+    computed && (
+      <>
+        {legend(onPhone)}
+        <span className="legend-part">
+          <SquaresLegend />
+        </span>
+      </>
+    );
   return (
     <section className="team-block" data-testid="team-block" data-team={team}>
       <h2 className="block-head">
@@ -274,6 +303,7 @@ function TeamBlock({
           <SelectionSummary sel={computed.sel} names={computed.names} seasons={seasons} onSwitchSeason={(s) => go({ season: s })} />
           {wwNote && <p className="muted">{wwNote}</p>}
           {computed.tp.players.length > 0 && (
+            <div className="view-line">
             <div className="seg view-seg" role="group" aria-label="Pattern view">
               <button aria-pressed={view === 'typical'} onClick={() => setView('typical')}>
                 Typical stints
@@ -284,6 +314,10 @@ function TeamBlock({
               <button aria-pressed={view === 'games'} onClick={() => setView('games')}>
                 Game by game
               </button>
+            </div>
+            <LegendQ label="What the colors and squares mean" testId="view-legend">
+              {legends(true)}
+            </LegendQ>
             </div>
           )}
           {computed.tp.players.length === 0 ? (
@@ -340,20 +374,9 @@ function TeamBlock({
                   </div>
                 )}
               </div>
-              <div className="legend tp-legend" aria-label="Color scale">
-                <span>On court:</span>
-                <span className="chip">
-                  <i className="ramp" /> 0% → 100% of games
-                </span>
-                <span className="chip">
-                  <i className="excluded-swatch" />
-                  only garbage time (excluded)
-                </span>
-                <span className="muted">Hover or tap a strip for details.</span>
-                <SquaresLegend />
-              </div>
             </>
           )}
+          {computed.tp.players.length > 0 && <LegendLine testId="view-legend">{legends(false)}</LegendLine>}
           {computed.qa.length > 0 && <AveragesTable qa={computed.qa} sel={computed.sel} names={computed.names} />}
           {computed.sel.games.length > 0 && <ClosersTable games={computed.sel.games} sel={computed.sel} names={computed.names} />}
         </>

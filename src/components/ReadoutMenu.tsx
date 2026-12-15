@@ -1,7 +1,9 @@
-// ⚙ in the chart toolbar: what the hover readout shows (remembered).
+// ⚙ Settings (RK-24; was "⚙ Readout"): the chart's switches in one button. Game page: foul-trouble colors, Usual,
+// Compact and what the hover readout shows; player page: points on the bars. Every choice is remembered as before.
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ReadoutSettings } from '../app/readoutSettings.ts';
+import { useTapOutside } from '../app/phone.ts';
 
 const LINEUPS: [ReadoutSettings['lineups'], string][] = [
   ['both', 'Both teams'],
@@ -9,32 +11,30 @@ const LINEUPS: [ReadoutSettings['lineups'], string][] = [
   ['off', 'Off'],
 ];
 
-/** `barsOnly`: the player page has no lineup readout, only the points-on-bars option. */
-export function ReadoutMenu({ value, onChange, barsOnly = false }: { value: ReadoutSettings; onChange: (s: ReadoutSettings) => void; barsOnly?: boolean }) {
+/** `barsOnly`: the player page has no lineup readout, only the points-on-bars option. `toggles`: the page's own
+ * switches, shown first. */
+export function SettingsMenu({ value, onChange, barsOnly = false, toggles }: { value: ReadoutSettings; onChange: (s: ReadoutSettings) => void; barsOnly?: boolean; toggles?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  useTapOutside(open, () => [box.current], () => setOpen(false));
   useEffect(() => {
     if (!open) return;
-    const down = (e: MouseEvent) => box.current && !box.current.contains(e.target as Node) && setOpen(false);
     const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    addEventListener('mousedown', down);
     addEventListener('keydown', key);
-    return () => {
-      removeEventListener('mousedown', down);
-      removeEventListener('keydown', key);
-    };
+    return () => removeEventListener('keydown', key);
   }, [open]);
   return (
     <div className="rd-menu" ref={box}>
-      <button className="rd-gear" aria-expanded={open} onClick={() => setOpen(!open)} title="What the hover readout shows" data-testid="readout-settings">
-        ⚙ Readout
+      <button className="rd-gear" aria-expanded={open} onClick={() => setOpen(!open)} title="Chart settings: colors, rows and what the readout shows" data-testid="readout-settings">
+        ⚙ Settings
       </button>
       {open && (
         <div className="rd-panel" data-testid="readout-settings-panel">
+          {toggles}
           {!barsOnly && (
             <>
               <fieldset>
-                <legend>Lineups at the hovered moment</legend>
+                <legend>Readout: lineups at the hovered moment</legend>
                 {LINEUPS.map(([v, label]) => (
                   <label key={v}>
                     <input type="radio" name="rd-lineups" checked={value.lineups === v} onChange={() => onChange({ ...value, lineups: v })} />

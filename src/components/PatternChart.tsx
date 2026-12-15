@@ -15,7 +15,6 @@ import type { PlayerGame } from '../domain/types.ts';
 import { COLS } from './GameChart.tsx';
 import { Headshot } from './Headshot.tsx';
 import { PlayerLink } from './Links.tsx';
-import { SquaresLegend } from './GameSquares.tsx';
 
 function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -218,20 +217,6 @@ export function PatternChart({ sel, tp, names, showRare, onToggleRare, squares, 
         style={{ width: cols.left + W + cols.pf }}
         onPointerLeave={(e) => e.pointerType === 'mouse' && setTip(null)}
       >
-        <div className="gc-legend-row tp-legend-row">
-          <div className="gc-sticky gc-legend" data-testid="typical-legend">
-            <span className="gc-legend-title">Typical rotation:</span>
-            <span>
-              <i className="lvl-ok" /> on court in {Math.round(STRONG_SHARE * 100)}%+ of games
-            </span>
-            <span>
-              <i className="lvl-typ-mid" /> 50–{Math.round(STRONG_SHARE * 100)}%
-            </span>
-            <span className="muted">(stretches he plays in at least half of his games{tp.games >= 2 ? `; bars under ${formatMin(TEAM_PATTERN.minBarSeconds)} not drawn` : ''}; hover for exact counts)</span>
-            {sel.games.some((g) => g.periods > 4) && <span className="muted">Overtime is not shown here.</span>}
-            <SquaresLegend />
-          </div>
-        </div>
         <div className="gc-row gc-axis">
           <div className="gc-left gc-sticky gc-colhead">
             <span className="gc-name">Player</span>
@@ -290,5 +275,28 @@ export function RareToggle({ count, games, open, onToggle }: { count: number; ga
       {open ? '▾' : '▸'} Rarely used ({count}) · played in fewer than {Math.ceil(games * TEAM_PATTERN.rarelyUsedShare)} of the {games} game
       {games === 1 ? '' : 's'}
     </button>
+  );
+}
+
+/** RK-24: Typical stints' legend (under the chart on desktop, behind the "?" on a phone): two short lines. */
+export function TypicalLegend({ sel, tp, phone }: { sel: Selection; tp: TeamPattern; phone: boolean }) {
+  return (
+    <span className="legend-group" data-testid="typical-legend">
+      <span className="legend-part">
+        <span className="gc-legend-title">Typical rotation:</span>
+        <span>
+          <i className="lvl-ok" /> on court in {Math.round(STRONG_SHARE * 100)}%+ of games
+        </span>
+        <span>
+          <i className="lvl-typ-mid" /> 50–{Math.round(STRONG_SHARE * 100)}%
+        </span>
+        <span className="muted">(stretches he plays in at least half of his games)</span>
+      </span>
+      <span className="legend-part muted">
+        {tp.games >= 2 ? `bars under ${formatMin(TEAM_PATTERN.minBarSeconds)} not drawn · ` : ''}
+        {phone ? 'tap' : 'hover'} a bar for exact counts
+        {sel.games.some((g) => g.periods > 4) ? ' · Overtime is not shown here.' : ''}
+      </span>
+    </span>
   );
 }

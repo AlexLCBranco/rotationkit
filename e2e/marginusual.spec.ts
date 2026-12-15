@@ -6,6 +6,7 @@ import { marginSteps } from '../src/domain/margin.ts';
 import { usualAt, usualFor, usualSelection } from '../src/domain/usual.ts';
 import { Q4_START } from '../src/domain/q4.ts';
 import type { Game, GameIndexEntry } from '../src/domain/types.ts';
+import { openSettings } from './helpers.ts';
 
 const SEASON = '2026-27';
 const GAME = '0022600200'; // BOS @ MIL, blowout with garbage time and lead changes early
@@ -73,6 +74,7 @@ test('Usual: outlines = typical stints over the previous 10 games (none under 3 
   const g = load(GAME);
   await page.goto(`/game/${GAME}`);
   await expect(page.getByTestId('gc-player-row').first()).toBeVisible();
+  await openSettings(page);
   await expect(page.getByTestId('usual-toggle')).toBeChecked();
   await expect(page.getByTestId('usual-stint').first()).toBeAttached();
   let withNone = 0;
@@ -88,12 +90,15 @@ test('Usual: outlines = typical stints over the previous 10 games (none under 3 
     }
   }
   test.info().annotations.push({ type: 'players without an outline (< 3 games)', description: String(withNone) });
+  await openSettings(page);
   await page.getByTestId('usual-toggle').uncheck();
   await expect(page.getByTestId('usual-stint')).toHaveCount(0);
   await page.reload();
   await expect(page.getByTestId('gc-player-row').first()).toBeVisible();
+  await openSettings(page);
   await expect(page.getByTestId('usual-toggle')).not.toBeChecked();
   await expect(page.getByTestId('usual-stint')).toHaveCount(0);
+  await openSettings(page);
   await page.getByTestId('usual-toggle').check();
   await expect(page.getByTestId('usual-stint').first()).toBeAttached();
 });
@@ -120,6 +125,7 @@ test('Usual never hides or shifts bars, labels or foul ticks', async ({ page }) 
     }).length,
   );
   expect(hidden).toBe(0);
+  await openSettings(page);
   await page.getByTestId('usual-toggle').uncheck();
   await expect(page.getByTestId('usual-stint')).toHaveCount(0);
   expect(await boxes()).toEqual(on);

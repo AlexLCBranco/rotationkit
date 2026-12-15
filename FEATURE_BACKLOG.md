@@ -6,18 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### RK-24 — The chart comes first: filters, legends and settings fold away
-**In short:** On a phone the rotation chart is on the first screen instead of two thumbs down; explanations move behind the "?" and the chart's switches behind one settings button.
-**Batch:** C
-From the owner, 2026-12-14: "put everything in man" (Claude's review, point 1, the worst problem found). The design below is Claude's.
-Seen live at 390 × 844: the first player row of the game chart starts about 700 px down, on Averages about 620 px. Before it come: season, view, games button, team strip, score, tags, three checkboxes, Readout, two hint lines, the foul legend (two lines).
-- Phone, Averages and player page: the filter groups (Last 5 / 10 / Season, All / Home / Away, rest, Hide blowout time, All games / With / Without) fold into ONE line that says the current choice in words ("Last 5 · All games · Any rest") with "Change" next to it; pressing it opens the same chips as today, and it folds again after a pick. Desktop: the filters stay open as today (desktop shows more, never less).
-- Game page, desktop and phone: "Foul trouble colors", "Usual", "Compact (both teams)" and Readout's options live in one "⚙ Settings" button (the Readout button becomes it). Same options, same saved choices.
-- Legends and hints leave the page flow on phone and go behind the "?" that already sits next to each term: the foul-trouble legend, the typical-rotation legend, "Hover a row…" / "Tap a row…", "What is a bar?". On desktop they shrink to one line each, under the chart instead of above it.
-- Nothing is removed: every option and every explanation is still one tap away.
-- Target: at 390 × 844 the first player row starts no lower than 480 px on the game page and 400 px on Averages.
-**Tests:** e2e phone: first chart row's top ≤ 480 px on a game page and ≤ 400 px on Averages (default filters); the filter line names the current choice and changes after picking "Last 10"; every option of the old toolbar is reachable from ⚙ Settings and keeps its saved value after a reload. e2e desktop: Averages filters are visible without a click; no legend sits between the page title and the chart.
-
 ### RK-25 — Games list: one line per game, every tag in its own place, nothing cut
 **In short:** In a team's list of games every row has the same height, each kind of tag always sits in the same column, and no tag is cut with "…".
 **Batch:** D

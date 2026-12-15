@@ -4,7 +4,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { foulMarks, foulReadout, quarterStats } from '../src/domain/gameChart.ts';
 import type { Game } from '../src/domain/types.ts';
-import { pickTeam } from './helpers.ts';
+import { pickTeam, openSettings } from './helpers.ts';
 
 const load = (season: string, id: string) => JSON.parse(readFileSync(`data/${season}/games/${id}.json`, 'utf8')) as Game;
 const index = (season: string) => JSON.parse(readFileSync(`data/${season}/index.json`, 'utf8')) as { id: string }[];
@@ -120,13 +120,15 @@ test('foul tick readout: player, number, type, quarter, clock', async ({ page })
 
 test('foul-trouble toggle: colors on by default, single neutral color when off', async ({ page }) => {
   await page.goto('/game/0022500093');
-  await expect(page.getByTestId('trouble-legend')).toHaveCount(2);
+  await expect(page.getByTestId('trouble-legend')).toHaveCount(1);
   await expect(page.getByTestId('trouble-legend').first()).toContainText('Foul Trouble:');
   await expect(page.locator('.gc-seg.lvl-trouble').first()).toBeAttached();
   await expect(page.locator('.gc-seg.lvl-caution').first()).toBeAttached();
+  await openSettings(page);
   await page.getByRole('checkbox', { name: 'Foul trouble' }).click();
   await expect(page.locator('.gc-seg.lvl-trouble, .gc-seg.lvl-caution, .gc-seg.lvl-ok')).toHaveCount(0);
   expect(await page.locator('.gc-seg.lvl-neutral').count()).toBeGreaterThan(20);
+  await openSettings(page);
   await page.getByRole('checkbox', { name: 'Foul trouble' }).click();
 });
 

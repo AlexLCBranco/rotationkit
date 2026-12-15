@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-15
+- RK-24 — The chart comes first: filters, legends and settings fold away (v0.10.0)
+  On a phone the chart starts on the first screen: Averages' filters fold into one line like "Season · All games · Any rest" with "Change", the color keys open from a "?", and the game chart's switches sit in one "⚙ Settings" button (on a computer too, where the keys now sit under the chart).
 - RK-23 — Row labels say what they are: SEASON and VIEW (v0.10.0)
   The small labels at the top of each page now read "SEASON" and "VIEW" instead of "WHAT" and "HOW".
 - RK-22 — One team picker: a button that opens all 30 teams by division (v0.10.0)

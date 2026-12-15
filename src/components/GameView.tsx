@@ -14,7 +14,9 @@ import { GameLinks } from './GameLinks.tsx';
 import { PageRows, Row, SeasonChips, Switch } from './PageRows.tsx';
 import { TeamPicker } from './TeamPicker.tsx';
 import { GAME_HOWS } from '../app/nav.ts';
-import { ReadoutMenu } from './ReadoutMenu.tsx';
+import { SettingsMenu } from './ReadoutMenu.tsx';
+import { LegendLine, LegendQ } from './Legend.tsx';
+import type { ReadoutSettings } from '../app/readoutSettings.ts';
 import { loadReadout, saveReadout } from '../app/readoutSettings.ts';
 import { seasonOf } from '../domain/season.ts';
 import { REG_PERIODS } from '../domain/time.ts';
@@ -169,6 +171,13 @@ export function GameView({ seasons, season, route, nav, rememberedTeam }: Props)
   const phone = usePhone();
   const [phoneList, setPhoneList] = useState(false);
   const listShown = phone ? phoneList : !collapsed;
+  // RK-24: the chart's switches live in ⚙ Settings on the nav line (remembered per browser, as before).
+  const [compact, setCompact] = useState(() => remember('rk.compact') === '1');
+  useEffect(() => void remember('rk.compact', compact ? '1' : '0'), [compact]);
+  const [showUsual, setShowUsual] = useState(() => remember('rk.usual') !== '0');
+  useEffect(() => void remember('rk.usual', showUsual ? '1' : '0'), [showUsual]);
+  const [readout, setReadout] = useState(loadReadout);
+  const settings: ChartSettings = { trouble, compact, showUsual, readout };
   const setListShown = (on: boolean) => (phone ? setPhoneList(on) : setCollapsed(!on));
 
   return (
@@ -200,9 +209,36 @@ export function GameView({ seasons, season, route, nav, rememberedTeam }: Props)
                       ▶
                     </button>
                     <span className="muted game-count" data-testid={picker && pos >= 0 ? 'game-count' : undefined}>
-                      {picker && pos >= 0 ? `Game ${pos + 1} of ${picker.games.length} · ${gameSeason}` : ''}
+                      {picker && pos >= 0 ? (phone ? `${pos + 1} of ${picker.games.length}` : `Game ${pos + 1} of ${picker.games.length} · ${gameSeason}`) : ''}
                     </span>
                   </>
+                )}
+                {tab === 'games' && (
+                  <SettingsMenu
+                    value={readout}
+                    onChange={(r) => {
+                      setReadout(r);
+                      saveReadout(r);
+                    }}
+                    toggles={
+                      <>
+                        <label className="toggle">
+                          <input type="checkbox" checked={trouble} onChange={(e) => setTrouble(e.target.checked)} />
+                          <span>Foul trouble colors</span>
+                          <HelpLink section="fouls" />
+                        </label>
+                        <label className="toggle" title="Faint outline of each player's usual stints over his team's previous 10 games (this one excluded)">
+                          <input type="checkbox" checked={showUsual} onChange={(e) => setShowUsual(e.target.checked)} data-testid="usual-toggle" />
+                          <span>Usual</span>
+                          <HelpLink section="usual" />
+                        </label>
+                        <label className="toggle" title="Only players who played, thinner rows and one time axis: both teams on one screen">
+                          <input type="checkbox" checked={compact} onChange={(e) => setCompact(e.target.checked)} data-testid="compact-toggle" />
+                          <span>Compact (both teams)</span>
+                        </label>
+                      </>
+                    }
+                  />
                 )}
                 {dayNav && (
                   <span className="day-nav" data-testid="day-nav">
@@ -251,7 +287,7 @@ export function GameView({ seasons, season, route, nav, rememberedTeam }: Props)
           {g && picker && team && (g.home.tri === team || g.away.tri === team) && (
             <GameHeader g={g} team={team} label={picker.games.find((x) => x.id === g.id)?.label} entry={meta.status === 'ok' ? meta.value[0].find((e) => e.id === g.id) : undefined} ours={picker.ours.get(g.id)} theirs={scheduleTags(picker.sched, g.home.tri === team ? g.away.tri : g.home.tri).get(g.id)} />
           )}
-          {g && tab === 'games' && <GameBody g={g} trouble={trouble} setTrouble={setTrouble} cursor={cursor} setCursor={setCursor} first={selected} />}
+          {g && tab === 'games' && <GameBody g={g} settings={settings} cursor={cursor} setCursor={setCursor} first={selected} />}
           {g && tab === 'q4' && (
             <>
               <QualityWarning g={g} />
@@ -307,32 +343,65 @@ function GameHeader({ g, team, entry, label, ours, theirs }: { g: Game; team: st
   );
 }
 
+interface ChartSettings {
+  trouble: boolean;
+  compact: boolean;
+  showUsual: boolean;
+  readout: ReadoutSettings;
+}
+
+/** RK-24: the chart's legend and hints, in one place (desktop: under the chart; phone: behind the "?"). */
+function ChartHints({ trouble, phone }: { trouble: boolean; phone: boolean }) {
+  return (
+    <>
+      <span className="legend-part" data-testid="trouble-legend">
+        {trouble ? (
+          <>
+            <span className="gc-legend-title">Foul Trouble:</span>
+            <span>
+              <i className="lvl-ok" /> No trouble
+            </span>
+            <span>
+              <i className="lvl-caution" /> Caution
+            </span>
+            <span>
+              <i className="lvl-trouble" /> Foul trouble
+            </span>
+            <span className="muted">(thresholds adjust per quarter)</span>
+            <HelpLink section="fouls" />
+          </>
+        ) : (
+          <span className="muted">Foul-trouble colors off (⚙ Settings)</span>
+        )}
+      </span>
+      <span className="legend-part muted" data-testid="chart-hint">
+        {phone ? 'Tap a row for both lineups at that moment; drag the clock handle to move it.' : 'Hover a row for both lineups at that moment; click to pin it.'}
+      </span>
+      <span className="legend-part help-q-labelled">
+        What is a bar? <HelpLink section="bar" />
+      </span>
+    </>
+  );
+}
+
 function GameBody({
   g,
-  trouble,
-  setTrouble,
+  settings,
   cursor,
   setCursor,
   first,
 }: {
   g: Game;
-  trouble: boolean;
-  setTrouble: (b: boolean) => void;
+  settings: ChartSettings;
   cursor: Cursor | null;
   setCursor: (c: Cursor | null) => void;
   /** Selected team: its rows first (null = away first). */
   first: string | null;
 }) {
   const segments = useMemo(() => segmentsByTeam(g), [g]);
-  const phone = usePhone();
-  // Compact (both teams): remembered per browser (remember() swallows storage errors).
-  const [compact, setCompact] = useState(() => remember('rk.compact') === '1');
-  useEffect(() => void remember('rk.compact', compact ? '1' : '0'), [compact]);
+  const { trouble, compact, showUsual, readout } = settings;
   const names = useGameNames(g);
-  const [readout, setReadout] = useState(loadReadout);
   // "Usual" overlay: each team's previous 10 games of the season (this game excluded).
-  const [showUsual, setShowUsual] = useState(() => remember('rk.usual') !== '0');
-  useEffect(() => void remember('rk.usual', showUsual ? '1' : '0'), [showUsual]);
   const season = seasonOf(g.id);
   const teamGames = useAsync(() => Promise.all([loadTeamGames(season, g.away.tri), loadTeamGames(season, g.home.tri)]), [season, g.away.tri, g.home.tri]);
   const usual = useMemo(() => {
@@ -351,39 +420,31 @@ function GameBody({
   return (
     <>
       <QualityWarning g={g} />
-      <div className="gc-controls">
-        <label className="toggle">
-          <input type="checkbox" checked={trouble} onChange={(e) => setTrouble(e.target.checked)} />
-          <span>Foul trouble colors</span>
-          <HelpLink section="fouls" />
-        </label>
-        <label className="toggle" title="Faint outline of each player's usual stints over his team's previous 10 games (this one excluded)">
-          <input type="checkbox" checked={showUsual} onChange={(e) => setShowUsual(e.target.checked)} data-testid="usual-toggle" />
-          <span>Usual</span>
-          <HelpLink section="usual" />
-        </label>
-        <label className="toggle" title="Only players who played, thinner rows and one time axis: both teams on one screen">
-          <input type="checkbox" checked={compact} onChange={(e) => setCompact(e.target.checked)} data-testid="compact-toggle" />
-          <span>Compact (both teams)</span>
-        </label>
-        <ReadoutMenu
-          value={readout}
-          onChange={(r) => {
-            setReadout(r);
-            saveReadout(r);
-          }}
-        />
-        <span className="muted">{phone ? 'Tap a row for both lineups at that moment; drag the clock handle to move it.' : 'Hover a row for both lineups at that moment; click to pin the lineup cursor.'}</span>
-        <span className="help-q-labelled">
-          What is a bar? <HelpLink section="bar" />
-        </span>
-      </div>
       {cursor?.pinned && (
         <div className="gc-sticky-panel">
           <CursorPanel g={g} cursor={cursor} segments={segments} names={names} onClose={() => setCursor(null)} />
         </div>
       )}
-      <GameChart g={g} trouble={trouble} cursor={cursor} setCursor={setCursor} names={names} segments={segments} readout={readout} usual={showUsual ? usual : null} compact={compact} first={first} />
+      <GameChart
+        g={g}
+        trouble={trouble}
+        cursor={cursor}
+        setCursor={setCursor}
+        names={names}
+        segments={segments}
+        readout={readout}
+        usual={showUsual ? usual : null}
+        compact={compact}
+        first={first}
+        hint={
+          <LegendQ label="What the colors and marks mean" testId="chart-legend">
+            <ChartHints trouble={trouble} phone />
+          </LegendQ>
+        }
+      />
+      <LegendLine testId="chart-legend">
+        <ChartHints trouble={trouble} phone={false} />
+      </LegendLine>
       {[g.away, g.home].map((t) => (
         <section key={t.tri} className="team-extras">
           <h2>

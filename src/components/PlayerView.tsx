@@ -30,7 +30,7 @@ import type { Game } from '../domain/types.ts';
 import { MinutesTrend } from './MinutesTrend.tsx';
 import { dnpLabel, type DnpLabel } from '../app/dnp.ts';
 import { Headshot } from './Headshot.tsx';
-import { ReadoutMenu } from './ReadoutMenu.tsx';
+import { SettingsMenu } from './ReadoutMenu.tsx';
 import { loadReadout, saveReadout } from '../app/readoutSettings.ts';
 import { playerFullQ4 } from '../domain/fullQ4.ts';
 import { RosterPanel } from './RosterPanel.tsx';
@@ -177,7 +177,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
             <div className="readout" aria-live="polite" data-testid="readout">
               {hover ? describeStint(hover.stint, hover.pts) : <span className="muted">Hover or tap a stint for details. Click a game to open it.</span>}
             </div>
-            <ReadoutMenu
+            <SettingsMenu
               barsOnly
               value={readout}
               onChange={(r) => {

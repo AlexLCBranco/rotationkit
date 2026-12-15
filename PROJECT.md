@@ -78,18 +78,18 @@ State lives in the URL as a real path + query (RK-14, `src/app/route.ts`: link c
     `src/app/dnp.ts` from the source codes only — `*_COACH` "DNP – CD", injury / concussion "OUT – injury/illness",
     others neutral in words, no code = plain "DNP" / "Inactive"; + the source's detail), headshot, name,
     MIN, stints on a quarter timeline (≥ `CHART.minPxPerMinute`, scrolls inside its box), PF;
-  - **Compact (both teams)** toggle (localStorage `rk.compact`): `CHART_COMPACT` rows (no bottom label lane; a label
-    with no room is left out), one shared axis, no legend, DNP rows folded into one clickable line per team; both
+  - **⚙ Settings** (RK-24, `ReadoutMenu.tsx`, on the ◀ ▶ line; phone: a box under the header): Foul trouble colors, Usual, Compact, readout options; legend + hints (`Legend.tsx`): desktop one line each under the chart, phone behind the "?" by PLAYER (Averages: by the view switch);
+  - **Compact (both teams)** toggle (localStorage `rk.compact`): `CHART_COMPACT` rows (no bottom label lane; a label with no room is left out), one shared axis, DNP rows folded into one clickable line per team; both
     teams fit 1920×1080 (e2e on the game with the most players);
   - stints labelled with their duration (inside when ≥ 2:00, else beside / another lane, never overlapping); numbered
     foul ticks (type, clock); per-quarter PF badges; foul-trouble colors (`FOUL_TROUBLE`, toggle); garbage time shaded;
-  - hover: both lineups, score, fouls so far, the player's stint with its points ("⚙ Readout" settings, `rk.readout`,
+  - hover: both lineups, score, fouls so far, the player's stint with its points (⚙ Settings, `rk.readout`,
     incl. "Points on the bars": "12:00 · 8p" inside bars long enough, off by default, also on the player page); click
     pins the lineup cursor (panel with both 5-man lineups and "on since");
   - **score margin strip** (`MarginStrip.tsx`, `src/domain/margin.ts`) above the timeline, on the bars' own axis:
     the stored `margin` timeline (time-sorted) as a step area, away lead above the zero line, home lead below,
     final margin in the label column; the lineup cursor crosses it;
-  - **"Usual"** (toolbar toggle, on by default, localStorage `rk.usual`; `src/domain/usual.ts`, `USUAL` in config):
+  - **"Usual"** (⚙ Settings, on by default, localStorage `rk.usual`; `src/domain/usual.ts`, `USUAL` in config):
     a faint dashed outline behind each player's bars = `typicalStints` over his team's previous 10 games of the season
     (this game excluded, blowout rule on, regulation only); none under 3 games in that window. No pointer events, never
     moves bars/labels/ticks; hovering on an outline adds "usually on court here (7 of 10)";
@@ -104,7 +104,7 @@ State lives in the URL as a real path + query (RK-14, `src/app/route.ts`: link c
 - **Q4** (`/q4/<id>`, `Q4View.tsx`, `src/domain/q4.ts`): same game, Q4 + OT on one axis, both teams stacked; closers
   first; MIN, fouls entering Q4, Q4 fouls; a thinner margin strip (24 px) over Q4 + OT; rows shrink to fit the window
   (no scroll; border-box rows). Beside it "Every change" (`q4Story.ts`): each lineup change in words, linked to its moment.
-- **Averages** (`/team/ORL?s=&w=&v=&rest=&b=&p=&m=&vs=`, `TeamView.tsx`): filters Last 5 / 10 / Season,
+- **Averages** (`/team/ORL?s=&w=&v=&rest=&b=&p=&m=&vs=`, `TeamView.tsx`): filters (phone, RK-24: folded into one line in words, "Change" opens them, a pick folds them; also player page) Last 5 / 10 / Season,
   All / Home / Away, rest, "Hide blowout time", With… / Without… a player; "based on N games" label; a note offers the
   previous season under 5 games. **Typical stints** (`PatternChart.tsx`), **Heat map** or **Game by game**
   (`GameByGame.tsx`, `src/domain/gameByGame.ts`: per player, one thin strip per game of his actual regulation stints in

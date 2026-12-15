@@ -4,6 +4,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import type { Game } from '../src/domain/types.ts';
+import { openSettings } from './helpers.ts';
 
 const load = (season: string, id: string) => JSON.parse(readFileSync(`data/${season}/games/${id}.json`, 'utf8')) as Game;
 const played = (g: Game, tri: string) => g.players.filter((p) => p.team === tri && p.played && p.stints.length).length;
@@ -26,6 +27,7 @@ test.describe('compact mode at 1920×1080', () => {
       const g = load(season, id);
       await page.goto(`/game/${id}?t=${g.home.tri}&s=${season}`);
       await expect(page.getByTestId('gc-player-row').first()).toBeVisible();
+      await openSettings(page);
       await page.getByTestId('compact-toggle').check();
       await expect(page.getByTestId('game-chart')).toHaveAttribute('data-compact', 'true');
       // Only players who played; DNP folded into one line per team.
@@ -51,6 +53,7 @@ test.describe('compact mode at 1920×1080', () => {
   test('DNP line expands on click; the choice is remembered; broken storage still works', async ({ page, context }) => {
     const g = load('2026-27', '0022600085');
     await page.goto(`/game/${g.id}?t=ORL&s=2026-27`);
+    await openSettings(page);
     await page.getByTestId('compact-toggle').check();
     const fold = page.getByTestId('dnp-fold').first();
     await expect(fold).toContainText(`Did not play: ${dnpCount(g, 'ORL')}`);
@@ -58,10 +61,13 @@ test.describe('compact mode at 1920×1080', () => {
     await expect(fold).toHaveAttribute('aria-expanded', 'true');
     await expect(page.getByTestId('dnp-row')).toHaveCount(dnpCount(g, 'ORL'));
     await page.reload();
+    await openSettings(page);
     await expect(page.getByTestId('compact-toggle')).toBeChecked();
     await expect(page.getByTestId('game-chart')).toHaveAttribute('data-compact', 'true');
+    await openSettings(page);
     await page.getByTestId('compact-toggle').uncheck();
     await page.reload();
+    await openSettings(page);
     await expect(page.getByTestId('compact-toggle')).not.toBeChecked();
     await expect(page.getByTestId('dnp-row').first()).toBeVisible();
     // Storage that throws: the page still renders and the toggle still works.
@@ -71,6 +77,7 @@ test.describe('compact mode at 1920×1080', () => {
     });
     const errors = trackErrors(p2);
     await p2.goto(`/game/${g.id}?t=ORL&s=2026-27`);
+    await openSettings(p2);
     await p2.getByTestId('compact-toggle').check();
     await expect(p2.getByTestId('game-chart')).toHaveAttribute('data-compact', 'true');
     expect(errors).toEqual([]);
