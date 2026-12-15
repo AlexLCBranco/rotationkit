@@ -1174,3 +1174,4 @@ th .help-q { margin-left: 2px; }
 .db-day-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; color: var(--text); cursor: pointer; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .db-day-btn:hover { border-color: #3a3a3a; }
 .db-day-input { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; color-scheme: dark; }
+@media (max-width: 767px) { .fq-datebar { flex-wrap: wrap; row-gap: 2px; } .fq-datebar .db-note { flex: 1 1 100%; font-size: 13px; } } /* phone: the "No games on …" note on its own line */

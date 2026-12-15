@@ -3,6 +3,7 @@
 // blowouts), arrow keys, the empty-date note, upcoming games, and Full Q4 without its old by-date section.
 // Expected values come from the committed data through the same domain functions (src/domain/slate.ts).
 
+import { longDate } from '../src/app/labels.ts';
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { cardSide, dayQ4Leaders, slateDates, slateDay, tipLabel } from '../src/domain/slate.ts';
@@ -113,7 +114,7 @@ test('clicking a team\'s half opens the game with that team first; previous / ne
   await page.getByTestId('day-prev').click();
   await expect(page).toHaveURL(gameUrl(want[0]!.id, want[0]!.away));
   await expect(page.getByTestId('day-prev')).toBeDisabled();
-  await expect(page.getByTestId('day-back')).toHaveText('Back to Nov 10 2025');
+  await expect(page.getByTestId('day-back')).toHaveText('Back to Nov 10, 2025');
   await page.getByTestId('day-back').click();
   await expect(page).toHaveURL(new RegExp(`:\\d+/\\?date=${D}&s=${S}`));
   await expect(page.getByTestId('dv-game')).toHaveCount(day(S, D).length);
@@ -171,7 +172,7 @@ test('arrow keys and ◀ ▶ change the day; a date without games shows the note
   // Christmas Eve 2025: no games.
   await page.goto(`/games?view=day&date=2025-12-24&s=${S}`);
   const latest = slateDates(index(S), schedule(S)).latestFinished!;
-  await expect(page.getByTestId('dv-note')).toHaveText(`No games on 2025-12-24; showing ${latest}.`);
+  await expect(page.getByTestId('dv-note')).toHaveText(`No games on Dec 24, 2025; showing ${longDate(latest)}.`) // RK-29: dates in words;
 });
 
 test('a game not played yet is greyed out with its tip time and is not clickable', async ({ page }) => {

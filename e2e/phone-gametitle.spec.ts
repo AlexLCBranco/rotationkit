@@ -23,14 +23,14 @@ const titleCheck = (page: Page) =>
     return { logos: logos.map((r) => [Math.round(r.width), Math.round(r.height)]), wrapped, dateText: date.innerText.trim() };
   });
 
-test('phone: ATL @ POR, Dec 12 2026: the date line starts with the date, not "·"; both logos the same square', async ({ page }) => {
+test('phone: ATL @ POR, Dec 12, 2026: the date line starts with the date, not "·"; both logos the same square', async ({ page }) => {
   await oddLogos(page);
   await page.goto('/game/0022600348?t=ATL&s=2026-27');
   await expect(page.locator('.game-title')).toBeVisible();
   const r = await titleCheck(page);
   expect(r.wrapped).toBe(true);
   expect(r.dateText.startsWith('·')).toBe(false);
-  expect(r.dateText).toMatch(/^Dec 12 2026/);
+  expect(r.dateText).toMatch(/^Dec 12, 2026/);
   expect(r.logos).toEqual([
     [18, 18],
     [18, 18],

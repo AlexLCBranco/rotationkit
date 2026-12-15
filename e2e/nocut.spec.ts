@@ -17,7 +17,8 @@ for (const [name, url, tab] of NO_CUT_ROUTES) {
 
 test('the ATL game shows Nickeil Alexander-Walker\'s full name, whole, at 1280 px', async ({ page }) => {
   await page.goto(`/game/${ATL_GAME}?t=ATL&s=2026-27`);
-  const row = page.locator(`[data-testid=game-chart] [data-player="${NAW}"]`).first();
+  await page.waitForLoadState('networkidle'); // the chart is drawn again once both game files are in
+  const row = page.locator(`[data-testid=game-chart] [data-testid=gc-player-row][data-player="${NAW}"]`);
   const name = row.locator('.gc-name .full');
   await expect(name).toHaveText('Nickeil Alexander-Walker');
   await expect(name).toBeVisible();

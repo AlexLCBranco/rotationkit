@@ -81,7 +81,7 @@ export function DateBar({ dates, date, asked, onDate, arrowKeys = false, testPre
         ▶
       </button>
       {asked && date !== asked && (
-        <span className="muted" data-testid={`${testPrefix}-note`}>
+        <span className="muted db-note" data-testid={`${testPrefix}-note`}>
           No games on {longDate(asked)}; showing {date ? longDate(date) : ''}.
         </span>
       )}
