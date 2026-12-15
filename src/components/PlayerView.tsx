@@ -204,11 +204,15 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
                   data-testid="game-row"
                   onClick={() => nav({ view: 'game', game: r.gameId, team, season, filters: route.filters })}
                 >
-                  <span className="name">
-                    <a className="link" href={format({ view: 'game', game: r.gameId, team, season, filters: route.filters })} onClick={(e) => e.stopPropagation()}>
-                      {shortDate(r.date)} {r.home ? 'vs' : '@'}
-                    </a>{' '}
-                    {opp(r.opponent)}
+                  <span className="name pv-game">
+                    <span className="pv-when">
+                      <a className="link" href={format({ view: 'game', game: r.gameId, team, season, filters: route.filters })} onClick={(e) => e.stopPropagation()}>
+                        {shortDate(r.date)} {r.home ? 'vs' : '@'}
+                      </a>{' '}
+                      {opp(r.opponent)}
+                    </span>
+                    {/* RK-28: every tag shown whole; the column widens on a computer, a phone puts them on a second line */}
+                    <span className="pv-tags" data-testid="pv-tags">
                     {(() => {
                       const g = c.sel.games.find((x) => x.id === r.gameId);
                       return g ? <GameBadge g={g} compact /> : null;
@@ -225,6 +229,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
                         ⚠
                       </span>
                     )}
+                    </span>
                   </span>
                   <div className="strip">
                     {r.played ? (

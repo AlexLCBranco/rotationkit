@@ -47,6 +47,7 @@ scripts fetch and normalize the data. Production: **https://rotationkit.vercel.a
   / entry per quarter, shown when seen in ≥ 3 games). **Rest** (`src/domain/rest.ts`): B2B / rested from `schedule.json`.
 
 ## App (`src/App.tsx`, `src/components/`, `src/app/`)
+**No cut text** (RK-28): nothing ends in "…" (no `text-overflow: ellipsis` anywhere; `e2e/nocut.spec.ts` + phone guard every route): long text wraps, and on a computer the name column of the game chart and Averages' charts is as wide as the page's longest name (`app/nameWidth.ts`). Home cards share rows across both teams (CSS subgrid); player page rows show every tag (phone: second line).
 State lives in the URL as a real path + query (RK-14, `src/app/route.ts`: link clicks are caught, no page load; old `/#/…` links are rewritten to the path form), so every view is linkable and the back button works.
 - **Real pages** (RK-14): the build writes one HTML file per game, player-team and team (`scripts/lib/pages.ts` → `dist/game/<id>.html`, `player/<TEAM>/<id>.html`, `team/<TEAM>.html`: index.html with that page's title, description, Open Graph / Twitter tags), plus a file for every other address (`q4/<id>.html`, `leaders.html`, `games.html`, `fullq4.html`, `help.html`, `team.html`, `player.html`) and `404.html` = the app, so a reload never needs a host rule; `sitemap.xml`, `robots.txt`; Vercel `cleanUrls` (`vercel.json`).
 - **Layout** (RK-8, backlogkit's NAV_PATTERN.md, footykit FK-65's look): pinned **header** (`Header.tsx`, `app/nav.ts`; 92 px, phone 100):
@@ -123,7 +124,7 @@ State lives in the URL as a real path + query (RK-14, `src/app/route.ts`: link c
   fits → total), readout "18:54 — Q2 6:54, Q3 12:00" (`domain/stints.ts`; the game chart readout adds "in a row: …").
   **Roster panel** (`RosterPanel.tsx`, `domain/roster.ts`), left: his latest team of the season (earlier ones as links),
   current roster by min/game, links keep the filters, him highlighted; phone: a "Roster" toggle on top.
-- **Phone** (< 768 px, `src/app/phone.ts`): places as icons with labels under, breadcrumb's last 2 parts; the game first, its list folded behind "☰ Games (N)" (in the
+- **Phone** (< 768 px, `src/app/phone.ts`): places as icons with labels under, breadcrumb = its latest parts that fit whole (earliest dropped first, last always shown, `useCrumbFit`); the game first, its list folded behind "☰ Games (N)" (in the
   page, no TM column / resize, folds after a pick); wide charts and tables scroll in their own box (name sticky); hover
   texts open on tap, close on a tap outside (`TapTips.tsx`, `useTapOutside`); chart: tap = cursor + readout, drag the handle.
 - **Leaders** (`/leaders?…`, `LeadersView.tsx`, `src/domain/leaders.ts` on `quarters.json`): Q4 / second-half min and pts per game (last 5 / 10 / season, OT optional, garbage time hidden by default); scatter + table; `LEADER_MIN_GAMES`;
@@ -136,8 +137,7 @@ State lives in the URL as a real path + query (RK-14, `src/app/route.ts`: link c
 ## Testing
 - `npm test` — Vitest: 12 raw fixture games (`tests/fixtures/`), domain logic, CI logic, and **whole-season sweeps** over every committed game (`WHOLE_DATA_TIMEOUT`, `tests/data.ts`; `RK_TEST_GAMES=id,id` limits them, for the data update).
 - `npm run build && npm run e2e` — Playwright on the build (`vite preview`): **desktop** (1280 × 900, compact 1920 × 1080) and **phone** (Pixel 7 390 × 844 touch, `e2e/phone*.spec.ts`: no sideways scroll + screenshot per route, game first, swipe, taps). `e2e/nav.spec.ts` / `phone-nav.spec.ts`: NAV_PATTERN §6 (header, URL round-trips, < 100 ms clicks, layout shift, no `<select>`). No console errors; By day date 2025-11-10. `E2E_ALL_GAMES=1`: all games. Shots → `screenshots/`.
-  `home.spec.ts` (+ phone): RK-20; `e2e/frontdoor.spec.ts` / `phone-frontdoor.spec.ts`: RK-9…16 (help, footer, report link, no old name, no outside game links); `postseason.spec.ts`, `pages.spec.ts` (+ phone): RK-13, RK-14; `missedgames.spec.ts` (+ phone): RK-21.
-- **Checks** (`.github/workflows/pr.yml`, every push to `main`): `npm ci`, `npm test`, `npm run build`, `npm run e2e`. Work goes straight to `main` (no PRs); run the same locally before pushing.
+  `home.spec.ts` (+ phone): RK-20; `e2e/frontdoor.spec.ts` / `phone-frontdoor.spec.ts`: RK-9…16 (help, footer, report link, no old name, no outside game links); `postseason.spec.ts`, `pages.spec.ts` (+ phone): RK-13, RK-14; `missedgames.spec.ts` (+ phone): RK-21. **Checks** (`.github/workflows/pr.yml`, every push to `main`): `npm ci`, `npm test`, `npm run build`, `npm run e2e`. Work goes straight to `main` (no PRs); run the same locally before pushing.
 
 ## Data updates (`.github/workflows/data-update.yml` "Data update" → `scripts/ci-update.ts`)
 - **Hourly 01:00–08:00 UTC** (RK-12; `--hourly`) and **11:00 UTC** (and manual): probe cdn.nba.com → `fetch-season --cdn-only --strict` (final games only: schedule status + box score

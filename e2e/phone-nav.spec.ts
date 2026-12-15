@@ -1,11 +1,11 @@
 // RK-8 on the phone (Pixel 7, 390 × 844; NAV_PATTERN.md §4 and §6): the header fits, every place is visible with
-// its label under its icon (no hamburger), the breadcrumb shows its last two parts, search is an icon button; no
+// its label under its icon (no hamburger), the breadcrumb shows its latest parts that fit whole, search is an icon button; no
 // page-level sideways scroll; the header stays at the top while scrolling; places and chips work by tap.
 // Screenshots → screenshots/phone/nav-*.png.
 
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
-import { pickTeam } from './helpers.ts';
+import { expectNoCutText, pickTeam } from './helpers.ts';
 
 const PAGES: [string, string][] = [
   ['games', '/game/0022500020?t=IND&s=2025-26'],
@@ -45,9 +45,11 @@ test('phone: the header fits at 390 px with every place visible, nothing in a ha
     }
     await expect(h.getByTestId('go-anywhere')).toBeVisible();
     expect((await h.getByTestId('go-anywhere').boundingBox())!.width).toBeLessThanOrEqual(40);
-    // breadcrumb: the last two parts only
-    const shown = await h.getByTestId('crumb').evaluateAll((els) => els.filter((e) => getComputedStyle(e).display !== 'none').length);
-    expect(shown, name).toBe(Math.min(2, await h.getByTestId('crumb').count()));
+    // breadcrumb (RK-28): the last part always shows; the parts shown are the latest ones, each whole (no "…")
+    const vis = await h.getByTestId('crumb').evaluateAll((els) => els.map((e) => getComputedStyle(e).display !== 'none'));
+    expect(vis.at(-1), name).toBe(true);
+    expect(vis.indexOf(true) === -1 ? [] : vis.slice(vis.indexOf(true)).every(Boolean), name).toBe(true);
+    await expectNoCutText(page, name);
     expect(await overflow(page), name).toBeLessThanOrEqual(0);
     const path = `screenshots/phone/nav-${name}.png`;
     await page.screenshot({ path });

@@ -41,11 +41,14 @@ interface Props {
   squares: (id: number) => React.ReactNode;
   badge: (id: number) => React.ReactNode;
   gpWidth: number;
+  /** RK-28: desktop name column width for the page. */
+  nameW: number;
 }
 
-export function PatternChart({ sel, tp, names, showRare, onToggleRare, squares, badge, gpWidth }: Props) {
+export function PatternChart({ sel, tp, names, showRare, onToggleRare, squares, badge, gpWidth, nameW }: Props) {
   const phone = usePhone();
-  const cols = { left: (phone ? COLS.phone : COLS.desktop).left, pf: gpWidth };
+  // RK-28: on a computer the name column is as wide as the page's longest name (`nameW`).
+  const cols = { left: phone ? COLS.phone.left : nameW, pf: gpWidth };
   const [boxRef, boxW] = useWidth<HTMLDivElement>();
   const W = timelineWidth(4, Math.max(0, boxW - cols.left - cols.pf));
   const k = W / REGULATION_LEN;
@@ -210,7 +213,7 @@ export function PatternChart({ sel, tp, names, showRare, onToggleRare, squares, 
   };
 
   return (
-    <div className="gc-box" ref={boxRef} data-testid="pattern-chart">
+    <div className="gc-box" ref={boxRef} data-testid="pattern-chart" style={{ '--gc-left': `${cols.left}px` } as React.CSSProperties}>
       <div
         className="gc-content"
         ref={contentRef}

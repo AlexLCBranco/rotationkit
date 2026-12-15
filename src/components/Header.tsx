@@ -3,7 +3,7 @@
 // its siblings), "Go anywhere" (Ctrl+K) on the right, and under them the four places. It never changes height and
 // never hides on scroll; the page rows under it scroll away.
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { loadIndex, loadPlayers } from '../app/data.ts';
 import { useAsync } from '../app/hooks.ts';
 import { crumbs, goEntries, navContext, seasonShown, WHERE, whereOf, whereRoute, type Crumb, type Where } from '../app/nav.ts';
@@ -68,13 +68,13 @@ function useDismiss(open: boolean, box: React.RefObject<HTMLElement | null>, clo
   }, [open, box, close]);
 }
 
-function CrumbPart({ c, last, nav }: { c: Crumb; last: boolean; nav: Nav }) {
+function CrumbPart({ c, last, hidden, nav }: { c: Crumb; last: boolean; hidden: boolean; nav: Nav }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
   const close = useMemo(() => () => setOpen(false), []);
   useDismiss(open, box, close);
   return (
-    <span className="rk-crumb" ref={box} data-testid="crumb">
+    <span className={`rk-crumb${hidden ? ' rk-crumb-hidden' : ''}`} ref={box} data-testid="crumb" data-hidden={hidden || undefined}>
       <span className="rk-crumb-sep" aria-hidden="true">
         ›
       </span>
@@ -114,6 +114,65 @@ function CrumbPart({ c, last, nav }: { c: Crumb; last: boolean; nav: Nav }) {
   );
 }
 
+/**
+ * RK-28: the breadcrumb never cuts a part with "…". It shows as many whole parts as fit, dropping the earliest first;
+ * the last part always shows whole. Returns the nav's ref and how many leading parts to hide.
+ */
+function useCrumbFit(key: string) {
+  const ref = useRef<HTMLElement>(null);
+  const [drop, setDrop] = useState(0);
+  const widths = useRef<{ key: string; part: number[]; sep: number[] } | null>(null);
+  const fit = useCallback(() => {
+    const nav = ref.current;
+    const w = widths.current;
+    if (!nav || !w) return;
+    // The room the breadcrumb may take: the header row minus everything else on it.
+    const row = nav.parentElement!;
+    const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+    let others = 0;
+    for (const el of Array.from(row.children)) if (el !== nav) others += (el as HTMLElement).getBoundingClientRect().width + gap;
+    const room = row.clientWidth - parseFloat(getComputedStyle(row).paddingLeft || '0') - parseFloat(getComputedStyle(row).paddingRight || '0') - others;
+    const n = w.part.length;
+    let used = 0;
+    let k = n;
+    // From the last part back: keep a part while it fits (its separator only counts when a part before it shows).
+    for (let i = n - 1; i >= 0; i--) {
+      const add = w.part[i]! + (i < n - 1 ? w.sep[i + 1]! : 0);
+      if (i < n - 1 && used + add > room) break;
+      used += add;
+      k = i;
+    }
+    setDrop(k);
+  }, []);
+  // A new set of parts: show them all once, measure each whole part (before paint), then hide what does not fit.
+  useLayoutEffect(() => {
+    const nav = ref.current;
+    if (!nav) return;
+    if (widths.current?.key !== key) {
+      if (drop !== 0) {
+        widths.current = null;
+        setDrop(0);
+        return;
+      }
+      const els = Array.from(nav.querySelectorAll<HTMLElement>(':scope > .rk-crumb'));
+      nav.classList.add('rk-crumbs-measure'); // every part on one line at its full width, just for this measure
+      widths.current = {
+        key,
+        part: els.map((e) => e.getBoundingClientRect().width - ((e.firstElementChild as HTMLElement)?.getBoundingClientRect().width ?? 0)),
+        sep: els.map((e) => (e.firstElementChild as HTMLElement)?.getBoundingClientRect().width ?? 0),
+      };
+      nav.classList.remove('rk-crumbs-measure');
+    }
+    fit();
+  }, [key, drop, fit]);
+  useEffect(() => {
+    const ro = new ResizeObserver(() => fit());
+    if (ref.current?.parentElement) ro.observe(ref.current.parentElement);
+    return () => ro.disconnect();
+  }, [fit]);
+  return [ref, drop] as const;
+}
+
 export function Header({ route, seasons, season, rememberedTeam, nav }: { route: Route; seasons: string[]; season: string; rememberedTeam: string | null; nav: Nav }) {
   const h = useSyncExternalStore(subscribe, pageHistory);
   const where = whereOf(route);
@@ -127,6 +186,7 @@ export function Header({ route, seasons, season, rememberedTeam, nav }: { route:
   // The tab title names the page (RK-9), then the site.
   const title = tabTitle(seasons.length ? pageTitle(route, { season: shown, index: index.status === 'ok' ? index.value : undefined, playerName }) : null);
   useEffect(() => void (document.title = title), [title]);
+  const [crumbBox, drop] = useCrumbFit(parts.map((p) => p.label).join('\u0001'));
   const entries = useMemo(() => goEntries(c), [c.team, c.season, JSON.stringify(c.filters)]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <header className="rk-header" data-testid="header">
@@ -143,9 +203,9 @@ export function Header({ route, seasons, season, rememberedTeam, nav }: { route:
             →
           </button>
         </span>
-        <nav className="rk-crumbs" aria-label="You are here" data-testid="breadcrumb">
+        <nav className="rk-crumbs" aria-label="You are here" data-testid="breadcrumb" ref={crumbBox}>
           {parts.map((p, i) => (
-            <CrumbPart key={`${i}|${p.label}`} c={p} last={i === parts.length - 1} nav={nav} />
+            <CrumbPart key={`${i}|${p.label}`} c={p} last={i === parts.length - 1} hidden={i < drop} nav={nav} />
           ))}
         </nav>
         <span className="rk-head-end">

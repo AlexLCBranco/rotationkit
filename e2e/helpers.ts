@@ -100,3 +100,54 @@ export async function openSettings(page: Page) {
   if (!(await panel.isVisible())) await page.getByTestId('readout-settings').click();
   await expect(panel).toBeVisible();
 }
+
+/** RK-28: no text on the page is cut with "…" (text-overflow: ellipsis on a box narrower than its text), and no style
+ * rule of the site asks for "…" at all. */
+export async function expectNoCutText(page: Page, what = '') {
+  const cut = await page.evaluate(() =>
+    [...document.querySelectorAll('body *')]
+      .filter((e) => e.getClientRects().length && getComputedStyle(e).textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth + 0.5)
+      .map((e) => `${(e as HTMLElement).className}: ${e.textContent?.slice(0, 60)}`),
+  );
+  expect(cut, `${what}: cut text`).toEqual([]);
+  const rules = await page.evaluate(() =>
+    [...document.styleSheets].flatMap((s) => {
+      try {
+        return [...s.cssRules].map((r) => r.cssText).filter((t) => /text-overflow:\s*ellipsis/.test(t));
+      } catch {
+        return [];
+      }
+    }),
+  );
+  expect(rules, `${what}: style rules with "…"`).toEqual([]);
+}
+
+/** RK-28: the pages the route screenshots visit (desktop places + phone routes), plus the pages where cut text was seen
+ * live (2026-27: ATL @ POR on Dec 12, Nickeil Alexander-Walker's page, Home on Dec 12). [name, address, tab to open] */
+export const ATL_GAME = '0022600348'; // POR 114, ATL 121 on 2026-12-12
+export const NAW = 1629638; // Nickeil Alexander-Walker
+export const NO_CUT_ROUTES: [string, string, string?][] = [
+  ['home', '/'],
+  ['home-dec-12', '/?date=2026-12-12&s=2026-27'],
+  ['by-day', '/games?view=day&date=2025-11-10&s=2025-26'],
+  ['games', '/game/0022500020?t=IND&s=2025-26'],
+  ['games-atl', `/game/${ATL_GAME}?t=ATL&s=2026-27`],
+  ['q4', '/q4/0022500020?t=IND&s=2025-26'],
+  ['q4-atl', `/q4/${ATL_GAME}?t=ATL&s=2026-27`],
+  ['averages', '/team/ORL?s=2025-26'],
+  ['averages-heat-map', '/team/ORL?s=2025-26', 'Heat map'],
+  ['averages-game-by-game', '/team/ORL?s=2025-26', 'Game by game'],
+  ['averages-matchup', '/team/ORL?s=2025-26&w=10&vs=BOS'],
+  ['averages-atl', '/team/ATL?s=2026-27'],
+  ['averages-atl-game-by-game', '/team/ATL?s=2026-27', 'Game by game'],
+  ['averages-with-usage', '/team/PHI?s=2025-26'],
+  ['player', '/player/ORL/1631094?s=2025-26'],
+  ['player-with-dnp-reasons', '/player/IND/1630174?s=2025-26'],
+  ['player-two-teams', '/player/LAC/201935?s=2025-26'],
+  ['player-naw', `/player/ATL/${NAW}?s=2026-27`],
+  ['leaders', '/leaders?s=2025-26'],
+  ['leaders-by-usage', '/leaders?s=2025-26&sort=usg'],
+  ['full-q4', '/fullq4?s=2025-26'],
+  ['help', '/help'],
+  ['deep-link', '/?game=0022500020'],
+];

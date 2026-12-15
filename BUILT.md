@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-15
+- RK-28 — No cut text anywhere (v0.13.0)
+  Nothing on the site ends in "…" any more: long player names, a game's tags on the player page and the path at the top are shown whole (on a phone they wrap or the path drops its first parts).
 - RK-27 — Phone: the game's title line is tidy (v0.12.0)
   On a phone the line under the two teams and the score starts with the date (no stray "·"), and both team logos are drawn in the same small square.
 - RK-26 — Tag explanations in the games list move behind the "?" (v0.12.0)

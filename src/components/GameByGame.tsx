@@ -11,6 +11,7 @@ import type { AppearanceIndex } from '../domain/availability.ts';
 import { teamPatternRows, type Selection, type TeamPattern } from '../domain/patterns.ts';
 import { periodEnd, periodStart, REGULATION_LEN } from '../domain/time.ts';
 import { COLS } from './GameChart.tsx';
+import { usePhone } from '../app/phone.ts';
 import { Headshot } from './Headshot.tsx';
 import { PlayerLink, TeamLink } from './Links.tsx';
 import { RareToggle } from './PatternChart.tsx';
@@ -41,11 +42,15 @@ interface Props {
   squares: (id: number) => React.ReactNode;
   badge: (id: number) => React.ReactNode;
   gpWidth: number;
+  /** RK-28: desktop name column width for the page. */
+  nameW: number;
 }
 
-export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, nav, squares, badge, gpWidth }: Props) {
+export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, nav, squares, badge, gpWidth, nameW }: Props) {
+  const phone = usePhone();
   const [boxRef, boxW] = useWidth<HTMLDivElement>();
-  const cols = { left: COLS.desktop.left, pf: gpWidth };
+  // RK-28: on a computer the name column is as wide as the page's longest name (`nameW`).
+  const cols = { left: phone ? COLS.phone.left : nameW, pf: gpWidth };
   const W = timelineWidth(4, Math.max(0, boxW - cols.left - cols.pf));
   const k = W / REGULATION_LEN;
   const ticks = useMemo(() => axisTicks(4), []);
@@ -135,7 +140,7 @@ export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, nav, s
   };
 
   return (
-    <div className="gc-box" ref={boxRef} data-testid="game-by-game">
+    <div className="gc-box" ref={boxRef} data-testid="game-by-game" style={{ '--gc-left': `${cols.left}px` } as React.CSSProperties}>
       <div className="gc-content" style={{ width: cols.left + W + cols.pf }}>
         <div className="gc-row gc-axis">
           <div className="gc-left gc-sticky gc-colhead">

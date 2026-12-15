@@ -6,17 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### RK-28 — No cut text anywhere
-**In short:** Nothing on the site ends in "…" any more: long names, tags and the path at the top are shown whole.
-**Batch:** E
-From the owner, 2026-12-14: "No '…' cut text"; "I hate '…'"; then "put everything in man". The games list is RK-25; this is every other place found live.
-- Player names on the game chart and Averages (seen: "Nickeil Alexande…" at 1440 px): desktop sizes the name column to the longest name on that page; phone wraps to a second line (as it already does for "Alexander-Walker").
-- By day cards on phone (seen: "Shai Gilgeous-Ale…"): the name wraps to a second line; the five rows of the two teams stay level with each other.
-- Player page game rows (seen: a tag followed by "…" on Dec 8 vs BOS and Dec 4 vs PHI): every tag of the game is shown; desktop widens the column, phone puts tags on a second line.
-- Path at the top on phone (seen: "Dec 12 · ATL @ P…" and "Whole ga…"): it shows as many parts as fit whole, dropping the earliest first; the last part always shows whole; no part is cut.
-- A guard for the future: a test that fails when any text on a page is cut.
-**Tests:** e2e desktop + phone, on every route the route screenshots already visit: no element has cut text (text-overflow ellipsis with scrollWidth > clientWidth); the ATL game with Nickeil Alexander-Walker shows his full name at 1280 px; no page scrolls sideways at 390 px.
-
 ### RK-29 — Names and dates look the same everywhere
 **In short:** A player is written the same way on every chart and table of a page, and a date is written the same way across the site.
 **Batch:** E

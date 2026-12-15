@@ -66,14 +66,14 @@ button, select, input { font: inherit; color: inherit; }
 /* Rows grid: header cells and .row children share the columns. */
 .grid { display: grid; column-gap: 10px; row-gap: 3px; align-items: center; }
 .team-grid { grid-template-columns: minmax(90px, 170px) minmax(0, 1fr) 44px 56px; }
-.player-grid { grid-template-columns: minmax(150px, 250px) minmax(0, 1fr) 52px; }
+.player-grid { grid-template-columns: minmax(150px, max-content) minmax(0, 1fr) 52px; }
 .game-grid { grid-template-columns: minmax(110px, 180px) minmax(0, 1fr) repeat(6, 40px); }
 .row { display: contents; }
 .row.clickable > * { cursor: pointer; }
 .gh { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; align-self: end; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 .gh.num { text-align: right; }
-.name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+.name { min-width: 0; overflow-wrap: anywhere; color: var(--text); } /* RK-28: wraps, never "…" */
 .name.link { color: var(--text); }
 .name.link:hover { color: var(--accent); }
 .name.starter { font-weight: 600; }
@@ -122,8 +122,13 @@ svg .cursor { fill: none; stroke: #fff; stroke-width: 2; vector-effect: non-scal
   .page { padding: 8px 16px 32px; }
   .team-grid { grid-template-columns: 84px minmax(0, 1fr) 34px 44px; column-gap: 6px; }
   .team-grid .name { font-size: 13px; }
-  .player-grid { grid-template-columns: 96px minmax(0, 1fr) 40px; column-gap: 6px; }
-  .player-grid .badges { display: none; }
+  .player-grid { grid-template-columns: minmax(96px, min-content) minmax(0, 1fr) 40px; column-gap: 6px; }
+  /* RK-28: date and opponent on one line, the game's tags on a second line */
+  .player-grid .pv-game { white-space: normal; }
+  .player-grid .pv-when { display: block; white-space: nowrap; }
+  .player-grid .pv-tags { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+  .player-grid .pv-tags:empty { display: none; }
+  .player-grid .pv-tags .badges { margin-left: 0; gap: 3px; }
   .game-grid { grid-template-columns: minmax(0, 1fr) repeat(6, 30px); column-gap: 4px; row-gap: 0; }
   .game-grid > .gh.strip { grid-column: 1 / -1; grid-row: 2; }
   .game-grid > .gh.name { grid-column: 1; grid-row: 1; }
@@ -175,9 +180,9 @@ svg .cursor { fill: none; stroke: #fff; stroke-width: 2; vector-effect: non-scal
 .gc-legend-title { color: var(--muted); font-weight: 600; }
 .gc-legend i { display: inline-block; width: 22px; height: 10px; border-radius: 5px; vertical-align: -1px; margin-right: 4px; }
 .gc-row { display: flex; align-items: stretch; border-bottom: 1px solid #262626; }
-.gc-left { flex: none; width: 230px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 4px; }
+.gc-left { flex: none; width: var(--gc-left, 230px); display: flex; align-items: center; gap: 8px; padding: 0 12px 0 4px; }
 .gc-pf { flex: none; width: 40px; display: flex; align-items: center; justify-content: center; font: 500 14px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--muted); }
-.gc-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; font-weight: 600; color: #4ea1ff; }
+.gc-name { flex: 1; min-width: 0; white-space: nowrap; font-size: 15px; font-weight: 600; color: #4ea1ff; }
 .gc-name .short { display: none; }
 .gc-min { flex: none; margin-left: auto; font: 700 15px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #fff; min-width: 44px; text-align: right; }
 .gc-axis { border-bottom-color: #2e2e2e; }
@@ -293,11 +298,11 @@ svg .cursor { fill: none; stroke: #fff; stroke-width: 2; vector-effect: non-scal
 /* ---------- team pattern view (same look as the single-game chart) ---------- */
 .block-head { font-size: 21px; margin: 6px 0 4px; display: flex; gap: 10px; align-items: center; }
 .tp-grid { position: relative; margin-top: 6px; }
-.tp-row { display: grid; grid-template-columns: 230px 56px minmax(0, 1fr) var(--gp-w, 56px); align-items: center; column-gap: 10px; min-height: 36px; border-bottom: 1px solid #262626; }
+.tp-row { display: grid; grid-template-columns: max(230px, calc(var(--name-w, 230px) - 52px)) 56px minmax(0, 1fr) var(--gp-w, 56px); align-items: center; column-gap: 10px; min-height: 36px; border-bottom: 1px solid #262626; }
 .tp-head { height: 30px; border-bottom-color: #2e2e2e; font: 600 12px/1 system-ui, sans-serif; color: #7b7b7b; text-transform: uppercase; letter-spacing: 0.04em; }
 .tp-head .tp-min, .tp-head .tp-gp { font: inherit; color: inherit; }
 .tp-player { display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: 4px; }
-.tp-name { background: none; border: 0; padding: 0; cursor: pointer; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; font-weight: 600; color: #4ea1ff; text-align: left; }
+.tp-name { background: none; border: 0; padding: 0; cursor: pointer; min-width: 0; white-space: nowrap; font-size: 15px; font-weight: 600; color: #4ea1ff; text-align: left; }
 .tp-name:hover { text-decoration: underline; }
 .tp-min { font: 700 15px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #fff; text-align: right; }
 .tp-gp { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); padding-right: 4px; }
@@ -497,7 +502,7 @@ a.tif-sq:hover { background: #7c4dcc; }
 .q4-axis { border-bottom: 1px solid var(--line); }
 .q4-axis .q4-track { height: 100%; }
 .q4-left { flex: none; width: 292px; display: flex; align-items: center; gap: 6px; padding: 0 8px 0 4px; font-size: 13px; }
-.q4-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #6fb2ff; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+.q4-name { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.15; color: #6fb2ff; font-weight: 600; display: flex; align-items: center; gap: 5px; }
 .q4-colhead { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0.3px; text-transform: uppercase; }
 .q4-colhead .q4-name { color: var(--muted); font-weight: 600; }
 .q4-num { flex: none; width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
@@ -585,7 +590,7 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
 .psearch-head, .psearch-empty { padding: 4px 8px; font-size: 13px; }
 .psearch-item { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 6px; color: var(--text); text-decoration: none; }
 .psearch-item.active { background: #2c3440; }
-.psearch-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.psearch-name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
 .psearch-team { font-size: 13px; white-space: nowrap; }
 
 /* Player page: switch between a traded player's teams. */
@@ -637,7 +642,7 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
 .fq-datebar input[type='date'] { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; color: var(--text); color-scheme: dark; }
 .fq-player { display: flex; align-items: center; gap: 6px; padding: 2px 0; font-size: 13px; }
 .fq-player .headshot { width: 22px; height: 22px; }
-.fq-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.fq-name { font-weight: 600; min-width: 0; line-height: 1.2; overflow-wrap: anywhere; } /* RK-28: a long name wraps, never "…" */
 .fq-board h2 { font-size: 15px; margin: 0 0 8px; }
 .fq-mark { display: inline-block; margin-left: 4px; padding: 0 4px; border-radius: 3px; font-size: 10px; font-weight: 700; color: #111; background: #e0b84a; vertical-align: 1px; }
 .fq-counter { margin: 0 0 6px; }
@@ -650,7 +655,13 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
 .dv-game.upcoming { opacity: 0.5; }
 .dv-game header { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 13px; margin-bottom: 6px; }
 .dv-tip { font-weight: 600; }
-.dv-sides { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; }
+.dv-sides { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: repeat(8, auto); column-gap: 6px; row-gap: 0; }
+/* RK-28: both teams share the card's rows (team, chips, the five players, DNP – CD), so a name on two lines keeps
+   the two lists level. */
+.dv-sides > .dv-side { display: grid; grid-row: 1 / span 8; grid-template-rows: subgrid; align-content: start; }
+.dv-side > .dv-closers { display: contents; }
+.dv-side > .dv-cd { grid-row: 8; }
+.dv-sides > .dv-at { grid-row: 1 / span 8; }
 .dv-at { align-self: start; padding-top: 10px; }
 .dv-side { border-radius: 5px; padding: 6px; min-width: 0; }
 .dv-side.clickable { cursor: pointer; }
@@ -712,7 +723,7 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
 .gc-compact .gc-dnp .gc-band { top: 5px !important; height: 12px !important; }
 .gc-dnp-fold {
   display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid #262626; color: #4ea1ff;
-  font: 600 12px/1 system-ui, sans-serif; padding: 5px 4px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font: 600 12px/1 system-ui, sans-serif; padding: 5px 4px; cursor: pointer; line-height: 1.25;
   position: sticky; left: 0; max-width: 100vw;
 }
 .gc-dnp-fold .muted { font-weight: 400; }
@@ -818,7 +829,7 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
 .pl-roster-others { font-size: 11px; margin: 0 4px 4px; }
 .pl-roster-list { list-style: none; margin: 4px 0 0; padding: 0; }
 .pl-roster-list li { display: flex; align-items: baseline; gap: 4px; padding: 2px 4px; border-radius: 4px; }
-.pl-roster-list li a { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.pl-roster-list li a { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--text); }
 .pl-roster-list li[aria-current='true'] { background: #24324a; box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
 .pl-roster-min { font-size: 11px; font-variant-numeric: tabular-nums; }
 .pl-roster-note { font-size: 10.5px; margin: 6px 4px 0; }
@@ -848,10 +859,17 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
 .rk-crumbs { display: flex; align-items: center; min-width: 0; white-space: nowrap; }
 .rk-crumb { position: relative; display: inline-flex; align-items: center; min-width: 0; }
 .rk-crumb:first-child .rk-crumb-sep { display: none; }
+/* RK-28: parts that do not fit whole are hidden, earliest first (Header.tsx, useCrumbFit); the first part shown has no
+   "›" before it; the last part always shows whole (on two lines if it alone is wider than the room). */
+.rk-crumb-hidden { display: none; }
+.rk-crumb-hidden + .rk-crumb:not(.rk-crumb-hidden) .rk-crumb-sep { display: none; }
+.rk-crumb-btn.last { white-space: normal; line-height: 1.1; text-align: left; }
+.rk-crumbs-measure .rk-crumb { flex: none; }
+.rk-crumbs-measure .rk-crumb-btn { white-space: nowrap; }
 .rk-crumb-sep { color: var(--muted); padding: 0 4px; }
 .rk-crumb-btn {
   border: 1px solid transparent; background: none; border-radius: 6px; padding: 4px 6px; font-size: 15px; color: #7cb8ff;
-  cursor: pointer; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: background-color 0.12s, border-color 0.12s;
+  cursor: pointer; white-space: nowrap; transition: background-color 0.12s, border-color 0.12s;
 }
 .rk-crumb-btn:hover:not(:disabled) { border-color: var(--line); background: var(--panel); }
 .rk-crumb-btn.last { color: var(--text); font-weight: 600; }
@@ -966,10 +984,7 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
   .rk-head-row { gap: 6px; }
   .brand-text, .rk-go-text, .rk-go-kbd { display: none; }
   .rk-hist-btn { width: 32px; }
-  /* the breadcrumb's last two parts */
-  .rk-crumb:not(:nth-last-child(-n + 2)) { display: none; }
-  .rk-crumb:nth-last-child(2) .rk-crumb-sep { display: none; }
-  .rk-crumb-btn { max-width: 130px; font-size: 14px; padding: 4px; }
+  .rk-crumb-btn { font-size: 14px; padding: 4px; }
   .rk-crumb-menu { position: fixed; top: calc(var(--header-h) - 56px); left: 12px; right: 12px; }
   .rk-go-btn { min-width: 0; width: 36px; height: 34px; padding: 0; justify-content: center; }
   .rk-where { height: 54px; gap: 0; }

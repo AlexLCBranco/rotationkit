@@ -22,7 +22,8 @@ async function hoverAt(page: Page, g: Game, id: number, t: number, dx = 0) {
   const track = row(page, id).locator('.gc-track');
   await row(page, id).scrollIntoViewIfNeeded();
   const b = (await track.boundingBox())!;
-  await page.mouse.move(b.x + (t / gameLength(g.periods)) * b.width + dx, b.y + b.height - 6);
+  // whole pixels, as a real mouse (a click reports whole pixels; a fractional hover could fall a second away from it)
+  await page.mouse.move(Math.round(b.x + (t / gameLength(g.periods)) * b.width + dx), Math.round(b.y + b.height - 6));
   await expect(tip(page)).toHaveAttribute('data-player', String(id));
 }
 /** Readout lineups in the DOM: team → [{id, fouls, me}]. */

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { NAME_COL_MIN, nameColWidth } from '../app/nameWidth.ts';
 import { appearanceIndex, loadSchedule, loadTeamGames } from '../app/data.ts';
 import { restForTeam } from '../domain/rest.ts';
 import { useAsync } from '../app/hooks.ts';
@@ -110,8 +111,12 @@ export function TeamView({ seasons, season, team, route, nav }: Props) {
       filters: patch.filters ?? route.filters,
       vs: patch.vs === undefined ? vs : patch.vs,
     });
+  // RK-28: one name column width for the whole page (both teams in a matchup), fitting the longest name.
+  const [nameWs, setNameWs] = useState<Record<string, number>>({});
+  const onNameW = useCallback((t: string, w: number) => setNameWs((m) => (m[t] === w ? m : { ...m, [t]: w })), []);
+  const nameW = Math.max(NAME_COL_MIN, ...[team, vs].map((t) => (t && nameWs[t]) || 0));
   return (
-    <div className="page">
+    <div className="page" style={{ '--name-w': `${nameW}px` } as React.CSSProperties}>
       <HeatDefs />
       <PageRows
         line={
@@ -129,7 +134,7 @@ export function TeamView({ seasons, season, team, route, nav }: Props) {
         }
       />
       <Filters filters={route.filters} {...(roster.status === 'ok' ? { teammates: roster.value.teammates } : {})} onFilters={(f) => go({ filters: f })} />
-      <TeamBlock seasons={seasons} season={season} team={team} filters={route.filters} nav={nav} go={go} />
+      <TeamBlock seasons={seasons} season={season} team={team} filters={route.filters} nav={nav} go={go} nameW={nameW} onNameW={onNameW} />
       {vs && (
         <TeamBlock
           seasons={seasons}
@@ -139,7 +144,8 @@ export function TeamView({ seasons, season, team, route, nav }: Props) {
           wwNote={ww ? `With/without ${roster.status === 'ok' ? (roster.value.names.get(ww.player) ?? '') : ''} applies to ${team} only.` : null}
           nav={nav}
           go={go}
-         
+          nameW={nameW}
+          onNameW={onNameW}
         />
       )}
     </div>
@@ -162,6 +168,8 @@ function TeamBlock({
   nav,
   go,
   wwNote,
+  nameW,
+  onNameW,
 }: {
   seasons: string[];
   season: string;
@@ -170,6 +178,8 @@ function TeamBlock({
   nav: (r: Route) => void;
   go: (patch: { season?: string }) => void;
   wwNote?: string | null;
+  nameW: number;
+  onNameW: (team: string, w: number) => void;
 }) {
   const data = useAsync(async () => {
     const [games, schedule] = await Promise.all([loadTeamGames(season, team), loadSchedule(season).catch(() => [])]);
@@ -195,6 +205,10 @@ function TeamBlock({
     }
     return c;
   }, [data, season, team, filters]);
+
+  // RK-28: the width this team's longest name needs (the page takes the widest of its teams).
+  const ownNameW = useMemo(() => (computed ? nameColWidth(computed.tp.players.map((p) => p.name)) : 0), [computed]);
+  useEffect(() => onNameW(team, ownNameW), [team, ownNameW, onNameW]);
 
   // RK-21: per player, one mark per game of the sample (newest first) and the "out last N" / "back N" tag.
   // The tag depends on the team's whole season only, so it survives filter changes; the marks follow the sample.
@@ -334,6 +348,7 @@ function TeamBlock({
               squares={squares}
               badge={badge}
               gpWidth={squaresWidth(computed.tp.games, phone)}
+              nameW={nameW}
             />
           ) : view === 'typical' ? (
             <PatternChart
@@ -345,6 +360,7 @@ function TeamBlock({
               squares={squares}
               badge={badge}
               gpWidth={squaresWidth(computed.tp.games, phone)}
+              nameW={nameW}
             />
           ) : (
             <>

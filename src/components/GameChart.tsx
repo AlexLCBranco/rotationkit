@@ -26,6 +26,7 @@ import { usualAt, usualLine, usualStintAt, type Usual } from '../domain/usual.ts
 import { seasonOf } from '../domain/season.ts';
 import { mergeContinuous, ptsText, stintSplitText } from '../domain/stints.ts';
 import { HelpLink } from './HelpLink.tsx';
+import { nameColWidth } from '../app/nameWidth.ts';
 
 export interface Cursor {
   t: number;
@@ -137,7 +138,9 @@ interface Props {
 
 export function GameChart({ g, trouble, cursor, setCursor, names, segments, readout, usual = null, compact = false, first = null, hint = null }: Props) {
   const phone = usePhone();
-  const cols = phone ? COLS.phone : COLS.desktop;
+  // RK-28: on a computer the name column fits the longest name of the game (no "…"); a phone wraps names instead.
+  const leftW = useMemo(() => nameColWidth(g.players.map((p) => p.name), compact ? 12 : 15), [g, compact]);
+  const cols = phone ? COLS.phone : { left: leftW, pf: COLS.desktop.pf };
   const [boxRef, boxW] = useWidth<HTMLDivElement>();
   const total = gameLength(g.periods);
   const W = timelineWidth(g.periods, Math.max(0, boxW - cols.left - cols.pf));
@@ -212,7 +215,13 @@ export function GameChart({ g, trouble, cursor, setCursor, names, segments, read
   });
 
   return (
-    <div className={`gc-box${compact ? ' gc-compact' : ''}`} ref={boxRef} data-testid="game-chart" data-compact={compact}>
+    <div
+      className={`gc-box${compact ? ' gc-compact' : ''}`}
+      ref={boxRef}
+      data-testid="game-chart"
+      data-compact={compact}
+      style={{ '--gc-left': `${cols.left}px` } as React.CSSProperties}
+    >
       <div
         className="gc-content"
         ref={contentRef}
