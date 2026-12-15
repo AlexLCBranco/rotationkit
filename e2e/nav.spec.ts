@@ -82,7 +82,7 @@ test('places: each one opens, is highlighted, and the URL round-trips (reload, h
   await settle(page);
   await expect(page.getByTestId('hist-back')).toBeDisabled();
   const want: [string, RegExp][] = [
-    ['day', /^\/games\?view=day&s=2025-26&t=ORL$/],
+    ['day', /^\/\?s=2025-26$/],
     ['averages', /^\/team\/ORL\?s=2025-26$/],
     ['leaders', /^\/leaders\?s=2025-26&t=ORL$/],
     ['games', /^\/game\/\d{10}\?s=2025-26&t=ORL$/],

@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadSeason } from './data.ts';
-import { format, isStart, parse } from '../src/app/route.ts';
+import { format, parse } from '../src/app/route.ts';
 import { step } from '../src/app/pageHistory.ts';
 import { SITE_NAME, SITE_URL } from '../src/app/site.ts';
 import { buildPlayerIndex } from '../src/domain/players.ts';
@@ -24,6 +24,7 @@ describe('addresses', () => {
       '/team/ORL?s=2025-26&gs=post',
       '/player/ORL/1630532?s=2025-26',
       '/player?name=Luka+Don%C4%8Di%C4%87',
+      '/?date=2026-11-12&s=2026-27&nb=1',
       '/games?view=day&date=2026-11-12&s=2026-27&nb=1',
       '/leaders?s=2025-26&w=10&part=h2&ot=1&sort=usg&lt=ORL&gt=1',
       '/fullq4?s=2026-27&t=ORL&th=11&nb=1',
@@ -43,7 +44,7 @@ describe('addresses', () => {
       ['#/q4/0022500093?t=ORL', '/q4/0022500093?t=ORL'],
       ['#/team/ORL?s=2025-26&w=10', '/team/ORL?s=2025-26&w=10'],
       ['#/player/ORL/1630532', '/player/ORL/1630532'],
-      ['#/games?view=day&date=2025-11-10', '/games?view=day&date=2025-11-10'],
+      ['#/games?view=day&date=2025-11-10', '/?date=2025-11-10'],
       ['#/leaders', '/leaders'],
       ['#/fullq4?th=11', '/fullq4?th=11'],
       ['#/help?sec=usg', '/help?sec=usg'],
@@ -52,10 +53,12 @@ describe('addresses', () => {
       expect(format(parse(old))).toBe(now);
     }
   });
-  it('the start page', () => {
-    for (const u of ['/', '', '#/', '#']) expect(isStart(u), u).toBe(true);
-    for (const u of ['/leaders', '/?game=1', '#/team/ORL', '/game/1']) expect(isStart(u), u).toBe(false);
-    expect(parse('/')).toMatchObject({ view: 'game', game: 'latest', team: null });
+  it('the start page is Home (RK-20), for everyone; old By day addresses open the same page', () => {
+    for (const u of ['/', '', '#/', '#']) expect(parse(u), u).toMatchObject({ view: 'day', team: null, day: { date: null, noBlowouts: false } });
+    expect(format(parse('/'))).toBe('/');
+    expect(parse('/games?view=day&date=2025-11-10&s=2025-26')).toEqual(parse('/?date=2025-11-10&s=2025-26'));
+    expect(format(parse('/games?view=day&date=2025-11-10&s=2025-26&nb=1'))).toBe('/?date=2025-11-10&s=2025-26&nb=1');
+    expect(parse('/leaders')).toMatchObject({ view: 'leaders' });
   });
   it('page history works on addresses', () => {
     const h = step({ stack: ['/'], i: 0 }, '/leaders', 'push');

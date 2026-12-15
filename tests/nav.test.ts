@@ -25,7 +25,7 @@ describe('places (Where)', () => {
     expect(at('#/leaders')).toBe('leaders');
     expect(at('#/fullq4')).toBe('leaders');
     expect(at('#/help?sec=usg')).toBe('help');
-    expect(at('')).toBe('games');
+    expect(at('')).toBe('day'); // Home (RK-20)
   });
   it('a place keeps team, season and filters; Games keeps the open game (back from Q4 = whole game)', () => {
     const r = parse('#/q4/0022500001?t=ORL&s=2025-26&w=10');
@@ -33,7 +33,7 @@ describe('places (Where)', () => {
     expect(format(whereRoute('games', c))).toBe('/game/0022500001?s=2025-26&w=10&t=ORL');
     expect(format(whereRoute('averages', c))).toBe('/team/ORL?s=2025-26&w=10');
     expect(format(whereRoute('leaders', c))).toBe('/leaders?s=2025-26&w=10&t=ORL');
-    expect(format(whereRoute('day', c))).toBe('/games?view=day&s=2025-26&w=10&t=ORL');
+    expect(format(whereRoute('day', c))).toBe('/?s=2025-26&w=10'); // Home names no team (RK-20)
   });
   it('the remembered team fills in when the screen has none', () => {
     const c = navContext(parse('#/leaders?s=2025-26'), '2025-26', 'BOS');
@@ -55,7 +55,7 @@ describe('breadcrumb', () => {
     const r = parse('#/game/0022500002?t=ORL&s=2025-26');
     const c = crumbs(r, '2025-26', { seasons: SEASONS, index: INDEX, rememberedTeam: null });
     expect(c.map((x) => x.label)).toEqual(['Games', '2025-26', 'Orlando Magic', 'Oct 22 · ORL @ MIA', 'Whole game']);
-    expect(c[0]!.items.map((i) => i.label)).toEqual(['Games', 'By day', 'Averages', 'Leaders', 'How to read this']);
+    expect(c[0]!.items.map((i) => i.label)).toEqual(['Home', 'Games', 'Averages', 'Leaders', 'How to read this']);
     expect(c[1]!.items.map((i) => [i.label, i.on])).toEqual([['2026-27', false], ['2025-26', true]]);
     expect(c[2]!.items).toHaveLength(30);
     // the team's games, newest first; picking one opens it
@@ -75,9 +75,9 @@ describe('breadcrumb', () => {
   });
   it('By day, Leaders, Full Q4, matchup', () => {
     const d = { seasons: SEASONS, rememberedTeam: null };
-    expect(crumbs(parse('#/games?view=day&date=2025-11-10&s=2025-26'), '2025-26', d).map((x) => x.label)).toEqual(['By day', '2025-26', 'Nov 10, 2025']);
+    expect(crumbs(parse('#/games?view=day&date=2025-11-10&s=2025-26'), '2025-26', d).map((x) => x.label)).toEqual(['Home', '2025-26', 'Nov 10, 2025']);
     // another season: the latest day of that season
-    expect(format(crumbs(parse('#/games?view=day&date=2025-11-10&s=2025-26'), '2025-26', d)[1]!.items[0]!.route)).toBe('/games?view=day&s=2026-27');
+    expect(format(crumbs(parse('#/games?view=day&date=2025-11-10&s=2025-26'), '2025-26', d)[1]!.items[0]!.route)).toBe('/?s=2026-27');
     expect(crumbs(parse('#/leaders?s=2025-26'), '2025-26', d).map((x) => x.label)).toEqual(['Leaders', '2025-26', 'Minutes & points']);
     expect(crumbs(parse('#/fullq4?s=2025-26'), '2025-26', d).map((x) => x.label)).toEqual(['Leaders', '2025-26', 'Full 4th quarters']);
     expect(crumbs(parse('#/team/ORL?s=2025-26&vs=BOS'), '2025-26', d).map((x) => x.label)).toEqual(['Averages', '2025-26', 'Orlando Magic', 'vs Boston Celtics']);

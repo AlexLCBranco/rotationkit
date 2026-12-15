@@ -41,7 +41,7 @@ test('unknown name shows the message and a link to the main screen', async ({ pa
   await expect(box).toContainText("No rotation data for 'Nobody Atall'");
   await expect(page).toHaveURL(/\/player\?name=Nobody/);
   await box.getByRole('link', { name: 'Open Hoop Rotations' }).click();
-  // a first-time visitor (no remembered team) starts on By day (RK-9)
+  // the site's start page is Home (RK-20)
   await expect(page.getByTestId('tab-day')).toHaveAttribute('aria-current', 'page');
   expect(errors).toEqual([]);
 });

@@ -7,18 +7,7 @@ import { CURRENT, FOOTER_NOTICE, index, noSidewaysScroll, PLACES, settle, trackE
 import { HELP_SECTIONS } from '../src/app/help.ts';
 import { SITE_NAME } from '../src/app/site.ts';
 
-test('phone: a first visit opens By day; a remembered team opens its latest game', async ({ page, context }) => {
-  await page.goto('/');
-  await settle(page);
-  await expect(page.getByTestId('tab-day')).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByTestId('dv-side').first()).toBeVisible();
-  await noSidewaysScroll(page, 'first visit');
-  const p2 = await context.newPage();
-  await p2.addInitScript(() => localStorage.setItem('rk.team', 'ORL'));
-  await p2.goto('/');
-  const orl = index(CURRENT).filter((e) => e.home === 'ORL' || e.away === 'ORL').at(-1)!;
-  await expect(p2).toHaveURL(new RegExp(`/game/${orl.id}\\?.*t=ORL`));
-});
+// The bare address (Home, for everyone) on a phone is RK-20's: e2e/phone-home.spec.ts.
 
 test('phone: "How to read this" — every part, no sideways scroll, screenshot; its tab label fits', async ({ page }, info) => {
   const errors = trackErrors(page);

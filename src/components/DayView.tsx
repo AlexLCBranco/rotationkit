@@ -1,4 +1,5 @@
-// By day tab (#/games?view=day&date=YYYY-MM-DD): one card per game of the day (tip-time order) with both
+// Home (RK-20; "/" or "/?date=YYYY-MM-DD", formerly the By day tab, whose old address /games?view=day&date=… still
+// opens it): HomeTop.tsx on top, then one card per game of the day (tip-time order) with both
 // teams' closers, full-Q4 marks and coach's-decision DNPs; beside them the day's Q4 minutes leaders.
 // Clicking a team's half of a card opens that game with that team first and the day as context (prev / next game).
 
@@ -19,11 +20,12 @@ import { PlayerLink, TeamLink } from './Links.tsx';
 import { ScheduleChips } from './ScheduleChips.tsx';
 import { PageRows, Row, SeasonChips } from './PageRows.tsx';
 import { HelpLink } from './HelpLink.tsx';
+import { HomeTop } from './HomeTop.tsx';
 
 interface Props {
   seasons: string[];
   season: string;
-  team: string;
+  rememberedTeam: string | null;
   route: Extract<Route, { view: 'day' }>;
   nav: Nav;
 }
@@ -31,7 +33,7 @@ interface Props {
 /** Game page link from By day: that team first, the day kept for previous / next game and the back link. */
 export const dayGameRoute = (id: string, team: string, season: string, date: string, filters: Route['filters']): Route => ({ view: 'game', game: id, team, season, filters, day: date });
 
-export function DayView({ seasons, season, route, nav }: Props) {
+export function DayView({ seasons, season, route, nav, rememberedTeam }: Props) {
   const q = route.day;
   const meta = useAsync(() => Promise.all([loadIndex(season), loadSchedule(season).catch(() => null), loadQuarters(season)]), [season]);
   const set = useCallback((patch: Partial<DayQuery>, s?: string) => nav({ ...route, season: s ?? season, day: { ...q, ...patch } }), [nav, route, season, q]);
@@ -45,7 +47,7 @@ export function DayView({ seasons, season, route, nav }: Props) {
     const sched = schedule ?? index;
     const tags = new Map<string, ReturnType<typeof scheduleTags>>();
     const tagsOf = (t: string, id: string) => (tags.get(t) ?? tags.set(t, scheduleTags(sched, t)).get(t)!).get(id);
-    return { dates, date, games, tagsOf, leaders: date ? dayQ4Leaders(quarters, date, q.noBlowouts) : [] };
+    return { dates, date, latest: date === latestFinished, games, tagsOf, leaders: date ? dayQ4Leaders(quarters, date, q.noBlowouts) : [] };
   }, [meta, q.date, q.noBlowouts]);
 
   const finishedIds = c ? c.games.filter((g) => g.finished).map((g) => g.id) : [];
@@ -56,6 +58,10 @@ export function DayView({ seasons, season, route, nav }: Props) {
 
   return (
     <div className="page wide">
+      <HomeTop route={route} season={season} rememberedTeam={rememberedTeam} nav={nav} />
+      <h2 className="home-games-title" data-testid="home-games-title">
+        {c?.date ? (c.latest ? 'Latest games' : `Games on ${shortDate(c.date)}, ${c.date.slice(0, 4)}`) : 'Games'}
+      </h2>
       <PageRows
         line={
           <>

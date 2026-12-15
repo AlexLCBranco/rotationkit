@@ -89,7 +89,7 @@ test('filters change the "based on N games" count and the plain-words label', as
   await expect(label(page)).toHaveText('All 2025-26 games · based on 82 games · regular season');
   await page.getByRole('button', { name: 'Last 10' }).click();
   await expect(label(page)).toHaveText('Last 10 games · based on 10 games · regular season');
-  await page.getByRole('button', { name: 'Home' }).click();
+  await page.locator('.page').getByRole('button', { name: 'Home', exact: true }).click(); // the venue filter, not the Home place
   await expect(label(page)).toHaveText('Last 10 home games · based on 10 games · regular season');
   await page.getByRole('button', { name: 'All', exact: true }).click();
   await page.getByTestId('ww-mode').getByRole('tab', { name: 'Without…' }).click();

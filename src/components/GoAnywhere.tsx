@@ -4,7 +4,7 @@
 // selected season's first. ↑/↓ move, Enter opens, Esc closes; the mouse works too. Empty: the last 5 players opened.
 // A player → his page for that season (most recent team), current filters kept.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadPlayers } from '../app/data.ts';
 import { useAsync } from '../app/hooks.ts';
 import { playerHref } from '../app/links.ts';
@@ -23,30 +23,15 @@ const typing = (t: EventTarget | null) => {
   return !!el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
 };
 
-export function GoAnywhere({ entries, nav }: { entries: GoEntry[]; nav: (r: Route) => void }) {
+/** The search itself (box contents, results, keys), shared by the header's dialog and Home's big box (RK-20). */
+function useGoSearch(entries: GoEntry[], nav: (r: Route) => void, onDone: () => void) {
   const ctx = useLinkContext();
   const seasons = ctx?.seasons ?? [];
   const [q, setQ] = useState('');
-  const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [recent, setRecent] = useState(recentPlayers);
   // The indexes are small (~20 KB per season): loaded once, so typing is instant.
   const index = useAsync(async () => Object.fromEntries(await Promise.all(seasons.map(async (s) => [s, await loadPlayers(s)] as const))) as Record<string, PlayerIndexEntry[]>, [seasons]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const slash = e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey;
-      const ctrlK = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k';
-      if (!slash && !ctrlK) return;
-      if (typing(e.target)) return;
-      e.preventDefault();
-      setRecent(recentPlayers());
-      setOpen(true);
-    };
-    addEventListener('keydown', onKey);
-    return () => removeEventListener('keydown', onKey);
-  }, []);
-
   const season = ctx?.season ?? seasons[seasons.length - 1]!;
   const places = useMemo(() => goFind(entries, q), [entries, q]);
   const hits: SearchHit[] = useMemo(() => {
@@ -54,26 +39,25 @@ export function GoAnywhere({ entries, nav }: { entries: GoEntry[]; nav: (r: Rout
     return index.status === 'ok' ? searchPlayers(index.value, q, season, SEARCH_LIMIT) : [];
   }, [q, index, season, recent]);
   useEffect(() => setActive(0), [q]);
-  if (!ctx) return null;
-
-  const href = (h: SearchHit) => playerHref(ctx, { id: h.id, team: h.teams[h.teams.length - 1]!, season: h.season });
-  const close = () => {
-    setOpen(false);
+  const href = (h: SearchHit) => (ctx ? playerHref(ctx, { id: h.id, team: h.teams[h.teams.length - 1]!, season: h.season }) : '#');
+  const done = () => {
     setQ('');
+    onDone();
   };
   const go = (h: SearchHit) => {
-    close();
-    navigate(href(h));
+    const to = href(h);
+    done();
+    navigate(to);
   };
   const goPlace = (e: GoEntry) => {
-    close();
+    done();
     nav(e.route);
   };
   const n = places.length + hits.length;
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Escape') {
       e.preventDefault();
-      close();
+      done();
       return;
     }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -87,13 +71,102 @@ export function GoAnywhere({ entries, nav }: { entries: GoEntry[]; nav: (r: Rout
       else if (hits[active - places.length]) go(hits[active - places.length]!);
     }
   };
+  return { ctx, q, setQ, active, setActive, places, hits, n, index, season, href, go, goPlace, onKeyDown, refresh: () => setRecent(recentPlayers()) };
+}
+
+type GoSearch = ReturnType<typeof useGoSearch>;
+
+/** The list under the box: places and teams, then players (or the last players opened when the box is empty). */
+function GoResults({ s, id, testId = 'search-results' }: { s: GoSearch; id: string; testId?: string }) {
+  const { q, places, hits, active, setActive, n, index, season } = s;
+  return (
+    <ul className="psearch-list" id={id} role="listbox" data-testid={testId} data-mode={q.trim() ? 'search' : 'recent'}>
+      {!q.trim() && hits.length > 0 && <li className="psearch-head muted">Recently opened</li>}
+      {places.map((e, i) => (
+        <li key={`${e.kind}|${e.label}`} id={`${id}-${i}`} role="option" aria-selected={i === active}>
+          <a
+            className={`psearch-item${i === active ? ' active' : ''}`}
+            href={format(e.route)}
+            onMouseEnter={() => setActive(i)}
+            onMouseDown={(ev) => ev.preventDefault()}
+            onClick={(ev) => {
+              if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button !== 0) return;
+              ev.preventDefault();
+              s.goPlace(e);
+            }}
+            data-testid="go-item"
+          >
+            <span className="psearch-name">{e.label}</span>
+            <span className="psearch-team muted">{e.kind}</span>
+          </a>
+        </li>
+      ))}
+      {hits.map((h, k) => {
+        const i = places.length + k;
+        const team = h.teams[h.teams.length - 1]!;
+        return (
+          <li key={h.id} id={`${id}-${i}`} role="option" aria-selected={i === active}>
+            <a
+              className={`psearch-item${i === active ? ' active' : ''}`}
+              href={s.href(h)}
+              onMouseEnter={() => setActive(i)}
+              onMouseDown={(ev) => ev.preventDefault()}
+              onClick={(e) => {
+                if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+                e.preventDefault();
+                s.go(h);
+              }}
+              data-testid="search-result"
+              data-player={h.id}
+              data-team={team}
+              data-season={h.season}
+            >
+              <Headshot id={h.id} name={h.name} />
+              <span className="psearch-name">{h.name}</span>
+              <span className="psearch-team">
+                {team}
+                {h.teams.length > 1 && <span className="muted"> · was {h.teams.slice(0, -1).reverse().join(', ')}</span>}
+                {h.season !== season && <span className="muted"> · {h.season}</span>}
+              </span>
+            </a>
+          </li>
+        );
+      })}
+      {q.trim() && !n && <li className="psearch-empty muted">{index.status === 'loading' ? 'Loading players…' : `Nothing matches “${q.trim()}”.`}</li>}
+      {!q.trim() && !hits.length && <li className="psearch-empty muted">Type a player, a team or a place.</li>}
+    </ul>
+  );
+}
+
+export function GoAnywhere({ entries, nav }: { entries: GoEntry[]; nav: (r: Route) => void }) {
+  const [open, setOpen] = useState(false);
+  const s = useGoSearch(entries, nav, () => setOpen(false));
+  const { refresh } = s;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const slash = e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey;
+      const ctrlK = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k';
+      if (!slash && !ctrlK) return;
+      if (typing(e.target)) return;
+      e.preventDefault();
+      refresh();
+      setOpen(true);
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!s.ctx) return null;
+  const close = () => {
+    setOpen(false);
+    s.setQ('');
+  };
   return (
     <>
       <button
         type="button"
         className="rk-go-btn"
         onClick={() => {
-          setRecent(recentPlayers());
+          refresh();
           setOpen(true);
         }}
         aria-label="Go anywhere (Ctrl+K)"
@@ -118,71 +191,60 @@ export function GoAnywhere({ entries, nav }: { entries: GoEntry[]; nav: (r: Rout
               aria-label="Go anywhere: a player, a team or a place"
               aria-expanded="true"
               aria-controls="psearch-list"
-              aria-activedescendant={n ? `psearch-${active}` : undefined}
+              aria-activedescendant={s.n ? `psearch-list-${s.active}` : undefined}
               role="combobox"
               autoComplete="off"
               spellCheck={false}
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              onKeyDown={onKeyDown}
+              value={s.q}
+              onChange={(e) => s.setQ(e.target.value)}
+              onKeyDown={s.onKeyDown}
               data-testid="search-input"
             />
-            <ul className="psearch-list" id="psearch-list" role="listbox" data-testid="search-results" data-mode={q.trim() ? 'search' : 'recent'}>
-              {!q.trim() && hits.length > 0 && <li className="psearch-head muted">Recently opened</li>}
-              {places.map((e, i) => (
-                <li key={`${e.kind}|${e.label}`} id={`psearch-${i}`} role="option" aria-selected={i === active}>
-                  <a
-                    className={`psearch-item${i === active ? ' active' : ''}`}
-                    href={format(e.route)}
-                    onMouseEnter={() => setActive(i)}
-                    onClick={(ev) => {
-                      if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button !== 0) return;
-                      ev.preventDefault();
-                      goPlace(e);
-                    }}
-                    data-testid="go-item"
-                  >
-                    <span className="psearch-name">{e.label}</span>
-                    <span className="psearch-team muted">{e.kind}</span>
-                  </a>
-                </li>
-              ))}
-              {hits.map((h, k) => {
-                const i = places.length + k;
-                const team = h.teams[h.teams.length - 1]!;
-                return (
-                  <li key={h.id} id={`psearch-${i}`} role="option" aria-selected={i === active}>
-                    <a
-                      className={`psearch-item${i === active ? ' active' : ''}`}
-                      href={href(h)}
-                      onMouseEnter={() => setActive(i)}
-                      onClick={(e) => {
-                        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
-                        e.preventDefault();
-                        go(h);
-                      }}
-                      data-testid="search-result"
-                      data-player={h.id}
-                      data-team={team}
-                      data-season={h.season}
-                    >
-                      <Headshot id={h.id} name={h.name} />
-                      <span className="psearch-name">{h.name}</span>
-                      <span className="psearch-team">
-                        {team}
-                        {h.teams.length > 1 && <span className="muted"> · was {h.teams.slice(0, -1).reverse().join(', ')}</span>}
-                        {h.season !== season && <span className="muted"> · {h.season}</span>}
-                      </span>
-                    </a>
-                  </li>
-                );
-              })}
-              {q.trim() && !n && <li className="psearch-empty muted">{index.status === 'loading' ? 'Loading players…' : `Nothing matches “${q.trim()}”.`}</li>}
-              {!q.trim() && !hits.length && <li className="psearch-empty muted">Type a player, a team or a place.</li>}
-            </ul>
+            <GoResults s={s} id="psearch-list" />
           </div>
         </div>
       )}
     </>
+  );
+}
+
+/** RK-20: Home's big "Find a player or team" box. The same search as Go anywhere; the results hang under the box
+ * while it has text. */
+export function HomeSearch({ entries, nav, phone = false }: { entries: GoEntry[]; nav: (r: Route) => void; phone?: boolean }) {
+  const [focused, setFocused] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const s = useGoSearch(entries, nav, () => input.current?.blur());
+  if (!s.ctx) return null;
+  const open = focused && !!s.q.trim();
+  return (
+    <div className="home-search" data-testid="home-search">
+      <label className="home-search-label" htmlFor="home-search-input">
+        Find a player or team
+      </label>
+      <input
+        ref={input}
+        id="home-search-input"
+        type="search"
+        className="home-search-input"
+        placeholder={phone ? 'Type a name, like Boston' : 'Type a name, like Jalen Johnson or Boston'}
+        role="combobox"
+        aria-expanded={open}
+        aria-controls="home-search-list"
+        aria-activedescendant={open && s.n ? `home-search-list-${s.active}` : undefined}
+        autoComplete="off"
+        spellCheck={false}
+        value={s.q}
+        onChange={(e) => s.setQ(e.target.value)}
+        onKeyDown={s.onKeyDown}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        data-testid="home-search-input"
+      />
+      {open && (
+        <div className="home-search-drop psearch">
+          <GoResults s={s} id="home-search-list" testId="home-search-results" />
+        </div>
+      )}
+    </div>
   );
 }

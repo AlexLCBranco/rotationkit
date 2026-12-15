@@ -41,7 +41,7 @@ test('phone: taps move without loading a page; back and forward keep the view', 
   await page.getByTestId('tab-leaders').tap();
   await expect(page).toHaveURL(/\/leaders\?/);
   await page.getByTestId('tab-day').tap();
-  await expect(page).toHaveURL(/\/games\?view=day/);
+  await expect(page).toHaveURL(/:\d+\/\?s=2025-26$/);
   expect(await page.evaluate(() => (window as unknown as { __same?: boolean }).__same)).toBe(true);
   await page.goBack();
   await expect(page).toHaveURL(/\/leaders\?/);

@@ -29,6 +29,7 @@ export function TeamPanel({
   label,
   testId,
   autoFocus = false,
+  inline = false,
 }: {
   value: string | null;
   onPick: (t: string) => void;
@@ -38,6 +39,8 @@ export function TeamPanel({
   label: string;
   testId: string;
   autoFocus?: boolean;
+  /** RK-20: drawn open in the page (Home, desktop), not hanging under a button; no search box of its own. */
+  inline?: boolean;
 }) {
   const [query, setQuery] = useState('');
   const box = useRef<HTMLDivElement>(null);
@@ -79,7 +82,8 @@ export function TeamPanel({
   };
 
   return (
-    <div ref={box} className="tpk-panel" role="dialog" aria-label={label} data-testid={`${testId}-panel`} onKeyDown={onKey}>
+    <div ref={box} className={`tpk-panel${inline ? ' inline' : ''}`} role={inline ? 'group' : 'dialog'} aria-label={label} data-testid={`${testId}-panel`} onKeyDown={onKey}>
+      {!inline && (
       <div className="tpk-top">
         <input
           ref={input}
@@ -99,6 +103,7 @@ export function TeamPanel({
           </button>
         )}
       </div>
+      )}
       {none && !query.trim() && (
         <button type="button" className={`tpk-none${!value ? ' on' : ''}`} aria-pressed={!value} title={none[1]} data-value="" onClick={() => onPick('')}>
           {none[0]}
@@ -124,7 +129,7 @@ export function TeamPanel({
                         className={`tpk-team${on ? ' on' : ''}`}
                         aria-pressed={on}
                         disabled={t.tricode === skip}
-                        title={t.tricode === skip ? 'Already the team above' : undefined}
+                        title={t.tricode === skip ? 'Already the team above' : inline ? fullName(t) : undefined}
                         data-value={t.tricode}
                         onClick={() => onPick(t.tricode)}
                       >
@@ -152,6 +157,7 @@ export function TeamPicker({
   testId = 'team-picker',
   none,
   skip,
+  prompt = 'Pick a team',
 }: {
   team: string | null;
   onChange: (t: string) => void;
@@ -159,6 +165,8 @@ export function TeamPicker({
   testId?: string;
   none?: [string, string];
   skip?: string;
+  /** The button's words when no team is chosen (default "Pick a team"). */
+  prompt?: string;
 }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
@@ -187,7 +195,7 @@ export function TeamPicker({
   }, [open, phone]);
 
   const t = team ? TEAM_BY_TRI.get(team) : undefined;
-  const text = team ? teamName(team) : (none?.[0] ?? 'Pick a team');
+  const text = team ? teamName(team) : (none?.[0] ?? prompt);
   return (
     <div ref={wrap} className={`tpk${open ? ' open' : ''}`} data-testid={testId} data-team={team ?? ''}>
       <button

@@ -28,7 +28,7 @@ export function pageTitle(r: Route, d: TitleData): string | null {
   if (r.view === 'help') return 'How to read this';
   if (r.view === 'leaders') return `Leaders · ${d.season}`;
   if (r.view === 'fullq4') return `Full 4th quarters · ${d.season}`;
-  if (r.view === 'day') return r.day.date ? `Games of ${longDate(r.day.date)}` : 'Games by day';
+  if (r.view === 'day') return r.day.date ? `Games of ${longDate(r.day.date)}` : null;
   if (r.view === 'playerName') return r.name || null;
   if (r.view === 'player') return d.playerName ? playerTitle(d.playerName, r.team) : `${teamName(r.team)} · ${d.season}`;
   if (r.view === 'team') return r.team ? teamTitle(r.team, d.season) : `Averages · ${d.season}`;

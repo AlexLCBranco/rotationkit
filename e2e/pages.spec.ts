@@ -66,7 +66,7 @@ test('old links keep working: #/… and ?game= open the same view and the addres
     ['/#/q4/0022500020?t=IND', /\/q4\/0022500020\?.*t=IND/],
     ['/#/team/ORL?s=2025-26&w=10', /\/team\/ORL\?s=2025-26&w=10$/],
     ['/#/player/ORL/1631094?s=2025-26', /\/player\/ORL\/1631094\?s=2025-26$/],
-    ['/#/games?view=day&date=2025-11-10&s=2025-26', /\/games\?view=day&date=2025-11-10&s=2025-26$/],
+    ['/#/games?view=day&date=2025-11-10&s=2025-26', /:\d+\/\?date=2025-11-10&s=2025-26$/],
     ['/#/leaders?s=2025-26&sort=usg', /\/leaders\?s=2025-26&sort=usg$/],
     ['/#/fullq4?s=2025-26&th=11', /\/fullq4\?s=2025-26&th=11$/],
     ['/#/help?sec=usg', /\/help\?sec=usg$/],
@@ -93,7 +93,7 @@ test('links move without loading a page; back, forward and reload keep the view 
   await settle(page);
   await page.evaluate(() => ((window as unknown as { __same: boolean }).__same = true));
   await page.getByRole('button', { name: 'Last 10' }).click();
-  await page.getByRole('button', { name: 'Home' }).click();
+  await page.locator('.page').getByRole('button', { name: 'Home', exact: true }).click(); // the venue filter, not the Home place
   await expect(page).toHaveURL(/\/team\/ORL\?s=2025-26&w=10&v=home$/);
   // a name link (a real <a href="/player/…">)
   const link = page.getByTestId('player-link').first();

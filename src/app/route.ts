@@ -6,12 +6,13 @@
 //   /player?name=Luka%20Don%C4%8Di%C4%87&s=…  a player by full name (other apps): resolved, then replaced by the line above
 //   /game/0022500093?t=ORL&s=2025-26…  main screen: a team's game (t = whose games the picker lists)
 //   /game/0022500093?t=ORL&day=2026-11-12  same, opened from By day (previous / next game of that day, back link)
-//   /games?view=day&date=2026-11-12&s=2026-27&nb=1   By day (date; nb=1 → No blowouts on the leaders panel)
+//   /?date=2026-11-12&s=2026-27&nb=1   Home (RK-20: the day's games; date; nb=1 → No blowouts on the leaders panel).
+//   The old By day address /games?view=day&date=… opens the same page.
 //   /q4/0022500093?t=ORL…               same game, 4th quarter + OT only
 //   /leaders?s=2025-26&w=10&part=h2&ot=1&sort=pts|usg&lt=ORL&gt=1   Leaders (lt = team filter, gt=1 keeps garbage time)
 //   /fullq4?s=2026-27&th=11&nb=1   Full Q4 (th=11 → 11:00+, nb=1 → exclude blowouts)
 //   /help?sec=garbage   "How to read this" (sec = the part to open at)
-//   / → the remembered team's latest game; no remembered team (a first visit) → By day
+//   / → Home, for everyone (RK-20)
 // Old links keep working: `/#/…` (the hash form used until RK-14) and `/?game=<id>` open the same view and the
 // address becomes the new one (here() / DeepLink.tsx).
 
@@ -104,12 +105,16 @@ export function parse(url: string): Route {
   if (parts[0] === 'fullq4') return { view: 'fullq4', team: t, season, filters, fullq4: { threshold: q.get('th') === '11' ? '11' : 'full', noBlowouts: q.get('nb') === '1' } };
   if (parts[0] === 'help') return { view: 'help', team: t, season, filters, section: q.get('sec') };
   if (parts[0] === 'team') return { view: 'team', team: parts[1] ?? null, season, filters, vs: q.get('vs') };
+  // The bare address (and anything unknown) is Home (RK-20).
+  if (!parts.length) {
+    const date = q.get('date');
+    return { view: 'day', team: t, season, filters, day: { date: isDate(date) ? date : null, noBlowouts: q.get('nb') === '1' } };
+  }
   return { view: 'game', game: 'latest', team: t, season, filters };
 }
 
 export function format(r: Route): string {
   const q = new URLSearchParams();
-  if (r.view === 'day') q.set('view', 'day');
   if (r.view === 'day' && r.day.date) q.set('date', r.day.date);
   if (r.view === 'playerName') q.set('name', r.name);
   if (r.season) q.set('s', r.season);
@@ -152,13 +157,25 @@ export function format(r: Route): string {
   if (r.view === 'playerName') return `/player${qs}`;
   if (r.view === 'leaders') return `/leaders${qs}`;
   if (r.view === 'fullq4') return `/fullq4${qs}`;
-  if (r.view === 'day') return `/games${qs}`;
+  if (r.view === 'day') return `/${qs}`;
   if (r.view === 'game') return `/${r.tab === 'q4' ? 'q4' : 'game'}/${r.game}${qs}`;
   return `/team${r.team ? `/${r.team}` : ''}${qs}`;
 }
 
-/** True when the address names no page at all ("/", or the old "#/"): the app picks the start page. */
-export const isStart = (url: string) => url.replace(/^#?\/*/, '') === '';
+/** RK-20: the last team the visitor went to (Home's "Jump back in"; the team the Games / Averages places start on).
+ * Kept when an address that names a team is opened or gone to, never when the app only tidies the address
+ * (a replace), so looking around without picking a team keeps none. */
+export const LAST_TEAM_KEY = 'rk.team';
+function noteTeam(url: string) {
+  const r = parse(url);
+  const t = r.view === 'player' || r.view === 'game' || r.view === 'team' ? r.team : null;
+  if (!t || !/^[A-Z]{3}$/.test(t)) return;
+  try {
+    localStorage.setItem(LAST_TEAM_KEY, t);
+  } catch {
+    // storage blocked: nothing is remembered
+  }
+}
 
 export type Nav = (r: Route, opts?: { replace?: boolean }) => void;
 
@@ -184,6 +201,7 @@ export function navigate(url: string, how: 'push' | 'replace' = 'push', fromRout
   if (how === 'replace' || same) history.replaceState(history.state, '', url);
   else history.pushState(null, '', url);
   onUrlChange(url);
+  if (how === 'push' && !same) noteTeam(url);
   // (the router's own nav has already set its state: no second render)
   if (!fromRouter) listeners.forEach((f) => f());
   dispatchEvent(new Event('rk:navigate'));
@@ -202,7 +220,11 @@ function onLinkClick(e: MouseEvent) {
 }
 
 export function useRoute(): [Route, Nav] {
-  const [route, setRoute] = useState(() => parse(here()));
+  const [route, setRoute] = useState(() => {
+    const url = here();
+    noteTeam(url);
+    return parse(url);
+  });
   useEffect(() => {
     const sync = () => setRoute(parse(here()));
     // back / forward, or an old hash link opened in this tab

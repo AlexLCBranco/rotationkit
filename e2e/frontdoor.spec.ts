@@ -7,43 +7,9 @@ import { HELP_SECTIONS } from '../src/app/help.ts';
 import { OG_IMAGE, REPORT_FORM_URL, SITE_NAME, SITE_TAGLINE, SITE_URL } from '../src/app/site.ts';
 import { garbageRule } from '../src/app/help.ts';
 
-const latestDay = index(CURRENT).at(-1)!.date;
 
-test.describe('RK-9: first visit', () => {
-  test('clean storage and an empty URL → By day on the latest day with finished games', async ({ page }) => {
-    const errors = trackErrors(page);
-    await page.goto('/');
-    await settle(page);
-    await expect(page.getByTestId('tab-day')).toHaveAttribute('aria-current', 'page');
-    await expect(page).toHaveURL(/\/games\?view=day/);
-    await expect(page.getByTestId('dv-side').first()).toBeVisible();
-    await expect(page.getByTestId('dv-date')).toHaveValue(latestDay);
-    // a reload stays there; the logo ("back to the start") leads there too
-    // looking around without picking a team does not make one "remembered": the logo still leads to By day
-    for (const tab of ['tab-leaders', 'tab-help', 'tab-averages', 'tab-games']) {
-      await page.getByTestId(tab).click();
-      await settle(page);
-      await expect(page.getByTestId(tab)).toHaveAttribute('aria-current', 'page');
-      expect(await page.evaluate(() => localStorage.getItem('rk.team')), tab).toBeNull();
-    }
-    await page.locator('.brand').click();
-    await expect(page.getByTestId('tab-day')).toHaveAttribute('aria-current', 'page');
-    // picking a team does: from then on the start page is that team's latest game
-    await page.getByTestId('tab-averages').click();
-    await pickTeam(page, 'team-picker', 'BOS');
-    await expect(page).toHaveURL(/\/team\/BOS/);
-    await page.locator('.brand').click();
-    await expect(page).toHaveURL(/\/game\/\d+\?.*t=BOS/);
-    expect(errors).toEqual([]);
-  });
-  test('a remembered team → that team\'s latest game, as before', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('rk.team', 'ORL'));
-    await page.goto('/');
-    const orl = index(CURRENT).filter((e) => e.home === 'ORL' || e.away === 'ORL').at(-1)!;
-    await expect(page).toHaveURL(new RegExp(`/game/${orl.id}\\?.*t=ORL`));
-    await expect(page.getByTestId('tab-games')).toHaveAttribute('aria-current', 'page');
-    await expect(page.getByTestId('game-list')).toBeVisible();
-  });
+test.describe('RK-9: clean storage', () => {
+  // The bare address itself (Home, for everyone) is RK-20's: e2e/home.spec.ts.
   test('links that name a team or a game are unaffected by a clean storage', async ({ page }) => {
     await page.goto('/game/0022500020');
     await expect(page.locator('h1')).toContainText('ATL');
@@ -58,7 +24,7 @@ test.describe('RK-9: "How to read this"', () => {
     const errors = trackErrors(page);
     await page.goto('/leaders?s=2025-26');
     const tabs = page.getByTestId('where-tabs').getByRole('button');
-    await expect(tabs).toHaveText(['Games', 'By day', 'Averages', 'Leaders', 'How to read this']);
+    await expect(tabs).toHaveText(['Home', 'Games', 'Averages', 'Leaders', 'How to read this']);
     await page.getByTestId('tab-help').click();
     await expect(page).toHaveURL(/\/help/);
     await expect(page.getByTestId('tab-help')).toHaveAttribute('aria-current', 'page');

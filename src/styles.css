@@ -1087,3 +1087,48 @@ th .help-q { margin-left: 2px; }
   .rd-menu .rd-panel { position: fixed; left: 12px; right: 12px; top: calc(var(--header-h) + 12px); width: auto; z-index: 60; font-size: 14px; }
   .rd-panel label { min-height: 32px; }
 }
+
+/* RK-20: Home's top part (HomeTop.tsx): one line, the big search, "Jump back in", the 30 teams */
+.home-top { display: flex; flex-direction: column; gap: 14px; margin: 10px 0 18px; }
+.home-title { margin: 0; font-size: 26px; line-height: 1.25; }
+.home-search { position: relative; display: flex; flex-direction: column; gap: 6px; max-width: 760px; }
+.home-search-label { font-size: 14px; color: var(--muted); }
+.home-search-input { box-sizing: border-box; width: 100%; height: 50px; padding: 0 16px; font-size: 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); }
+.home-search-input:focus { outline: none; border-color: var(--accent); }
+.home-search-drop { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 40; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 16px 48px rgb(0 0 0 / 0.6); overflow: hidden; }
+.home-row { display: flex; gap: 24px; align-items: flex-start; }
+.home-back { flex: 0 0 260px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.home-back-cards { display: flex; flex-direction: column; gap: 10px; }
+.home-teams { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.home-h2 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.home-card { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); text-decoration: none; min-width: 0; }
+.home-card:hover { border-color: var(--accent); }
+.home-card .logo, .home-card .logo-fallback { width: 32px; height: 32px; flex: none; }
+.home-card-text { display: flex; flex-direction: column; min-width: 0; }
+.home-card-kind { font-size: 12px; color: var(--muted); }
+.home-card strong { font-size: 16px; overflow-wrap: anywhere; }
+.tpk-panel.inline { position: static; width: auto; max-width: none; max-height: none; overflow: visible; box-shadow: none; z-index: auto; }
+.home-games-title { margin: 4px 0 0; font-size: 20px; }
+@media (max-width: 767px) {
+  .home-top { gap: 12px; margin: 8px 0 12px; }
+  .home-title { font-size: 19px; }
+  .home-search-input { height: 48px; font-size: 17px; }
+  .home-row { flex-direction: column; gap: 12px; align-items: stretch; }
+  .home-back { flex: none; }
+  .home-back-cards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .home-card { padding: 8px 10px; }
+  .home-card strong { font-size: 15px; }
+  .home-teams .tpk, .home-teams .tpk-btn { width: 100%; }
+  .home-teams .tpk-btn { height: 46px; justify-content: center; font-size: 16px; }
+  .home-games-title { font-size: 18px; }
+}
+/* Home, desktop: each division one row of pills (logo + three letters; the full name on hover), like the mockup */
+.tpk-panel.inline { padding: 10px 14px 12px; }
+.tpk-panel.inline .tpk-confs { gap: 0 24px; }
+.tpk-panel.inline .tpk-div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tpk-panel.inline .tpk-div + .tpk-div { margin-top: 8px; }
+.tpk-panel.inline .tpk-div-name { flex: 0 0 100%; padding: 0 2px; }
+.tpk-panel.inline .tpk-team { width: auto; min-height: 32px; gap: 6px; padding: 3px 12px 3px 6px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); font-weight: 600; }
+.tpk-panel.inline .tpk-team:hover { border-color: var(--accent); }
+.tpk-panel.inline .tpk-tri { width: auto; }
+.tpk-panel.inline .tpk-name { display: none; }

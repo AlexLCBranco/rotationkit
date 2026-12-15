@@ -11,11 +11,11 @@ import type { GameIndexEntry } from '../domain/types.ts';
 
 export type Where = 'games' | 'day' | 'averages' | 'leaders' | 'help';
 
-/** The header's places: id, label, hover text. Q4 is a How of Games, Full Q4 a How of Leaders, the player page lives
+/** The header's places: id, label, hover text. 'day' is Home (RK-20: the start page, formerly "By day"). Q4 is a How of Games, Full Q4 a How of Leaders, the player page lives
  * under Averages. */
 export const WHERE: [Where, string, string][] = [
+  ['day', 'Home', 'The start page: find a player or team, and every game of one day'],
   ['games', 'Games', "One game's rotations, with the team's game list"],
-  ['day', 'By day', 'Every game of one day'],
   ['averages', 'Averages', "A team's usual rotation over many games, and its players' pages"],
   ['leaders', 'Leaders', 'League-wide 4th-quarter and second-half leaders, and full 4th quarters'],
   ['help', 'How to read this', 'What the bars, colors, tags and numbers mean'],
@@ -56,6 +56,8 @@ export function navContext(r: Route, season: string, rememberedTeam: string | nu
 export function whereRoute(w: Where, c: NavContext): Route {
   if (w === 'games') return tabRoute('games', c);
   if (w === 'help') return { view: 'help', team: c.team, season: c.season, filters: c.filters, section: null };
+  // Home (RK-20) names no team: its address stays "/" (plus the season and the day it returns to).
+  if (w === 'day') return tabRoute('day', { ...c, team: null });
   return tabRoute(w, { ...c, game: undefined });
 }
 
@@ -162,8 +164,8 @@ const words = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g
 
 export function goEntries(c: NavContext): GoEntry[] {
   const places: GoEntry[] = [
+    { label: 'Home', kind: 'Place', route: whereRoute('day', c), words: words('home start by day date slate today') },
     { label: 'Games', kind: 'Place', route: whereRoute('games', c), words: words('games game rotations chart') },
-    { label: 'By day', kind: 'Place', route: whereRoute('day', c), words: words('by day date slate today') },
     { label: 'Averages', kind: 'Place', route: whereRoute('averages', c), words: words('averages typical stints usual rotation') },
     { label: 'Leaders', kind: 'Place', route: whereRoute('leaders', c), words: words('leaders 4th quarter q4 second half minutes points') },
     { label: 'Full 4th quarters', kind: 'Place', route: tabRoute('fullq4', c), words: words('full q4 4th quarter whole fourth') },

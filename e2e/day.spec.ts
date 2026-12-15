@@ -35,13 +35,13 @@ const gameUrl = (id: string, team: string, date: string | null = D) => new RegEx
 /** Click a team's half of a card on a spot that is not a link (the area under the team's head). */
 const clickSide = (page: Page, id: string, team: string) => page.locator(`[data-testid=dv-game][data-game="${id}"] [data-testid=dv-side][data-team="${team}"]`).click({ position: { x: 4, y: 4 } });
 
-test('By day tab in the main menu; opens on the latest day with finished games; Games tab goes back', async ({ page }) => {
+test('Home (formerly By day) in the main menu; opens on the latest day with finished games; Games tab goes back', async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto('/game/latest?t=ORL&s=2026-27');
   await expect(page.getByTestId('tab-games')).toHaveAttribute('aria-current', 'page');
   await expect(page.getByTestId('games-mode')).toHaveCount(0);
   await page.getByTestId('tab-day').click();
-  await expect(page).toHaveURL(/\/games\?view=day&s=2026-27/);
+  await expect(page).toHaveURL(/:\d+\/\?s=2026-27/);
   const latest = slateDates(index('2026-27'), schedule('2026-27')).latestFinished!;
   await expect(page.getByTestId('dv-date')).toHaveValue(latest);
   await expect(page.getByTestId('tab-day')).toHaveAttribute('aria-current', 'page');
@@ -115,7 +115,7 @@ test('clicking a team\'s half opens the game with that team first; previous / ne
   await expect(page.getByTestId('day-prev')).toBeDisabled();
   await expect(page.getByTestId('day-back')).toHaveText('Back to Nov 10 2025');
   await page.getByTestId('day-back').click();
-  await expect(page).toHaveURL(new RegExp(`/games\\?view=day&date=${D}&s=${S}`));
+  await expect(page).toHaveURL(new RegExp(`:\\d+/\\?date=${D}&s=${S}`));
   await expect(page.getByTestId('dv-game')).toHaveCount(day(S, D).length);
   // Home side, last game: next is disabled.
   const last = want[want.length - 1]!;

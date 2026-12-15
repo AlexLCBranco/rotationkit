@@ -51,9 +51,9 @@ State lives in the URL as a real path + query (RK-14, `src/app/route.ts`: link c
 - **Real pages** (RK-14): the build writes one HTML file per game, player-team and team (`scripts/lib/pages.ts` → `dist/game/<id>.html`, `player/<TEAM>/<id>.html`, `team/<TEAM>.html`: index.html with that page's title, description, Open Graph / Twitter tags), plus a file for every other address (`q4/<id>.html`, `leaders.html`, `games.html`, `fullq4.html`, `help.html`, `team.html`, `player.html`) and `404.html` = the app, so a reload never needs a host rule; `sitemap.xml`, `robots.txt`; Vercel `cleanUrls` (`vercel.json`).
 - **Layout** (RK-8, backlogkit's NAV_PATTERN.md, footykit FK-65's look): pinned **header** (`Header.tsx`, `app/nav.ts`; 92 px, phone 100):
   logo, ← → (own history, `pageHistory.ts`), breadcrumb (each part lists its siblings), **Go anywhere** (`GoAnywhere.tsx`; button,
-  "/", Ctrl+K: places, teams ("bos"), then 8 players, accent-insensitive, initials, empty = last 5 `rk.recent`), places **Games · By
-  day · Averages · Leaders · How to read this** (Q4 / Full Q4 = View of Games / Leaders). **Page rows** (`PageRows.tsx`, labels SEASON / VIEW / TEAM, RK-23): season chips, View switch, and the **team picker** (RK-22, `TeamPicker.tsx`; Games, Averages TEAM vs VERSUS on one line, Leaders): a button with logo + full name opens `TeamPanel` = 30 teams by division (`data/teams.ts`), East | West (phone: full screen, stacked); typing narrows ("bos", "celtics"), Enter = first, Esc / outside closes, arrows move.
-- **Front door** (RK-9 / 10 / 11): an empty URL with no remembered team (`rk.team`, set only when the visitor goes somewhere with a team, never by a URL fix-up) opens By day.
+  "/", Ctrl+K: places, teams ("bos"), then 8 players, accent-insensitive, initials, empty = last 5 `rk.recent`), places **Home · Games
+  · Averages · Leaders · How to read this** (Q4 / Full Q4 = View of Games / Leaders). **Page rows** (`PageRows.tsx`, labels SEASON / VIEW / TEAM, RK-23): season chips, View switch, and the **team picker** (RK-22, `TeamPicker.tsx`; Games, Averages TEAM vs VERSUS on one line, Leaders): a button with logo + full name opens `TeamPanel` = 30 teams by division (`data/teams.ts`), East | West (phone: full screen, stacked); typing narrows ("bos", "celtics"), Enter = first, Esc / outside closes, arrows move.
+- **Home** (RK-20): the bare address opens Home for everyone (`/`, `/?date=&s=&nb=1`; the old By day address `/games?view=day&date=…` opens the same page); the logo and site name link to it. `rk.team` = the last team gone to (an address with a team opened or pushed, never a URL fix-up: `route.ts`, `noteTeam`).
   **How to read this** (`/help?sec=<part>`, `HelpView.tsx`, `app/help.ts`): ten parts in plain words, rule sentences generated from the settings (`PATTERN_CONFIG.blowout`, `FOUL_TROUBLE`, `USUAL`,
   `FULL_Q4_SECONDS`), a real example from the latest game; a small **"?"** (`HelpLink.tsx`) next to each term on every screen opens its part. **Footer** (`Footer.tsx`, every page; inside the window on Q4):
   unofficial-site notice, data source, How to read this, **Report a problem** (also next to every "⚠ Data note"): the Tally form `REPORT_FORM_URL?page=<this page's address>`, new tab; no form set = no link.
@@ -62,7 +62,7 @@ State lives in the URL as a real path + query (RK-14, `src/app/route.ts`: link c
   (his page / its Averages; that season, current filters, with/without only for its own team); a click never reaches the
   row under it. **Every new name in a table, list or chart must use them.** Not linked: Q4 sentences, tooltips, chips.
 - **Stale banner** (`StaleBanner.tsx`): when the last update failed or the last success is older than 36 h.
-- **Games** (`/game/<id>?t=ORL&s=2026-27`; `/` = remembered team's latest game): left, the game list
+- **Games** (`/game/<id>?t=ORL&s=2026-27`; `/games?t=ORL` = that team's latest game): left, the game list
   (`GameList.tsx`): every finished game of the team, newest first (RK-18, `app/listOrder.ts`; ↑/↓ follow the rows as drawn, ◀ ▶ stay older / newer), date | team | @/vs | opponent | W/L | schedule chips
   (B2B 1/2, 3-in-4, rest days; `scheduleTags.ts`) | ⚠ on flagged games; opponent filter; collapsible (remembered);
   drag its right border narrower only (500 px down to what date | game | W/L need, ~334 px; `rk.listWidth`; ↔ / dbl-click
@@ -94,8 +94,8 @@ State lives in the URL as a real path + query (RK-14, `src/app/route.ts`: link c
     (this game excluded, blowout rule on, regulation only); none under 3 games in that window. No pointer events, never
     moves bars/labels/ticks; hovering on an outline adds "usually on court here (7 of 10)";
   - below: minutes & fouls by quarter (sortable, with USG%) and the lineup list per team.
-- **By day** (`/games?view=day&date=YYYY-MM-DD&s=&nb=1`, `DayView.tsx`, `src/domain/slate.ts`; from a game opened
-  from By day the By day place returns to that day): `DateBar.tsx` (◀ ▶ / ← → = previous / next day with games, date input, "No games on X; showing Y"; default
+- **Home** (formerly By day; `DayView.tsx`, `src/domain/slate.ts`; from a game opened from Home the Home place returns to that day).
+  Top (`HomeTop.tsx`): `SITE_TAGLINE` h1; "Find a player or team" (`HomeSearch` = Go anywhere inline); "Jump back in" (`rk.team` → its latest game, `rk.recent[0]`; hidden when neither); 30 teams (`TeamPanel inline`, pills; phone: "Pick a team (all 30)") → latest game. Then "Latest games" / "Games on <date>" and the day: `DateBar.tsx` (◀ ▶ / ← → = previous / next day with games, date input, "No games on X; showing Y"; default
   latest day with finished games). Cards in tip-time order (no tip → id order): score, TV / CUP, schedule chips; per team
   the 5 on court at the end of regulation ("Q4" mark = Full Q4 rule) and DNP – CD players only (`*_COACH`); games not in
   `index.json` dimmed with tip time, not clickable. A team's half → its game, that team first, `day=` (game page:
@@ -136,7 +136,7 @@ State lives in the URL as a real path + query (RK-14, `src/app/route.ts`: link c
 ## Testing
 - `npm test` — Vitest: 12 raw fixture games (`tests/fixtures/`), domain logic, CI logic, and **whole-season sweeps** over every committed game (`WHOLE_DATA_TIMEOUT`, `tests/data.ts`; `RK_TEST_GAMES=id,id` limits them, for the data update).
 - `npm run build && npm run e2e` — Playwright on the build (`vite preview`): **desktop** (1280 × 900, compact 1920 × 1080) and **phone** (Pixel 7 390 × 844 touch, `e2e/phone*.spec.ts`: no sideways scroll + screenshot per route, game first, swipe, taps). `e2e/nav.spec.ts` / `phone-nav.spec.ts`: NAV_PATTERN §6 (header, URL round-trips, < 100 ms clicks, layout shift, no `<select>`). No console errors; By day date 2025-11-10. `E2E_ALL_GAMES=1`: all games. Shots → `screenshots/`.
-  `e2e/frontdoor.spec.ts` / `phone-frontdoor.spec.ts`: RK-9…16 (first visit, help, footer, report link, no old name, no outside game links); `postseason.spec.ts`, `pages.spec.ts` (+ phone): RK-13, RK-14; `missedgames.spec.ts` (+ phone): RK-21.
+  `home.spec.ts` (+ phone): RK-20; `e2e/frontdoor.spec.ts` / `phone-frontdoor.spec.ts`: RK-9…16 (help, footer, report link, no old name, no outside game links); `postseason.spec.ts`, `pages.spec.ts` (+ phone): RK-13, RK-14; `missedgames.spec.ts` (+ phone): RK-21.
 - **Checks** (`.github/workflows/pr.yml`, every push to `main`): `npm ci`, `npm test`, `npm run build`, `npm run e2e`. Work goes straight to `main` (no PRs); run the same locally before pushing.
 
 ## Data updates (`.github/workflows/data-update.yml` "Data update" → `scripts/ci-update.ts`)

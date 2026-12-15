@@ -88,23 +88,6 @@ Seen live at 1440 px: the Full 4th quarters leaderboard and Averages' Closers ta
 - Phone and narrow windows: as today.
 **Tests:** e2e desktop 1280: Full 4th quarters shows two columns and rank 1 is on the left's first row; the Closers list has exactly N rows for "based on N close games" and its first link opens a `/q4/` page. Phone: one column, no sideways scroll.
 
-### RK-20 — A real start page
-**In short:** Opening the site lands on a start page made for it, not on whichever team's game was open last.
-**Batch:** G
-Blocked: waits for rotationkit RK-22
-From the owner, 2026-12-14: "we need an actual starting page for hoop rotations it cant just be this hawks page".
-Found in the code (`app/route.ts`): "/" opens the remembered team's latest game; only a first visit opens By day (RK-9).
-**Answered (2026-12-14):** Should the bare address always open the start page, even for a visitor with a remembered team? → Yes: "hoop rotations home i guess idk".
-Asked whether the start page replaces By day in the menu, he said "i dont know what do people usually do here"; Claude's answer: sports sites make the day's games the home page, so By day becomes Home. The design below is Claude's.
-**Answered (2026-12-14):** Is this the page (mockup: claude.ai/artifact/WhnFsit2E83QRXJKvb41Md, desktop and phone)? → "good shit man GO". Moved from Held to Ready.
-- The bare address always opens Home, for everyone. A remembered team no longer sends the visitor to its latest game.
-- Home is today's By day page with a new top part. The menu's "By day" becomes "Home" and moves to first place; the logo and the site name link to it. Old By day addresses (`/games?view=day&date=…`) keep opening the same page on that day.
-- Top part, in this order: one line saying what the site is; a large search box "Find a player or team" (the same search as Go anywhere); "Jump back in" with the last team and the last player he opened (hidden on a first visit); the 30 teams by division (RK-22's panel: drawn open on desktop, behind a "Pick a team" button on phone).
-- Under it: last night's games with the day arrows, exactly as By day shows them today, and the 4th-quarter minutes panel.
-- Phone: the first game card starts on the first screen (390 × 844).
-- Needs RK-22 first (the team panel is built there).
-**Tests:** e2e desktop + phone: with a remembered team the bare address shows Home, not a game; the menu's first place is "Home" and no place is called "By day"; an old By day address with a date opens that day; typing "bos" in Home's search and pressing Enter opens Boston; "Jump back in" is absent on a first visit and names the last team and player after visiting them; phone: the first game card's top is above 844 px and there is no sideways scroll.
-
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 _(empty)_

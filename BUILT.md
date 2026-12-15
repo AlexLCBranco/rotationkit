@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-15
+- RK-20 — A real start page (v0.11.0)
+  Opening the site now always shows Home: one line on what the site is, a big "Find a player or team" box, "Jump back in" with your last team and player, all 30 teams, then the latest games (the menu's "By day" is now "Home", first in the menu).
 - RK-24 — The chart comes first: filters, legends and settings fold away (v0.10.0)
   On a phone the chart starts on the first screen: Averages' filters fold into one line like "Season · All games · Any rest" with "Change", the color keys open from a "?", and the game chart's switches sit in one "⚙ Settings" button (on a computer too, where the keys now sit under the chart).
 - RK-23 — Row labels say what they are: SEASON and VIEW (v0.10.0)

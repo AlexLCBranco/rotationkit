@@ -21,12 +21,12 @@ const ICONS: Record<Where, ReactNode> = {
       <path d="M1.8 8h12.4M8 1.8v12.4M3.6 3.6c2.2 2.4 2.2 6.4 0 8.8M12.4 3.6c-2.2 2.4-2.2 6.4 0 8.8" fill="none" stroke="currentColor" strokeWidth="1.2" />
     </>
   ),
-  // a calendar
+  // a house (Home, RK-20)
   day: (
     <>
-      <rect x="2" y="3.5" width="12" height="10.5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M2 6.5h12M5 2v3M11 2v3" stroke="currentColor" strokeWidth="1.5" />
-      <rect x="5" y="8.5" width="3" height="3" fill="currentColor" />
+      <path d="M2 7.6L8 2.4l6 5.2" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M3.6 6.6V14h8.8V6.6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      <rect x="6.6" y="9.6" width="2.8" height="4.4" fill="currentColor" />
     </>
   ),
   // stints on a timeline
@@ -131,7 +131,7 @@ export function Header({ route, seasons, season, rememberedTeam, nav }: { route:
   return (
     <header className="rk-header" data-testid="header">
       <div className="rk-head-row">
-        <a className="brand" href="/" title={`${SITE_NAME}: back to the start`}>
+        <a className="brand" href="/" title={`${SITE_NAME}: Home`}>
           <img className="brand-logo" src="/favicon.svg" alt="" width={22} height={22} />
           <span className="brand-text">{SITE_NAME}</span>
         </a>

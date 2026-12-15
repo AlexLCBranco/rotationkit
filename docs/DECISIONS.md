@@ -477,3 +477,14 @@ Scripts route through `HTTPS_PROXY` automatically when it is set (cloud session)
   minutes from stints (quarters.json has no box minutes). Box counts are whole-game, so USG% ignores the garbage-time
   and Q4 / second-half settings. The 12 fixture games were backfilled locally from their committed raw box scores; the
   rest by `.github/workflows/backfill-usage.yml` (runs once when it lands on main; re-runnable by hand).
+
+### 2026-12-15 — RK-20: Home replaces the remembered team's game as the start page
+- Before: `/` opened the remembered team's latest game; only a first visit (no `rk.team`) opened By day (RK-9).
+  Now `/` is Home for everyone (the owner: "it cant just be this hawks page"; answered "yes" to always Home).
+- By day became Home (the owner asked what sites usually do; sports sites make the day's games the home page). Its
+  address is now `/` (`/?date=…`); the old `/games?view=day&date=…` still parses to the same page.
+- `rk.team` used to be set only by the app's own nav calls; it is now set on every pushed address that names a team
+  (link clicks included) and on loading such an address, never on a replace (URL fix-up), so "Jump back in" names
+  the team actually opened last, and a visitor who only looks around still has none.
+- Home's team pills (desktop) show logo + three letters, full name on hover, as in the approved mockup; the panel's
+  full-name list stays for the pickers.
