@@ -65,6 +65,14 @@ describe('barLabels', () => {
     // Points that do not fit beside the last part's minutes are left off, the minutes stay.
     expect(barLabels(Q2Q4, 0.25, 9, textPx, 40).parts.at(-1)!.text).toBe('3:05');
   });
+  it('RK-30: the total is left out when its text does not fit inside the bar (wide text, narrow bar)', () => {
+    // Q2Q3 = 1134 s; at 0.04 px/s the bar is 45 px: room for a 40 px label but not for one 50 px wide.
+    const wide = (t: string) => t.length * 10;
+    const l = barLabels(Q2Q3, 0.04, null, wide, 40);
+    expect(l.parts.every((p) => p.text === null)).toBe(true);
+    expect(l.total).toBeNull();
+    expect(barLabels(Q2Q3, 0.04, null, (t) => t.length * 8, 40).total).toBe('18:54');
+  });
   it('no part fits: falls back to the total, as before', () => {
     // 0.05 px/s: parts 20.7 + 36 px; whole bar 56.7 px ≥ 40 → "18:54"
     const l = barLabels(Q2Q3, 0.05, null, textPx, 40);

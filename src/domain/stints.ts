@@ -100,6 +100,7 @@ export function barLabels(st: Stint, pxPerSec: number, pts: number | null, textP
   const px = (st[1] - st[0]) * pxPerSec;
   const min = formatDuration(st[1] - st[0]);
   const long = withPts(min);
-  const total = px < minPx ? null : long && px >= textPx(long) ? long : min;
+  // RK-30: the total too is drawn only when its text fits inside the bar.
+  const total = px < Math.max(minPx, textPx(min)) ? null : long && px >= textPx(long) ? long : min;
   return { parts: parts.map((p) => ({ ...p, text: null })), total };
 }

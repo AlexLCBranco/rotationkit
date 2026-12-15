@@ -6,16 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### RK-30 — Player page starts with the player
-**In short:** A player's page opens with his photo, his name in big letters and his team at the very top, and on a phone the numbers on his bars no longer run into each other.
-**Batch:** F
-From the owner, 2026-12-14: "put everything in man" (Claude's review, point 6).
-Seen live: his name is small text on the readout line, under the filters; at 390 px it comes after the roster fold, four filter groups and two sentences. On phone, stint labels are drawn outside their bars and on top of each other (Jalen Johnson, 2026-27: "16:23", "17:53", "14:39").
-- Top of the page, above the filters: photo, full name as the page's heading, team logo + name (a link to the team's Averages), and the team switch for a player with several teams. The readout line keeps only the readout.
-- Phone: a label is drawn only when it fits inside its own bar; otherwise it is left out and a tap on the bar shows it. No label touches another label or lies outside its bar.
-- The menu place stays as today (the page sits under Averages).
-**Tests:** e2e desktop + phone: the page's first heading is the player's full name and sits above the first filter; phone: on Jalen Johnson 2026-27 no two stint labels overlap and each label's box is inside its bar's box.
-
 ### RK-31 — "When he sits" in plain words, one box per quarter
 **In short:** The long line of codes that says when a player usually rests becomes four small boxes, one per quarter, that anyone can read.
 **Batch:** F

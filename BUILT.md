@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-15
+- RK-30 — Player page starts with the player (v0.14.0)
+  A player's page now opens with his photo, his name in big letters and his team (logo + name) at the very top, and on a phone a bar's number is only drawn when it fits inside the bar.
 - RK-29 — Names and dates look the same everywhere (v0.13.0)
   On Averages every chart and table shows a player the same way (photo + full name on a computer, photo + last name on a phone), and dates always read like "Dec 12" or "Dec 12, 2026"; Home's date box says "Sat · Dec 12, 2026" in every browser.
 - RK-28 — No cut text anywhere (v0.13.0)

@@ -44,7 +44,7 @@ test('loading a path address directly shows the right view; the tab title matche
   expect(new URL(page.url()).hash).toBe('');
   await page.goto('/player/ORL/1631094?s=2025-26');
   await settle(page);
-  await expect(page.getByTestId('player-bar')).toContainText('Banchero');
+  await expect(page.getByTestId('player-title')).toContainText('Banchero');
   await page.goto('/team/ORL?s=2025-26&w=10');
   await settle(page);
   await expect(page.getByTestId('team-picker')).toHaveAttribute('data-team', 'ORL');

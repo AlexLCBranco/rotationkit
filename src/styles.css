@@ -743,8 +743,14 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
 
 /* Player page: name, headshot and team on the readout line, right above his rows */
 .pl-readout-bar { align-items: center; margin-top: 6px; }
-.pl-title { flex: none; max-width: 48%; }
-.pl-title .headshot { width: 30px; height: 30px; }
+/* RK-30: the player page starts with the player: photo, name (the page's heading), team */
+.pl-head { display: flex; align-items: center; gap: 14px; margin: 2px 0 10px; }
+.pl-head > .headshot { width: 72px; height: 72px; }
+.pl-head-text { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.pl-name { font-size: 28px; line-height: 1.15; margin: 0; font-weight: 700; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; overflow-wrap: anywhere; }
+.pl-team-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 15px; }
+.pl-team { display: inline-flex; align-items: center; gap: 6px; }
+.pl-team .logo { width: 26px; height: 26px; flex: none; }
 .missed .dnp-inline { margin-left: 6px; }
 
 /* Tap pop-up for hover text on touch screens (RK-4, TapTips.tsx): same look as the 3-in-4 pop-up. */
@@ -806,7 +812,9 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
 
   /* Player page: title, readout and menu stack */
   .pl-readout-bar { flex-wrap: wrap; }
-  .pl-title { max-width: 100%; }
+  .pl-head { gap: 10px; }
+  .pl-head > .headshot { width: 56px; height: 56px; }
+  .pl-name { font-size: 22px; }
   .pl-readout-bar .readout { flex: 1 1 100%; order: 2; }
   .dnp-inline { white-space: normal; flex-wrap: wrap; row-gap: 2px; max-width: 100%; }
   .dnp-detail { min-width: 0; overflow-wrap: anywhere; }
@@ -818,6 +826,8 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
 .bar-part.alt { background: rgba(0, 0, 0, 0.16); }
 .bar-notch { position: absolute; top: -1px; bottom: -1px; width: 3px; margin-left: -1.5px; background: var(--bg); pointer-events: none; }
 .bar-total { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+/* RK-30: a label never leaves its bar (it is only drawn when it fits; this is the safety net) */
+.bar-label { max-width: 100%; overflow: hidden; white-space: nowrap; }
 
 /* RK-6: team roster beside the player page (desktop: a narrow column on the left; phone: a "Roster" toggle on top) */
 .page.player-page { max-width: 1380px; }

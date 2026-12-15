@@ -14,7 +14,7 @@ test('phone: a game, a player and a team open from their own address; no sideway
   await noSidewaysScroll(page, 'game');
   await page.goto('/player/ORL/1631094?s=2025-26');
   await settle(page);
-  await expect(page.getByTestId('player-bar')).toContainText('Banchero');
+  await expect(page.getByTestId('player-title')).toContainText('Banchero');
   await noSidewaysScroll(page, 'player');
   await page.goto('/team/ORL?s=2025-26');
   await settle(page);

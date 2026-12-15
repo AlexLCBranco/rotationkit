@@ -60,8 +60,16 @@ interface Props {
 }
 
 const LABEL_PX = 40;
-/** Approximate width of a bar label (11px tabular text) plus padding. */
-const textPx = (text: string) => text.length * 6.2 + 8;
+/** The bars' label font (styles.css, `.bar`): measured, so a label is drawn only when it really fits inside its bar. */
+const BAR_FONT = '700 12px system-ui, sans-serif';
+let measureCtx: CanvasRenderingContext2D | null | undefined;
+/** Width of a bar label plus padding (RK-30: measured with the bars' own font; a safe estimate when no canvas). */
+const textPx = (text: string) => {
+  if (measureCtx === undefined) measureCtx = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
+  if (!measureCtx) return text.length * 7.5 + 10;
+  measureCtx.font = BAR_FONT;
+  return Math.ceil(measureCtx.measureText(text).width) + 10;
+};
 
 export function StintBars({ stints: raw, total, periods, blowout = [], labels = false, pts: rawPts = null, barPoints = false, onHover, active }: Props) {
   const [ref, width] = useWidth<HTMLDivElement>();
@@ -101,12 +109,12 @@ export function StintBars({ stints: raw, total, periods, blowout = [], labels = 
             {split &&
               lab.parts.map((part, j) => (
                 <span key={j} className={`bar-part${j % 2 ? ' alt' : ''}`} style={{ left: rel(part.a), width: rel(s[0] + part.b - part.a) }} data-testid="pl-stint-part" data-period={part.period}>
-                  {labels && part.text && !lab.total && <span data-testid="pl-stint-label">{part.text}</span>}
+                  {labels && part.text && !lab.total && <span className="bar-label" data-testid="pl-stint-label">{part.text}</span>}
                 </span>
               ))}
             {split && lab.parts.slice(1).map((part) => <i key={`n${part.a}`} className="bar-notch" style={{ left: rel(part.a) }} data-testid="pl-stint-notch" />)}
             {labels && lab.total && (
-              <span className={split ? 'bar-total' : undefined} data-testid="pl-stint-label">
+              <span className={split ? 'bar-total' : 'bar-label'} data-testid="pl-stint-label">
                 {lab.total}
               </span>
             )}

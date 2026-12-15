@@ -118,8 +118,8 @@ State lives in the URL as a real path + query (RK-14, `src/app/route.ts`: link c
 - **Player page** (`/player/ORL/<id>?…`, `PlayerView.tsx`): one row per game with actual stints (a "Q4" marker on
   games he played the full 4th; "Full Q4s: X of Y games" over the selection's games he played), minutes trend,
   "when he sits", game log (USG% per game and on the average row), games missed (DNP rows and the missed list use the same DNP labels); RK-21: squares line over the rows, name tag, a thin "Did not play · out" row per selected game he was out. Click a game → that
-  game. His name, headshot and team sit on the readout line right above the rows; a player with several teams in the
-  season (season-wide `appearances.json`, `teamsOf`) gets a switch between them there. A stint across a quarter / OT break:
+  game. The page starts with the player (RK-30, above the season row and filters): photo, full name = the page's h1,
+  team logo + full name (its Averages), and for a player with several teams in the season (season-wide `appearances.json`, `teamsOf`) a switch between them; the readout line keeps only the readout. A bar label is drawn only when its measured text fits inside the bar (canvas, the bars' font), else a tap shows it in the readout. A stint across a quarter / OT break:
   one bar, a notch + a shade per quarter, each part labelled ("6:54 │ 12:00", pts after the last; too narrow → none; none
   fits → total), readout "18:54 — Q2 6:54, Q3 12:00" (`domain/stints.ts`; the game chart readout adds "in a row: …").
   **Roster panel** (`RosterPanel.tsx`, `domain/roster.ts`), left: his latest team of the season (earlier ones as links),

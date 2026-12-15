@@ -9,7 +9,7 @@ import { useAsync } from '../app/hooks.ts';
 import { formatMin, shortDate, USG_TITLE } from '../app/labels.ts';
 import { formatUsg, usagePart, usageRate } from '../domain/usage.ts';
 import { format, type Route } from '../app/route.ts';
-import { teamColor, teamName } from '../app/teams.ts';
+import { teamName } from '../app/teams.ts';
 import { playerGames, selectGames, type Filters as F } from '../domain/patterns.ts';
 import { periodEnd } from '../domain/time.ts';
 import type { Stint } from '../domain/types.ts';
@@ -29,7 +29,8 @@ import { inSet } from '../domain/gameSet.ts';
 import type { Game } from '../domain/types.ts';
 import { MinutesTrend } from './MinutesTrend.tsx';
 import { dnpLabel, type DnpLabel } from '../app/dnp.ts';
-import { Headshot } from './Headshot.tsx';
+import { Headshot, TeamLogo } from './Headshot.tsx';
+import { TEAM_BY_TRI } from '../data/teams.ts';
 import { SettingsMenu } from './ReadoutMenu.tsx';
 import { loadReadout, saveReadout } from '../app/readoutSettings.ts';
 import { playerFullQ4 } from '../domain/fullQ4.ts';
@@ -108,19 +109,20 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
       {tri}
     </TeamLink>
   );
-  // His name, headshot and team sit on the readout line, right above his rows.
-  const nameBlock = (
-    <h1 className="title pl-title" data-testid="player-title">
-          <Headshot id={player} name={c?.fullName ?? ''} />
-          <span className="swatch" style={{ background: teamColor(team) }} />
-          {c?.fullName ?? '…'}{' '}
-          {c && <MissedBadge tag={c.tag} />}
-          <span className="muted">
-            ·{' '}
-            <TeamLink team={team} title={`${teamName(team)} averages`}>
-              {team}
-            </TeamLink>
-          </span>
+  // RK-30: the page starts with the player: photo, full name as the page's heading, team logo + name (its Averages),
+  // and the switch between his teams this season. Above every filter, on a computer and on a phone.
+  const head = (
+    <header className="pl-head" data-testid="player-head">
+      <Headshot id={player} name={c?.fullName ?? ''} />
+      <div className="pl-head-text">
+        <h1 className="pl-name" data-testid="player-title">
+          {c?.fullName ?? '…'} {c && <MissedBadge tag={c.tag} />}
+        </h1>
+        <div className="pl-team-line">
+          <TeamLink team={team} className="pl-team" title={`${teamName(team)} averages`}>
+            <TeamLogo teamId={TEAM_BY_TRI.get(team)?.id ?? 0} tri={team} />
+            <span data-testid="player-team-name">{teamName(team)}</span>
+          </TeamLink>
           {teams.status === 'ok' && teams.value.length > 1 && links && (
             <span className="team-switch" data-testid="team-switch" aria-label="His teams this season">
               <span className="muted">Teams this season:</span>
@@ -131,10 +133,13 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
               ))}
             </span>
           )}
-        </h1>
+        </div>
+      </div>
+    </header>
   );
   return (
     <div className="page player-page">
+      {head}
       <PageRows
         line={
           <Row label="Season">
@@ -147,7 +152,6 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
       <RosterPanel season={season} team={team} player={player} />
       <div className="pl-main">
       <Filters filters={route.filters} {...(c ? { teammates: c.teammates } : {})} onFilters={(f) => go({ filters: f })} />
-      {!c && <div className="pl-readout-bar">{nameBlock}</div>}
       {data.status === 'loading' && <p className="muted">Loading…</p>}
       {data.status === 'error' && <p className="error">Could not load games: {data.error}</p>}
       {c && (
@@ -173,7 +177,6 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
             </div>
           )}
           <div className="pl-readout-bar" data-testid="player-bar">
-            {nameBlock}
             <div className="readout" aria-live="polite" data-testid="readout">
               {hover ? describeStint(hover.stint, hover.pts) : <span className="muted">Hover or tap a stint for details. Click a game to open it.</span>}
             </div>

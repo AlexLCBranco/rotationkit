@@ -50,20 +50,16 @@ test('player page: DNP rows and missed games carry the same labels', async ({ pa
   await expect(missed.first().getByTestId('dnp-label')).toHaveAttribute('data-kind', 'injury');
 });
 
-test('player page: name, headshot and team on the readout line, right above his rows', async ({ page }) => {
+test('player page: name, headshot and team at the top (RK-30); the readout line sits right above his rows', async ({ page }) => {
   await page.goto('/player/ORL/1630532?s=2025-26');
   const bar = page.getByTestId('player-bar');
-  const title = bar.getByTestId('player-title');
+  const title = page.getByTestId('player-title');
   await expect(title).toContainText('Franz Wagner');
-  await expect(title.locator('.headshot')).toHaveCount(1);
-  await expect(title.getByTestId('team-link')).toHaveText('ORL');
-  const [t, r, grid] = await Promise.all([title.boundingBox(), bar.getByTestId('readout').boundingBox(), page.getByTestId('player-grid').boundingBox()]);
-  // Same line: the title's middle is inside the readout's height, and the title is left of it.
-  expect(t!.y + t!.height / 2).toBeGreaterThan(r!.y);
-  expect(t!.y + t!.height / 2).toBeLessThan(r!.y + r!.height);
-  expect(t!.x + t!.width).toBeLessThanOrEqual(r!.x);
-  // Right above the rows.
-  const gap = grid!.y - Math.max(t!.y + t!.height, r!.y + r!.height);
+  await expect(page.getByTestId('player-head').locator('.headshot')).toHaveCount(1);
+  await expect(page.getByTestId('player-head').getByTestId('team-link')).toContainText('Orlando Magic');
+  const [r, grid] = await Promise.all([bar.getByTestId('readout').boundingBox(), page.getByTestId('player-grid').boundingBox()]);
+  // The readout is right above the rows.
+  const gap = grid!.y - (r!.y + r!.height);
   expect(gap).toBeGreaterThanOrEqual(0);
   expect(gap).toBeLessThan(24);
   // The page header no longer carries the name.
