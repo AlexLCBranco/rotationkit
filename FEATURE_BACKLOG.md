@@ -6,18 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### RK-33 — With or without several players at once
-**In short:** The "With… / Without…" filter takes more than one team-mate, for example games without Dončić and without James.
-**Batch:** H
-From the owner, 2026-12-15 (screenshot: All games · With… · Without… with the Lakers roster as chips, Ayton picked): "is it possible to select multiple players here so without doncic and lebron for example".
-Today (`components/Filters.tsx`, `withWithout: { player, mode }`) holds one player.
-- A click on a chip adds or removes that player; any number can be on. "Without…": only games every picked player missed while with the team. "With…": only games every picked player played.
-- The line that names the choice says it in full: "Without Dončić, L. James · 4 games". No games match: say so, with one click to clear.
-- A link with the filter in it (and the saved default, if the filter is saved) carries every picked player; old links with one player still open right.
-- Desktop and phone: the chips keep working as today, the phone's folded line names all picked players without cutting text (RK-28).
-- Mixed "with A, without B" is not in this item.
-**Tests:** unit: games matched for without [A, B], with [A, B], an empty pick, a player traded mid-season; old one-player URL parses. e2e desktop + phone: pick two players under Without…, the count and the list change, reload keeps both.
-
 ### RK-34 — New section: stars who rest in the middle of the 4th and come back to close
 **In short:** A page that lists the main players who start the 4th quarter, sit for a few minutes in the middle of it and return to finish, in games that were close.
 **Batch:** I

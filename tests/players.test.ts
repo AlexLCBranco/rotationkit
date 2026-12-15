@@ -8,7 +8,8 @@ import { buildPlayerIndex, fold, matchScore, searchPlayers, teamsOf, type Player
 import { appearancesFromFile } from '../src/domain/availability.ts';
 import { generatedFile } from '../scripts/lib/generated.ts';
 import { carryFilters, playerHref, teamHref } from '../src/app/links.ts';
-import { parse } from '../src/app/route.ts';
+import { format, parse } from '../src/app/route.ts';
+import { andList } from '../src/app/labels.ts';
 import { DEFAULT_FILTERS } from '../src/domain/patterns.ts';
 import { recentPlayers, rememberPlayer, RECENT_MAX } from '../src/app/recent.ts';
 import type { GameIndexEntry } from '../src/domain/types.ts';
@@ -114,8 +115,8 @@ describe('player and team links', () => {
     expect(parse(teamHref(c, 'BOS', '2026-27'))).toMatchObject({ view: 'team', team: 'BOS', season: '2026-27' });
   });
   it('a with/without filter only carries over to its own team', () => {
-    const ww = { ...c, filters: { ...c.filters, withWithout: { player: 1630532, mode: 'without' as const } } };
-    expect(carryFilters(ww, 'ORL').withWithout).toEqual({ player: 1630532, mode: 'without' });
+    const ww = { ...c, filters: { ...c.filters, withWithout: { players: [1630532], mode: 'without' as const } } };
+    expect(carryFilters(ww, 'ORL').withWithout).toEqual({ players: [1630532], mode: 'without' });
     expect(carryFilters(ww, 'BOS').withWithout).toBeUndefined();
     expect(playerHref(ww, { id: 1, team: 'ORL' })).toContain('p=1630532&m=without');
     expect(teamHref(ww, 'BOS')).not.toContain('p=');
@@ -148,5 +149,25 @@ describe('recently opened players (localStorage)', () => {
     });
     expect(recentPlayers()).toEqual([]);
     expect(() => rememberPlayer(p(1))).not.toThrow();
+  });
+});
+
+describe('with/without several players in the address (RK-33)', () => {
+  it('an old one-player link still opens right', () => {
+    expect(parse('/team/ORL?s=2025-26&p=1630532&m=without').filters.withWithout).toEqual({ players: [1630532], mode: 'without' });
+  });
+  it('several players round-trip as p=A,B', () => {
+    const r = parse('/team/LAL?s=2026-27&p=111,222&m=without');
+    expect(r.filters.withWithout).toEqual({ players: [111, 222], mode: 'without' });
+    expect(format(r)).toBe('/team/LAL?s=2026-27&p=111,222&m=without');
+  });
+  it('"Without…" with nobody picked yet keeps the mode; bad ids are dropped', () => {
+    expect(format(parse('/team/LAL?m=with'))).toBe('/team/LAL?m=with');
+    expect(parse('/team/LAL?p=x,,12,12&m=with').filters.withWithout).toEqual({ players: [12], mode: 'with' });
+  });
+  it('the plain-words label names every player', () => {
+    expect(andList(['Dončić'])).toBe('Dončić');
+    expect(andList(['Dončić', 'L. James'])).toBe('Dončić and L. James');
+    expect(andList(['A', 'B', 'C'])).toBe('A, B and C');
   });
 });

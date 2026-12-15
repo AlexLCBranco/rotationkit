@@ -69,7 +69,9 @@ export function parse(url: string): Route {
   const window: Window = w === '5' ? 5 : w === '10' ? 10 : 'season';
   const v = q.get('v');
   const venue: Venue = v === 'home' || v === 'away' ? v : 'all';
-  const p = Number(q.get('p'));
+  // RK-33: p=1,2 (several team-mates); an old link's p=1 is a list of one.
+  const ps = (q.get('p') ?? '').split(',').map(Number).filter((n) => Number.isInteger(n) && n > 0);
+  const players = [...new Set(ps)];
   const m = q.get('m');
   const rest = q.get('rest');
   const filters: Filters = {
@@ -77,7 +79,7 @@ export function parse(url: string): Route {
     venue,
     ...(rest === 'b2b' || rest === 'rested' ? { rest } : {}),
     blowout: q.get('b') !== '0',
-    ...(p && (m === 'with' || m === 'without') ? { withWithout: { player: p, mode: m } } : {}),
+    ...(m === 'with' || m === 'without' ? { withWithout: { players, mode: m } } : {}),
     ...(q.get('gs') === 'post' ? { set: 'post' as const } : {}),
   };
   const season = q.get('s');
@@ -123,7 +125,7 @@ export function format(r: Route): string {
   if (r.filters.rest) q.set('rest', r.filters.rest);
   if (!r.filters.blowout) q.set('b', '0');
   if (r.filters.withWithout) {
-    q.set('p', String(r.filters.withWithout.player));
+    if (r.filters.withWithout.players.length) q.set('p', r.filters.withWithout.players.join(','));
     q.set('m', r.filters.withWithout.mode);
   }
   if (r.filters.set) q.set('gs', r.filters.set);
@@ -151,7 +153,7 @@ export function format(r: Route): string {
     if (r.team) q.set('t', r.team);
     if (r.section) q.set('sec', r.section);
   }
-  const qs = q.toString() ? `?${q}` : '';
+  const qs = q.toString() ? `?${q.toString().replace(/%2C/g, ',')}` : '';
   if (r.view === 'help') return `/help${qs}`;
   if (r.view === 'player') return `/player/${r.team}/${r.player}${qs}`;
   if (r.view === 'playerName') return `/player${qs}`;

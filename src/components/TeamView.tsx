@@ -3,7 +3,7 @@ import { NAME_COL_MIN, nameColWidth } from '../app/nameWidth.ts';
 import { appearanceIndex, loadSchedule, loadTeamGames } from '../app/data.ts';
 import { restForTeam } from '../domain/rest.ts';
 import { useAsync } from '../app/hooks.ts';
-import { basedOn, describeSelection, formatMin, shortDate, USG_TITLE } from '../app/labels.ts';
+import { andList, basedOn, describeSelection, formatMin, shortDate, USG_TITLE } from '../app/labels.ts';
 import { formatUsg } from '../domain/usage.ts';
 import { shortNames } from '../app/names.ts';
 import { format, type Route } from '../app/route.ts';
@@ -11,7 +11,7 @@ import { teamName } from '../app/teams.ts';
 import { isRarelyUsed, sitCells, quarterAverages, selectGames, sitPattern, teamPattern, type Filters as F, type PlayerPattern, type QuarterAverages, type Selection } from '../domain/patterns.ts';
 import { formatClock, periodAt, periodEnd } from '../domain/time.ts';
 import type { Game } from '../domain/types.ts';
-import { Filters } from './Filters.tsx';
+import { Filters, wwNames } from './Filters.tsx';
 import { HeatDefs, HeatStrip } from './HeatStrip.tsx';
 import { Headshot, TeamLogo } from './Headshot.tsx';
 import { PatternChart, RareToggle, TypicalLegend } from './PatternChart.tsx';
@@ -62,25 +62,76 @@ export function rosterOf(games: Game[], team: string) {
   return { names, teammates };
 }
 
-export function SelectionSummary({ sel, names, seasons, onSwitchSeason }: { sel: Selection; names: Map<number, string>; seasons: string[]; onSwitchSeason: (s: string) => void }) {
+export function SelectionSummary({
+  sel,
+  names,
+  seasons,
+  onSwitchSeason,
+  onClearWW,
+}: {
+  sel: Selection;
+  names: Map<number, string>;
+  seasons: string[];
+  onSwitchSeason: (s: string) => void;
+  /** RK-33: the "Show all games" button when no game matches the with/without pick. */
+  onClearWW?: () => void;
+}) {
   const n = sel.games.length;
   const older = seasons[seasons.indexOf(sel.season) - 1];
   const ww = sel.withWithout;
+  const mode = sel.filters.withWithout?.mode;
   const flagged = sel.games.filter((g) => g.quality).length;
+  const games = (k: number) => `${k} game${k === 1 ? '' : 's'}`;
+  const who = (ww?.players ?? []).map((id, i) => (
+    <span key={id}>
+      {i > 0 && ', '}
+      <PlayerLink id={id} team={sel.team} season={sel.season}>
+        {names.get(id) ?? ww!.names[i]}
+      </PlayerLink>
+    </span>
+  ));
+  const plainWho = andList((ww?.players ?? []).map((id, i) => names.get(id) ?? ww!.names[i]!));
+  const several = (ww?.players.length ?? 0) > 1;
   return (
     <div className="summary">
       <p className="label" data-testid="selection-label">
         <strong>{describeSelection(sel, names)}</strong> <span className="based">· {basedOn(n, sel.filters.set)}</span>
       </p>
+      {mode && !ww && (
+        <p className="groups" data-testid="ww-groups">
+          Now pick one or more players for {mode === 'with' ? '“With…”' : '“Without…”'}.
+        </p>
+      )}
       {ww && (
         <p className="groups" data-testid="ww-groups">
-          With{' '}
-          <PlayerLink id={ww.player} team={sel.team} season={sel.season}>
-            {names.get(ww.player) ?? ww.name}
-          </PlayerLink>
-          : {ww.withGames} game{ww.withGames === 1 ? '' : 's'} · Without: {ww.withoutGames} game{ww.withoutGames === 1 ? '' : 's'}
+          {several ? (
+            <>
+              {mode === 'with' ? 'With' : 'Without'} {who} · {games(mode === 'with' ? ww.withGames : ww.withoutGames)}
+            </>
+          ) : (
+            <>
+              With {who}: {games(ww.withGames)} · Without: {games(ww.withoutGames)}
+            </>
+          )}
           {ww.withoutEstimated && <span className="est"> (estimated — some games have no official inactive list)</span>}
-          {ww.notWithTeam > 0 && <span className="muted"> · {ww.notWithTeam} games before/after his time with the team not counted</span>}
+          {ww.notWithTeam > 0 && (
+            <span className="muted">
+              {' '}
+              · {games(ww.notWithTeam)} {several ? 'when one of them was not with the team' : 'before/after his time with the team'} not counted
+            </span>
+          )}
+        </p>
+      )}
+      {ww && sel.candidates === 0 && (
+        <p className="note" data-testid="ww-none">
+          {mode === 'with'
+            ? `No game where ${plainWho} ${several ? 'all played' : 'played'}.`
+            : `No game where ${plainWho} ${several ? (ww.players.length === 2 ? 'were both out' : 'were all out') : 'was out'}.`}{' '}
+          {onClearWW && (
+            <button className="link" onClick={onClearWW} data-testid="ww-clear">
+              Show all games
+            </button>
+          )}
         </p>
       )}
       {n < 5 && older && (
@@ -143,7 +194,7 @@ export function TeamView({ seasons, season, team, route, nav }: Props) {
           season={season}
           team={vs}
           filters={withoutWW(route.filters)}
-          wwNote={ww ? `With/without ${roster.status === 'ok' ? (roster.value.names.get(ww.player) ?? '') : ''} applies to ${team} only.` : null}
+          wwNote={ww?.players.length ? `With/without ${roster.status === 'ok' ? wwNames(ww.players, roster.value.teammates) : ''} applies to ${team} only.` : null}
           nav={nav}
           go={go}
           nameW={nameW}
@@ -154,7 +205,7 @@ export function TeamView({ seasons, season, team, route, nav }: Props) {
   );
 }
 
-const withoutWW = (f: F): F => {
+export const withoutWW = (f: F): F => {
   const { withWithout: _, ...rest } = f;
   return rest;
 };
@@ -178,7 +229,7 @@ function TeamBlock({
   team: string;
   filters: F;
   nav: (r: Route) => void;
-  go: (patch: { season?: string }) => void;
+  go: (patch: { season?: string; filters?: F }) => void;
   wwNote?: string | null;
   nameW: number;
   onNameW: (team: string, w: number) => void;
@@ -317,7 +368,7 @@ function TeamBlock({
       {data.status === 'error' && <p className="error">Could not load games: {data.error}</p>}
       {computed && (
         <>
-          <SelectionSummary sel={computed.sel} names={computed.names} seasons={seasons} onSwitchSeason={(s) => go({ season: s })} />
+          <SelectionSummary sel={computed.sel} names={computed.names} seasons={seasons} onSwitchSeason={(s) => go({ season: s })} onClearWW={() => go({ filters: withoutWW(filters) })} />
           {wwNote && <p className="muted">{wwNote}</p>}
           {computed.tp.players.length > 0 && (
             <div className="view-line">

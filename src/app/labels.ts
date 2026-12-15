@@ -10,8 +10,14 @@ export function describeSelection(sel: Selection, names: Map<number, string>): s
   const rest = sel.filters.rest ? ` ${REST_WORDS[sel.filters.rest]}` : '';
   const base = (sel.filters.window === 'season' ? `All ${sel.season} ${venue}games` : `Last ${sel.filters.window} ${venue}games`) + rest;
   const ww = sel.filters.withWithout;
-  if (!ww) return base;
-  return `${base} ${ww.mode} ${names.get(ww.player) ?? sel.withWithout?.name ?? 'player'}`;
+  if (!ww || !ww.players.length) return base;
+  const who = ww.players.map((p, i) => names.get(p) ?? sel.withWithout?.names[i] ?? 'a team-mate');
+  return `${base} ${ww.mode} ${andList(who)}`;
+}
+
+/** "A", "A and B", "A, B and C". */
+export function andList(xs: string[]): string {
+  return xs.length < 2 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
 }
 
 /** "based on 12 games · regular season": always says which set of games (RK-13). */

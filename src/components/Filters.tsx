@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Filters as F, Venue, Window } from '../domain/patterns.ts';
-import { Chips, Switch, type Option } from './PageRows.tsx';
+import { Switch } from './PageRows.tsx';
 import { HelpLink } from './HelpLink.tsx';
 import { usePhone } from '../app/phone.ts';
 
@@ -20,16 +20,19 @@ const VENUE_WORDS: Record<Venue, string> = { all: 'Home and away', home: 'Home g
 export function filterWords(f: F, teammates: { id: number; label: string }[] = []): string {
   const win = f.window === 'season' ? 'Season' : `Last ${f.window}`;
   const ww = f.withWithout;
-  const who = ww ? (teammates.find((t) => t.id === ww.player)?.label ?? 'a team-mate') : '';
   const parts = [
     win,
-    ww ? `${ww.mode === 'with' ? 'With' : 'Without'} ${who}` : 'All games',
+    ww ? `${ww.mode === 'with' ? 'With' : 'Without'} ${wwNames(ww.players, teammates) || '(pick a player)'}` : 'All games',
     f.rest === 'b2b' ? 'Back-to-backs' : f.rest === 'rested' ? 'Rested' : 'Any rest',
   ];
   if (f.venue !== 'all') parts.push(VENUE_WORDS[f.venue]);
   if (!f.blowout) parts.push('Blowout time counted');
   return parts.join(' · ');
 }
+
+/** RK-33: the picked team-mates by name, "Dončić, L. James". */
+export const wwNames = (players: number[], teammates: { id: number; label: string }[] = []) =>
+  players.map((id) => teammates.find((t) => t.id === id)?.label ?? 'a team-mate').join(', ');
 
 /** Desktop: every filter open. Phone: one line naming the choice, with "Change"; it opens the same chips and folds
  * again after a pick. */
@@ -49,8 +52,9 @@ export function Filters(props: Props) {
         <FilterChips
           {...props}
           onFilters={(f) => {
-            // the with/without player list opens with "With…" / "Without…": keep it open until a player is picked
-            const pickingPlayer = !!f.withWithout && !props.filters.withWithout;
+            // the with/without player list opens with "With…" / "Without…": keep it open while players are picked
+            // (RK-33: several can be on; "Done" folds it)
+            const pickingPlayer = !!f.withWithout && (!props.filters.withWithout || f.withWithout.players !== props.filters.withWithout.players);
             if (!pickingPlayer) setOpen(false);
             props.onFilters(f);
           }}
@@ -112,20 +116,35 @@ function FilterChips({ filters, teammates, onFilters }: Props) {
               if (!mode) {
                 const { withWithout: _, ...rest } = filters;
                 onFilters(rest);
-              } else onFilters({ ...filters, withWithout: { player: ww?.player ?? teammates[0]!.id, mode } });
+              } else onFilters({ ...filters, withWithout: { players: ww?.players ?? [], mode } });
             }}
           />
           {ww && (
-            <Chips
-              label="Player"
-              testId="ww-player"
-              value={ww.player}
-              options={[
-                ...(teammates.some((t) => t.id === ww.player) ? [] : [[ww.player, '(not on roster this season)'] as Option<number>]),
-                ...teammates.map((t): Option<number> => [t.id, t.label]),
-              ]}
-              onChange={(id) => onFilters({ ...filters, withWithout: { ...ww, player: id } })}
-            />
+            <div className="rk-chips" role="group" aria-label="Players (pick one or more)" data-testid="ww-player">
+              {[
+                ...ww.players.filter((id) => !teammates.some((t) => t.id === id)).map((id) => ({ id, label: '(not on roster this season)' })),
+                ...teammates,
+              ].map((t) => {
+                const on = ww.players.includes(t.id);
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="checkbox"
+                    aria-checked={on}
+                    className={`rk-chip${on ? ' on' : ''}`}
+                    title={on ? 'Click to take this player out of the pick' : 'Click to add this player to the pick'}
+                    data-value={t.id}
+                    data-text={t.label}
+                    onClick={() =>
+                      onFilters({ ...filters, withWithout: { ...ww, players: on ? ww.players.filter((x) => x !== t.id) : [...ww.players, t.id] } })
+                    }
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
           )}
         </div>
       )}

@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-15
+- RK-33 — With or without several players at once (v0.15.0)
+  Under "With…" or "Without…" on Averages and the player page you can now pick several team-mates (a second click takes one out), and the line says it in full: "Without F. Wagner, Black · 15 games".
 - RK-32 — Desktop: the two narrow tables use the empty half of the screen (v0.14.0)
   On a computer (1280 px and wider) the "Full 4th quarters" list runs in two columns, and next to the Closers table you see the close games it counts, each opening that game's 4th quarter.
 - RK-31 — "When he sits" in plain words, one box per quarter (v0.14.0)

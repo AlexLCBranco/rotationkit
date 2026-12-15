@@ -13,8 +13,10 @@ import type { Game, PlayerGame } from './types.ts';
 export type Window = 5 | 10 | 'season';
 export type Venue = 'all' | 'home' | 'away';
 
+/** RK-33: one or more team-mates. "with" = games every one of them played; "without" = games every one of them missed
+ * while with the team. An empty list (just switched to With… / Without…, nothing picked yet) filters nothing. */
 export interface WithWithout {
-  player: number;
+  players: number[];
   mode: 'with' | 'without';
 }
 
@@ -81,11 +83,13 @@ export interface Selection {
   /** Team games in the season before the window was applied (after venue / with-without). */
   candidates: number;
   withWithout?: {
-    player: number;
-    name: string;
+    players: number[];
+    names: string[];
+    /** Games every picked player played. */
     withGames: number;
+    /** Games every picked player missed while with the team. */
     withoutGames: number;
-    /** Games where he was not with the team (before arriving / after leaving): in neither group. */
+    /** Games where a picked player was not with the team (before arriving / after leaving): in neither group. */
     notWithTeam: number;
     /** True if any "without" game is decided by the appearance rule instead of an official list. */
     withoutEstimated: boolean;
@@ -118,26 +122,29 @@ export function selectGames(
   }
 
   let ww: Selection['withWithout'];
-  if (filters.withWithout) {
-    const { player, mode } = filters.withWithout;
+  if (filters.withWithout && filters.withWithout.players.length) {
+    const { players, mode } = filters.withWithout;
     const ix = idx ?? buildAppearances(seasonGames);
     const withG: Game[] = [];
     const withoutG: Game[] = [];
     let notWith = 0;
     let estimated = false;
     for (const g of games) {
-      const a = availabilityFor(ix, g, team, player, true);
-      if (a.status === 'played') withG.push(g);
-      else if (a.status === 'dnp' || a.status === 'out') {
+      const a = players.map((p) => availabilityFor(ix, g, team, p, true));
+      if (a.some((x) => x.status === 'not-with-team')) notWith++;
+      else if (a.every((x) => x.status === 'played')) withG.push(g);
+      else if (a.every((x) => x.status === 'dnp' || x.status === 'out')) {
         withoutG.push(g);
-        if (a.source === 'rule') estimated = true;
-      } else notWith++;
+        if (a.some((x) => x.source === 'rule')) estimated = true;
+      }
     }
-    const name =
-      seasonGames.flatMap((g) => g.players).find((p) => p.id === player)?.name ??
-      seasonGames.flatMap((g) => g.inactive ?? []).find((p) => p.id === player)?.name ??
-      String(player);
-    ww = { player, name, withGames: withG.length, withoutGames: withoutG.length, notWithTeam: notWith, withoutEstimated: estimated };
+    const names = players.map(
+      (player) =>
+        seasonGames.flatMap((g) => g.players).find((p) => p.id === player)?.name ??
+        seasonGames.flatMap((g) => g.inactive ?? []).find((p) => p.id === player)?.name ??
+        String(player),
+    );
+    ww = { players, names, withGames: withG.length, withoutGames: withoutG.length, notWithTeam: notWith, withoutEstimated: estimated };
     games = mode === 'with' ? withG : withoutG;
   }
   const candidates = games.length;

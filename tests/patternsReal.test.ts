@@ -18,11 +18,11 @@ const officialOut = (g: Game, team: string, id: number) =>
 describe('real absences (official inactive lists)', () => {
   it('Franz Wagner (ORL): 34 with, 48 without — the official injury stretch, not estimated', () => {
     const id = pid('Franz Wagner');
-    const wo = sel('ORL', { withWithout: { player: id, mode: 'without' } });
+    const wo = sel('ORL', { withWithout: { players: [id], mode: 'without' } });
     expect(wo.withWithout).toMatchObject({ withGames: 34, withoutGames: 48, notWithTeam: 0, withoutEstimated: false });
     expect(wo.games.every((g) => officialOut(g, 'ORL', id))).toBe(true);
     expect(wo.games.filter((g) => g.inactive?.find((x) => x.id === id)?.reason === 'INACTIVE_INJURY')).toHaveLength(48);
-    const w = sel('ORL', { withWithout: { player: id, mode: 'with' } });
+    const w = sel('ORL', { withWithout: { players: [id], mode: 'with' } });
     expect(w.games.every((g) => g.players.find((p) => p.id === id)?.played)).toBe(true);
     // He's gone from the ORL pattern without him, and present in every "with" game.
     expect(teamPattern(wo).players.some((p) => p.id === id)).toBe(false);
@@ -31,21 +31,21 @@ describe('real absences (official inactive lists)', () => {
 
   it('Christian Braun (DEN): DNPs in the box score count as "without" too (35 inactive + 3 DNP)', () => {
     const id = pid('Christian Braun');
-    const wo = sel('DEN', { withWithout: { player: id, mode: 'without' } });
+    const wo = sel('DEN', { withWithout: { players: [id], mode: 'without' } });
     expect(wo.withWithout).toMatchObject({ withGames: 44, withoutGames: 38, notWithTeam: 0, withoutEstimated: false });
     expect(wo.games.filter((g) => g.players.some((p) => p.id === id && !p.played))).toHaveLength(3);
   });
 
   it('James Harden (LAC → CLE): LAC games after the trade and CLE games before it are in neither group', () => {
     const id = pid('James Harden');
-    const lac = sel('LAC', { withWithout: { player: id, mode: 'without' } }).withWithout!;
-    const cle = sel('CLE', { withWithout: { player: id, mode: 'without' } }).withWithout!;
+    const lac = sel('LAC', { withWithout: { players: [id], mode: 'without' } }).withWithout!;
+    const cle = sel('CLE', { withWithout: { players: [id], mode: 'without' } }).withWithout!;
     expect(lac.withGames).toBe(44);
     expect(cle.withGames).toBe(26);
     expect(lac.notWithTeam).toBeGreaterThan(20);
     expect(cle.notWithTeam).toBeGreaterThan(40);
     // Every CLE "without" game is after his first CLE appearance or he is on CLE's official list.
-    const cleWo = sel('CLE', { withWithout: { player: id, mode: 'without' } }).games;
+    const cleWo = sel('CLE', { withWithout: { players: [id], mode: 'without' } }).games;
     expect(cleWo.every((g) => officialOut(g, 'CLE', id))).toBe(true);
     expect(lac.withGames + lac.withoutGames + lac.notWithTeam).toBe(82);
     expect(cle.withGames + cle.withoutGames + cle.notWithTeam).toBe(82);

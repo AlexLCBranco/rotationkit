@@ -93,7 +93,7 @@ test('filters change the "based on N games" count and the plain-words label', as
   await expect(label(page)).toHaveText('Last 10 home games · based on 10 games · regular season');
   await page.getByRole('button', { name: 'All', exact: true }).click();
   await page.getByTestId('ww-mode').getByRole('tab', { name: 'Without…' }).click();
-  await page.getByTestId('ww-player').getByRole('radio', { name: 'F. Wagner', exact: true }).click();
+  await page.getByTestId('ww-player').getByRole('checkbox', { name: 'F. Wagner', exact: true }).click();
   // Two Wagners on ORL → first initial.
   await expect(label(page)).toHaveText('Last 10 games without F. Wagner · based on 10 games · regular season');
   await expect(page.getByTestId('ww-groups')).toContainText('With F. Wagner: 34 games · Without: 48 games');

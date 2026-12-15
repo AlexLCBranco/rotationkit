@@ -18,7 +18,7 @@ import { Filters } from './Filters.tsx';
 import { PageRows, Row, SeasonChips, SetChips } from './PageRows.tsx';
 import { withSet } from '../domain/patterns.ts';
 import { describeStint, StintBars } from './Stints.tsx';
-import { rosterOf, SelectionSummary } from './TeamView.tsx';
+import { rosterOf, SelectionSummary, withoutWW } from './TeamView.tsx';
 import { BroadcastTags, GameBadge } from './GameBadge.tsx';
 import { quarterStats } from '../domain/gameChart.ts';
 import { minutesTrend, sitCells, sitPattern, type Selection } from '../domain/patterns.ts';
@@ -157,7 +157,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
       {data.status === 'error' && <p className="error">Could not load games: {data.error}</p>}
       {c && (
         <>
-          <SelectionSummary sel={c.sel} names={c.names} seasons={seasons} onSwitchSeason={(s) => go({ season: s })} />
+          <SelectionSummary sel={c.sel} names={c.names} seasons={seasons} onSwitchSeason={(s) => go({ season: s })} onClearWW={() => go({ filters: withoutWW(route.filters) })} />
           <div className="sit-line" data-testid="sit-line">
             <strong>First change (usual clock):</strong>
             <SitBoxes cells={c.sit} />

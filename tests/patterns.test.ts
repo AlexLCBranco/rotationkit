@@ -146,20 +146,56 @@ describe('with/without', () => {
   const all = [g0, g1, g2, g3, g4, g5];
 
   it('groups games and counts each group; games he was not with the team are in neither', () => {
-    const w = selectGames(all, '2025-26', 'AAA', F({ withWithout: { player: 9, mode: 'with' } }));
+    const w = selectGames(all, '2025-26', 'AAA', F({ withWithout: { players: [9], mode: 'with' } }));
     expect(w.games.map((g) => g.id)).toEqual([g1.id, g2.id, g5.id]);
     expect(w.withWithout).toMatchObject({ withGames: 3, withoutGames: 2, notWithTeam: 1, withoutEstimated: true });
-    const wo = selectGames(all, '2025-26', 'AAA', F({ withWithout: { player: 9, mode: 'without' } }));
+    const wo = selectGames(all, '2025-26', 'AAA', F({ withWithout: { players: [9], mode: 'without' } }));
     expect(wo.games.map((g) => g.id)).toEqual([g3.id, g4.id]);
   });
   it('without count is not estimated when every game has an official list', () => {
-    const wo = selectGames([g0, g1, g2, g3, g5], '2025-26', 'AAA', F({ withWithout: { player: 9, mode: 'without' } }));
+    const wo = selectGames([g0, g1, g2, g3, g5], '2025-26', 'AAA', F({ withWithout: { players: [9], mode: 'without' } }));
     expect(wo.withWithout!.withoutEstimated).toBe(false);
   });
   it('window applies after the with/without split', () => {
-    const wo = selectGames(all, '2025-26', 'AAA', F({ window: 5, withWithout: { player: 9, mode: 'with' } }));
+    const wo = selectGames(all, '2025-26', 'AAA', F({ window: 5, withWithout: { players: [9], mode: 'with' } }));
     expect(wo.games).toHaveLength(3);
     expect(wo.candidates).toBe(3);
+  });
+});
+
+describe('with/without several players (RK-33)', () => {
+  // A (8) and B (9). g1 both play · g2 A plays, B out · g3 both out · g4 both out · g5 both play.
+  // C (7) is traded: plays for AAA in g1–g2, then for ZZZ in g3 (so not with AAA from g3 on).
+  const T = pl(1, 'AAA', FULL);
+  const out = (id: number) => ({ id, name: `P${id}`, team: 'AAA', reason: 'INACTIVE_INJURY' });
+  const g1 = game('2025-11-01', 'AAA', 'B', [T, pl(8, 'AAA', FULL), pl(9, 'AAA', FULL), pl(7, 'AAA', FULL)]);
+  const g2 = game('2025-11-02', 'AAA', 'B', [T, pl(8, 'AAA', FULL), pl(7, 'AAA', [], false)], { inactive: [out(9)] });
+  const gX = game('2025-11-02', 'ZZZ', 'B', [pl(7, 'ZZZ', FULL)]);
+  const g3 = game('2025-11-03', 'AAA', 'B', [T], { inactive: [out(8), out(9)] });
+  const g4 = game('2025-11-04', 'AAA', 'B', [T], { inactive: [out(8), out(9)] });
+  const g5 = game('2025-11-05', 'AAA', 'B', [T, pl(8, 'AAA', FULL), pl(9, 'AAA', FULL)]);
+  const all = [g1, g2, gX, g3, g4, g5];
+  const ids = (s: { games: Game[] }) => s.games.map((g) => g.id);
+
+  it('without [A, B] = games both missed while with the team', () => {
+    const s = selectGames(all, '2025-26', 'AAA', F({ withWithout: { players: [8, 9], mode: 'without' } }));
+    expect(ids(s)).toEqual([g3.id, g4.id]);
+    expect(s.withWithout).toMatchObject({ players: [8, 9], names: ['P8', 'P9'], withGames: 2, withoutGames: 2, notWithTeam: 0, withoutEstimated: false });
+  });
+  it('with [A, B] = games both played', () => {
+    expect(ids(selectGames(all, '2025-26', 'AAA', F({ withWithout: { players: [8, 9], mode: 'with' } })))).toEqual([g1.id, g5.id]);
+  });
+  it('an empty pick filters nothing', () => {
+    const s = selectGames(all, '2025-26', 'AAA', F({ withWithout: { players: [], mode: 'without' } }));
+    expect(ids(s)).toEqual([g1.id, g2.id, g3.id, g4.id, g5.id]);
+    expect(s.withWithout).toBeUndefined();
+  });
+  it('a player traded mid-season: games after he left count for nobody', () => {
+    const wo = selectGames(all, '2025-26', 'AAA', F({ withWithout: { players: [7, 9], mode: 'without' } }));
+    // g2: C in the box score but did not play, B out → both missed. g3–g5: C is with ZZZ → in neither group.
+    expect(ids(wo)).toEqual([g2.id]);
+    expect(wo.withWithout).toMatchObject({ withGames: 1, withoutGames: 1, notWithTeam: 3 });
+    expect(ids(selectGames(all, '2025-26', 'AAA', F({ withWithout: { players: [7, 8], mode: 'with' } })))).toEqual([g1.id]);
   });
 });
 

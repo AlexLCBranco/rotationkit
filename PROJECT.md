@@ -41,7 +41,7 @@ scripts fetch and normalize the data. Production: **https://rotationkit.vercel.a
   Full Q4, Closers, Usual, USG%) counts ONE set: regular by default, `gs=post` via the "Regular season | Postseason" chip (shown when the season has postseason games); labels always name the set. Tags PLAY-IN / PLAYOFFS / CUP FINAL (+ the feed's label). Past seasons: `scripts/backfill-postseason.ts` (GitHub: `backfill-postseason.yml`).
 - **Selection order**: season → team → home/away → rest → with/without → last N ("last 10 without X" = the 10 latest
   games X missed). Seasons never mix (season from the game id). The UI always says "based on N games".
-- **With/without**: "with" = played; "without" = inactive or DNP while with the team; neither when not with the team.
+- **With/without** (RK-33: one or more team-mates, `p=A,B&m=…`; old `p=A` links still work): "with" = every picked one played; "without" = every one inactive or DNP while with the team; a game where one is not with the team is in neither; no pick yet = all games.
 - **Buckets** of 30 s (`onCourt` share, `onAtMid`), `typicalStints` (stretches on court in ≥ 50% of eligible games;
   regulation only), `teamPatternRows` (rows + "Rarely used" under 1/3 of games), `sitPattern` (median first sub-out
   / entry per quarter, shown when seen in ≥ 3 games). **Rest** (`src/domain/rest.ts`): B2B / rested from `schedule.json`.
