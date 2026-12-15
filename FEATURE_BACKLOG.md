@@ -6,16 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### RK-32 — Desktop: the two narrow tables use the empty half of the screen
-**In short:** On a computer the "Full 4th quarters" list runs in two columns, and the Closers table gets the list of close games next to it.
-**Batch:** F
-From the owner, 2026-12-14: "Desktop should use its space: more detail on desktop, never less"; then "put everything in man" (Claude's review, point 7). The design below is Claude's.
-Seen live at 1440 px: the Full 4th quarters leaderboard and Averages' Closers table each fill about 40% of the width; the rest is empty.
-- Full 4th quarters, 1280 px and wider: the leaderboard flows into two columns side by side (ranks continue in the second), same columns in each.
-- Closers, 1280 px and wider: beside the table, the close games it counts (the ones behind "based on N close games"), newest first: date, opponent, score, W / L, each a link to that game's 4th quarter view.
-- Phone and narrow windows: as today.
-**Tests:** e2e desktop 1280: Full 4th quarters shows two columns and rank 1 is on the left's first row; the Closers list has exactly N rows for "based on N close games" and its first link opens a `/q4/` page. Phone: one column, no sideways scroll.
-
 ### RK-33 — With or without several players at once
 **In short:** The "With… / Without…" filter takes more than one team-mate, for example games without Dončić and without James.
 **Batch:** H

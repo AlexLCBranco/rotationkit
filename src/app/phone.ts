@@ -20,6 +20,24 @@ export function usePhone(): boolean {
   return phone;
 }
 
+/** RK-32: a computer window at least this wide gets the extra columns (Full Q4 in two columns, Closers' game list). */
+export const WIDE_MIN_PX = 1280;
+export const WIDE_QUERY = `(min-width: ${WIDE_MIN_PX}px)`;
+
+/** True at 1280 px wide and more; follows window resizes. */
+export function useWide(): boolean {
+  const get = () => typeof matchMedia === 'function' && matchMedia(WIDE_QUERY).matches;
+  const [wide, setWide] = useState(get);
+  useEffect(() => {
+    const m = matchMedia(WIDE_QUERY);
+    const on = () => setWide(m.matches);
+    on();
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return wide;
+}
+
 /**
  * Shared tap-tooltip rule (RK-4): a pop-up opened by a tap closes on the next tap outside the given elements.
  * Used by the global title tips (`TapTips`), the game chart readout and the 3-in-4 chip pop-up.

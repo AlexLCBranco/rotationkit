@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-15
+- RK-32 — Desktop: the two narrow tables use the empty half of the screen (v0.14.0)
+  On a computer (1280 px and wider) the "Full 4th quarters" list runs in two columns, and next to the Closers table you see the close games it counts, each opening that game's 4th quarter.
 - RK-31 — "When he sits" in plain words, one box per quarter (v0.14.0)
   The long line of codes for when a player rests is now four small boxes, Q1 to Q4, like "sits 2:50" or "in 8:10"; hover or tap one for the full sentence ("In 21 of 24 games he first sat down with about 2:50 left in the 1st quarter.").
 - RK-30 — Player page starts with the player (v0.14.0)

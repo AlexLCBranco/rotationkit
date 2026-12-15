@@ -647,6 +647,17 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
 
 /* Full Q4 tab */
 .fq-layout { max-width: 760px; }
+/* RK-32: at 1280 px and wider the Full Q4 leaderboard runs in two columns, and Closers gets its close games beside it */
+.fq-layout:has(.fq-cols.two) { max-width: 1240px; }
+.fq-cols.two .tbl { width: 100%; }
+.fq-cols.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.closers-body { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: flex-start; }
+.closers-body > .table-wrap { flex: 0 1 auto; min-width: 0; }
+.closers-games { flex: 1 1 320px; min-width: 0; max-width: 520px; }
+.closers-games h3 { font-size: 14px; margin: 4px 0 6px; }
+.closers-games .tbl a { white-space: nowrap; }
+.closers-games .win { color: #86efac; font-weight: 700; }
+.closers-games .loss { color: #fca5a5; font-weight: 700; }
 .fq-datebar { display: flex; align-items: center; gap: 8px; }
 .fq-datebar input[type='date'] { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; color: var(--text); color-scheme: dark; }
 .fq-player { display: flex; align-items: center; gap: 6px; padding: 2px 0; font-size: 13px; }

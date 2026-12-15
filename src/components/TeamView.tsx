@@ -3,10 +3,10 @@ import { NAME_COL_MIN, nameColWidth } from '../app/nameWidth.ts';
 import { appearanceIndex, loadSchedule, loadTeamGames } from '../app/data.ts';
 import { restForTeam } from '../domain/rest.ts';
 import { useAsync } from '../app/hooks.ts';
-import { basedOn, describeSelection, formatMin, USG_TITLE } from '../app/labels.ts';
+import { basedOn, describeSelection, formatMin, shortDate, USG_TITLE } from '../app/labels.ts';
 import { formatUsg } from '../domain/usage.ts';
 import { shortNames } from '../app/names.ts';
-import type { Route } from '../app/route.ts';
+import { format, type Route } from '../app/route.ts';
 import { teamName } from '../app/teams.ts';
 import { isRarelyUsed, sitCells, quarterAverages, selectGames, sitPattern, teamPattern, type Filters as F, type PlayerPattern, type QuarterAverages, type Selection } from '../domain/patterns.ts';
 import { formatClock, periodAt, periodEnd } from '../domain/time.ts';
@@ -32,7 +32,7 @@ import { GameSquares, MissedBadge, SquaresLegend, squaresPerLine, squaresWidth }
 import { gameMarks, missedTag, type GameMark, type MissedTag } from '../domain/missedGames.ts';
 import { seasonOf } from '../domain/season.ts';
 import { inSet } from '../domain/gameSet.ts';
-import { usePhone } from '../app/phone.ts';
+import { usePhone, useWide } from '../app/phone.ts';
 
 type PlayerAvail = { marks: GameMark[]; tag: MissedTag | null };
 
@@ -493,6 +493,7 @@ function AveragesTable({ qa, sel, names }: { qa: QuarterAverages[]; sel: Selecti
 /** Close games of the selection (CLOSE_GAME): who plays them and who is on court at the final buzzer. */
 function ClosersTable({ games, sel, names }: { games: G[]; sel: Selection; names: Map<number, string> }) {
   const { close, rows } = useMemo(() => closersTable(games, sel.team), [games, sel.team]);
+  const wide = useWide();
   const pct = (r: CloserRow) => `${Math.round(r.share * 100)}%`;
   return (
     <details className="avg-table closers" open data-testid="closers">
@@ -504,6 +505,7 @@ function ClosersTable({ games, sel, names }: { games: G[]; sel: Selection; names
         </span>
       </summary>
       {rows.length > 0 && (
+        <div className="closers-body">
         <div className="table-wrap">
           <table className="tbl" data-testid="closers-table">
             <thead>
@@ -536,7 +538,59 @@ function ClosersTable({ games, sel, names }: { games: G[]; sel: Selection; names
             </tbody>
           </table>
         </div>
+        {wide && <CloseGames close={close} sel={sel} />}
+        </div>
       )}
     </details>
+  );
+}
+
+/** RK-32 (1280 px and wider): beside Closers, the close games it counts, newest first; each opens that game's 4th quarter. */
+function CloseGames({ close, sel }: { close: G[]; sel: Selection }) {
+  const list = [...close].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  return (
+    <section className="closers-games" data-testid="closers-games" aria-label="The close games">
+      <h3>
+        The {list.length} close game{list.length === 1 ? '' : 's'} <span className="muted">· newest first · click one for its 4th quarter</span>
+      </h3>
+      <table className="tbl">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Opponent</th>
+            <th className="num">Score</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          {list.map((g) => {
+            const home = g.home.tri === sel.team;
+            const [us, them] = home ? [g.home, g.away] : [g.away, g.home];
+            const won = us.score > them.score;
+            const href = format({ view: 'game', game: g.id, team: sel.team, season: sel.season, filters: sel.filters, tab: 'q4' });
+            return (
+              <tr key={g.id} data-testid="closers-game" data-game={g.id}>
+                <td>
+                  <a className="link" href={href} data-testid="closers-game-link">
+                    {shortDate(g.date)}
+                  </a>
+                </td>
+                <td>
+                  {home ? 'vs' : '@'} <TeamLink team={them.tri}>{them.tri}</TeamLink>
+                </td>
+                <td className="num">
+                  <a className="link" href={href}>
+                    {us.score}–{them.score}
+                  </a>
+                </td>
+                <td className={won ? 'win' : 'loss'} title={won ? 'Win' : 'Loss'}>
+                  {won ? 'W' : 'L'}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </section>
   );
 }

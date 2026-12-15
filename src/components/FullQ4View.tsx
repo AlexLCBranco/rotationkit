@@ -14,6 +14,8 @@ import { LEADERS_HOWS, leadersHowRoute } from '../app/nav.ts';
 import { Headshot, TeamCellLogo } from './Headshot.tsx';
 import { PlayerLink, TeamLink } from './Links.tsx';
 import { HelpLink } from './HelpLink.tsx';
+import { useWide } from '../app/phone.ts';
+import type { SeasonCount } from '../domain/fullQ4.ts';
 
 interface Props {
   seasons: string[];
@@ -34,6 +36,7 @@ export function FullQ4View({ seasons, season, route, nav }: Props) {
   const data = useMemo(() => (all.status === 'ok' ? { status: 'ok' as const, value: { ...all.value, games: all.value.games.filter((g) => inSet(g[0], gset)) } } : all), [all, gset]);
   const set = (patch: Partial<FullQ4Query>, s?: string) => nav({ ...route, season: s ?? season, fullq4: { ...q, ...patch } });
   const [showAll, setShowAll] = useState(false);
+  const wide = useWide();
   const opts = { threshold: q.threshold, noBlowouts: q.noBlowouts };
 
   const c = useMemo(() => {
@@ -82,45 +85,19 @@ export function FullQ4View({ seasons, season, route, nav }: Props) {
             <h2>
               Season leaderboard <span className="muted">· {season} · {thLabel(q.threshold)}</span>
             </h2>
-            <div className="table-wrap">
-              <table className="tbl" data-testid="fq-table">
-                <thead>
-                  <tr>
-                    <th className="num">#</th>
-                    <th className="name-col">Player</th>
-                    <th>Team</th>
-                    <th className="num" title="Full 4th quarters">
-                      Full Q4
-                    </th>
-                    <th className="num" title="Games he played">
-                      GP
-                    </th>
-                    <th className="num">%</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(showAll ? c.board : c.board.slice(0, TOP_ROWS)).map((r, k) => (
-                    <tr key={r.id} data-testid="fq-row" data-player={r.id} data-full={r.full} data-gp={r.gp}>
-                      <td className="num muted">{k + 1}</td>
-                      <td className="ld-player">
-                        <Headshot id={r.id} name={r.name} />
-                        <PlayerLink id={r.id} team={r.team} className="ld-name">
-                          {r.name}
-                        </PlayerLink>
-                      </td>
-                      <td>
-                        <TeamCellLogo tri={r.team} /> <TeamLink team={r.team}>{r.team}</TeamLink>
-                      </td>
-                      <td className="num">
-                        <strong>{r.full}</strong>
-                      </td>
-                      <td className="num">{r.gp}</td>
-                      <td className="num">{Math.round(r.pct * 100)}%</td>
-                    </tr>
+            {(() => {
+              // RK-32: at 1280 px and wider the leaderboard flows into two columns side by side (ranks continue in the second).
+              const shown = showAll ? c.board : c.board.slice(0, TOP_ROWS);
+              const half = Math.ceil(shown.length / 2);
+              const cols = wide && shown.length > 1 ? [shown.slice(0, half), shown.slice(half)] : [shown];
+              return (
+                <div className={`fq-cols${cols.length > 1 ? ' two' : ''}`} data-testid="fq-cols" data-cols={cols.length}>
+                  {cols.map((rows, ci) => (
+                    <BoardTable key={ci} rows={rows} first={ci === 0 ? 1 : half + 1} />
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </div>
+              );
+            })()}
             {c.board.length > TOP_ROWS && (
               <button className="link" onClick={() => setShowAll(!showAll)} data-testid="fq-show-all">
                 {showAll ? `Show top ${TOP_ROWS}` : `Show all ${c.board.length} players`}
@@ -129,6 +106,51 @@ export function FullQ4View({ seasons, season, route, nav }: Props) {
           </section>
         </div>
       )}
+    </div>
+  );
+}
+
+/** One leaderboard table; `first` = the rank of its first row (the second column continues the first). */
+function BoardTable({ rows, first }: { rows: SeasonCount[]; first: number }) {
+  return (
+    <div className="table-wrap">
+      <table className="tbl" data-testid="fq-table">
+        <thead>
+          <tr>
+            <th className="num">#</th>
+            <th className="name-col">Player</th>
+            <th>Team</th>
+            <th className="num" title="Full 4th quarters">
+              Full Q4
+            </th>
+            <th className="num" title="Games he played">
+              GP
+            </th>
+            <th className="num">%</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, k) => (
+            <tr key={r.id} data-testid="fq-row" data-player={r.id} data-full={r.full} data-gp={r.gp} data-rank={first + k}>
+              <td className="num muted">{first + k}</td>
+              <td className="ld-player">
+                <Headshot id={r.id} name={r.name} />
+                <PlayerLink id={r.id} team={r.team} className="ld-name">
+                  {r.name}
+                </PlayerLink>
+              </td>
+              <td>
+                <TeamCellLogo tri={r.team} /> <TeamLink team={r.team}>{r.team}</TeamLink>
+              </td>
+              <td className="num">
+                <strong>{r.full}</strong>
+              </td>
+              <td className="num">{r.gp}</td>
+              <td className="num">{Math.round(r.pct * 100)}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
