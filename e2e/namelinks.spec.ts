@@ -153,7 +153,7 @@ test('Averages: Typical stints, Heat map, minutes table and the team name; filte
 test('player page: his team and every opponent are team links', async ({ page }) => {
   await page.goto('/player/ORL/1630532?s=2025-26');
   await expect(page.getByTestId('game-row').first()).toBeVisible();
-  await expect(page.locator('h1 [data-testid=team-link]')).toHaveAttribute('href', '/team/ORL?s=2025-26');
+  await expect(page.getByTestId('player-head').getByTestId('team-link')).toHaveAttribute('href', '/team/ORL?s=2025-26');
   const rows = await page.getByTestId('game-row').count();
   await expect(page.locator('[data-testid=game-row] [data-testid=team-link]')).toHaveCount(rows);
   await expect(page.locator('[data-testid=game-log] [data-testid=game-log-row] [data-testid=team-link]')).toHaveCount(await page.getByTestId('game-log-row').count());
