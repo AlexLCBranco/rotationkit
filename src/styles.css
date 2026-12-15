@@ -1047,6 +1047,10 @@ th .help-q { margin-left: 2px; }
 
 /* A logo that fails to load falls back to the team code: the line keeps the logo's height, so nothing under it moves */
 .title.game-title { min-height: 30px; }
+/* RK-27: the title's logos in a square box, the picture fitted inside whatever its shape (phone: the list's 18 px) */
+.game-title .team-cell-logo { width: 30px; height: 30px; object-fit: contain; vertical-align: middle; }
+.game-title .wrapped > .gt-sep { display: none; }
+@media (max-width: 767px) { .game-title .team-cell-logo { width: 18px; height: 18px; } }
 .dv-team-head { min-height: 24px; }
 .gc-team-title { min-height: 30px; }
 .gc-compact .gc-team-title { min-height: 18px; }
@@ -1091,7 +1095,6 @@ th .help-q { margin-left: 2px; }
   .rk-prows-line { gap: 4px 12px; }
   .game-head { margin-bottom: 2px; }
   .game-head .game-title { margin: 0 0 2px; row-gap: 4px; }
-  .game-title .logo { width: 24px; height: 24px; }
   .gc-team-head { height: 34px; }
   /* ⚙ Settings: a box across the screen under the header, never past its edges */
   .rd-menu .rd-panel { position: fixed; left: 12px; right: 12px; top: calc(var(--header-h) + 12px); width: auto; z-index: 60; font-size: 14px; }

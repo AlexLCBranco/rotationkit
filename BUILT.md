@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-15
+- RK-27 — Phone: the game's title line is tidy (v0.12.0)
+  On a phone the line under the two teams and the score starts with the date (no stray "·"), and both team logos are drawn in the same small square.
 - RK-26 — Tag explanations in the games list move behind the "?" (v0.12.0)
   Above a team's games list and on Home, the lines that explain the tags are now one small "? What do the tags mean" (or "marks") that opens them, with a link to the help page.
 - RK-25 — Games list: one line per game, every tag in its own place, nothing cut (v0.12.0)

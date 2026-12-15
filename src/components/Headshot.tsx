@@ -34,17 +34,21 @@ export function TeamLogo({ teamId, tri }: { teamId: number; tri: string }) {
  * RK-17: a team's logo in a table's Team cell, the same size as the games list's (18 px). Labelled with the team's
  * name. If the picture cannot load (or the team is unknown) it falls back to the team's colour block, same label.
  */
-export function TeamCellLogo({ tri }: { tri: string }) {
+export function TeamCellLogo({ tri, decorative = false }: { tri: string; decorative?: boolean }) {
   const [failed, setFailed] = useState(false);
   const team = TEAM_BY_TRI.get(tri);
   const name = teamName(tri);
   if (failed || !team)
-    return <span className="team-cell-logo team-cell-fallback" role="img" aria-label={name} style={{ background: teamColor(tri) }} />;
+    return decorative ? (
+      <span className="team-cell-logo team-cell-fallback" aria-hidden="true" style={{ background: teamColor(tri) }} />
+    ) : (
+      <span className="team-cell-logo team-cell-fallback" role="img" aria-label={name} style={{ background: teamColor(tri) }} />
+    );
   return (
     <img
       className="team-cell-logo"
       src={`https://cdn.nba.com/logos/nba/${team.id}/global/L/logo.svg`}
-      alt={name}
+      alt={decorative ? '' : name}
       loading="lazy"
       onError={() => setFailed(true)}
     />

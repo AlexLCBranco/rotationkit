@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { loadGame, loadIndex, loadSchedule, loadTeamGames } from '../app/data.ts';
 import { usualFor, usualSelection, type Usual } from '../domain/usual.ts';
 import { useAsync } from '../app/hooks.ts';
@@ -24,7 +24,7 @@ import type { Game, GameIndexEntry, QualityNote } from '../domain/types.ts';
 import { BroadcastTags, GameBadge } from './GameBadge.tsx';
 import { GameChart, totalPlayed, type Cursor } from './GameChart.tsx';
 import { CursorPanel, LineupList, QuarterTable, segmentsByTeam, useGameNames } from './GamePanels.tsx';
-import { TeamLogo } from './Headshot.tsx';
+import { TeamCellLogo } from './Headshot.tsx';
 import { remember } from '../app/hooks.ts';
 import { usePhone } from '../app/phone.ts';
 import { PlayerLink, TeamLink } from './Links.tsx';
@@ -302,10 +302,29 @@ export function GameView({ seasons, season, route, nav, rememberedTeam }: Props)
 
 function GameHeader({ g, team, entry, label, ours, theirs }: { g: Game; team: string; label?: string | undefined; entry: GameIndexEntry | undefined; ours: ScheduleTags | undefined; theirs: ScheduleTags | undefined }) {
   const opp = g.home.tri === team ? g.away.tri : g.home.tri;
+  // RK-27: when the date wraps under the score it starts its line, so its leading "·" hides.
+  const title = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    const h = title.current;
+    if (!h) return;
+    const check = () => {
+      const date = h.querySelector<HTMLElement>('[data-testid=game-title-date]');
+      const first = h.firstElementChild;
+      if (!date || !first) return;
+      date.classList.remove('wrapped');
+      const a = first.getBoundingClientRect();
+      const b = date.getBoundingClientRect();
+      date.classList.toggle('wrapped', b.top >= a.bottom - 1);
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(h);
+    return () => ro.disconnect();
+  }, [g.id]);
   return (
     <div className="game-head" data-testid="game-head">
-      <h1 className="title game-title">
-        <TeamLogo teamId={g.away.id} tri={g.away.tri} />
+      <h1 className="title game-title" ref={title}>
+        <TeamCellLogo tri={g.away.tri} decorative />
         <TeamLink team={g.away.tri} season={seasonOf(g.id)} title={teamName(g.away.tri)}>
           {g.away.tri}
         </TeamLink>{' '}
@@ -314,9 +333,11 @@ function GameHeader({ g, team, entry, label, ours, theirs }: { g: Game; team: st
           {g.home.tri}
         </TeamLink>{' '}
         {g.home.score}
-        <TeamLogo teamId={g.home.id} tri={g.home.tri} />
-        <span className="muted">
-          · {shortDate(g.date)} {g.date.slice(0, 4)}
+        <TeamCellLogo tri={g.home.tri} decorative />
+        <span className="muted" data-testid="game-title-date">
+          {/* RK-27: the "·" only between the score and the date on one line, never at the start of a line */}
+          <span className="gt-sep">· </span>
+          {shortDate(g.date)} {g.date.slice(0, 4)}
           {g.periods > REG_PERIODS ? ` · Final/${g.periods === 5 ? 'OT' : `${g.periods - REG_PERIODS}OT`}` : ' · Final'}
         </span>
         <GameBadge g={g} />

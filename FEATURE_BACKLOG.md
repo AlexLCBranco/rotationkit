@@ -6,15 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### RK-27 — Phone: the game's title line is tidy
-**In short:** On a phone the line with the two teams and the score no longer starts its second line with a stray dot, and both team logos are the same size.
-**Batch:** D
-From the owner, 2026-12-14: "put everything in man" (Claude's review, point 12).
-Seen live at 390 px on ATL @ POR, Dec 12 2026: the date wraps to its own line and starts with "· "; Portland's logo draws as a large wordmark, bigger than Atlanta's.
-- When the date and "Final" wrap under the score they start with the date, no leading "·".
-- Both logos in the title are drawn in the same square box as the list's logos, whatever the picture's shape.
-**Tests:** e2e phone: on that game the title's second line does not start with "·"; both title logos have the same width and height. Run the logo check over all 30 teams' latest games.
-
 ### RK-28 — No cut text anywhere
 **In short:** Nothing on the site ends in "…" any more: long names, tags and the path at the top are shown whole.
 **Batch:** E
