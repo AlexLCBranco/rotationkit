@@ -379,7 +379,7 @@ svg .cursor { fill: none; stroke: #fff; stroke-width: 2; vector-effect: non-scal
 .gv-layout.collapsed { grid-template-columns: minmax(0, 1fr); }
 .gv-main { min-width: 0; }
 .gl { position: sticky; top: calc(var(--header-h) + 8px); width: 500px; box-sizing: border-box; display: flex; flex-direction: column; height: calc(100vh - var(--header-h) - 70px); min-height: 360px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.gl-top { padding: 8px 10px 6px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.gl-top { padding: 8px 10px 4px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
 .gl-bar { display: flex; gap: 8px; align-items: center; }
 .gl-search { flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: 6px; padding: 5px 8px; font-size: 13px; }
 .gl-collapse, .gl-expand { background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: 6px; height: 30px; padding: 0 9px; cursor: pointer; font-size: 13px; }
@@ -989,8 +989,17 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
 th .help-q { margin-left: 2px; }
 .help-q-labelled { color: var(--muted); white-space: nowrap; }
 .gc-dnp-head { font-size: 12px; padding: 4px 0 0 4px; }
-.dv-key { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; font-size: 12px; align-items: center; }
+.dv-key-line { grid-column: 1 / -1; }
+.dv-key { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
 .dv-key > span { display: inline-flex; align-items: center; gap: 5px; }
+/* RK-26: a key behind one "? What do … mean" link; the pop-up is drawn over the page */
+.key-q { background: none; border: 0; padding: 0; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; text-align: left; }
+.key-q:hover, .key-q[aria-expanded='true'] { color: var(--text); }
+.key-q .help-q { margin: 0; }
+.key-pop { position: fixed; z-index: 70; left: 0; top: 0; max-width: min(340px, calc(100vw - 16px)); background: #05070a; color: var(--text); border: 1px solid #2a2f3a; border-radius: 6px; padding: 8px 10px; font-size: 12px; line-height: 1.45; display: flex; flex-direction: column; gap: 8px; }
+.key-pop .sched-legend { flex-direction: column; gap: 6px; font-size: 12px; white-space: normal; }
+.key-pop .sched-legend .chip-tag, .key-pop .sched-legend .chip-tif { font-size: 10px; line-height: 14px; }
+.key-more { color: var(--accent); }
 
 .page.help-page { max-width: 760px; padding-top: 12px; }
 .help-lead { font-size: 16px; margin: 8px 0 12px; }

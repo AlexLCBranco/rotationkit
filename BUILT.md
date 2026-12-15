@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-15
+- RK-26 — Tag explanations in the games list move behind the "?" (v0.12.0)
+  Above a team's games list and on Home, the lines that explain the tags are now one small "? What do the tags mean" (or "marks") that opens them, with a link to the help page.
 - RK-25 — Games list: one line per game, every tag in its own place, nothing cut (v0.12.0)
   In a team's list of games every row is one line of the same height, each kind of tag has its own column so they line up, dates read "Oct 21", and nothing is cut with "…" (on a phone: the tags sit on a second line).
 - RK-20 — A real start page (v0.11.0)

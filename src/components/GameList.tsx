@@ -8,6 +8,8 @@ import { teamName } from '../app/teams.ts';
 import type { ScheduleTags } from '../domain/scheduleTags.ts';
 import { TeamLogo } from './Headshot.tsx';
 import { ScheduleChips, ScheduleLegend } from './ScheduleChips.tsx';
+import { KeyQ } from './Legend.tsx';
+import { helpHref } from '../app/help.ts';
 import { BroadcastTags } from './GameBadge.tsx';
 import type { CupRound } from '../domain/types.ts';
 import { TeamLink } from './Links.tsx';
@@ -159,7 +161,8 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
   // Measure each column's widest text (ranges ignore clipping and hidden cells), then size the columns from it.
   useLayoutEffect(() => {
     const t = table.current;
-    if (!t) return;
+    // Nothing to measure yet (games still loading, or a filter with no match): keep the last fit.
+    if (!t || !(shown.length + next.length)) return;
     const w = allCols.map(() => 0);
     const r = document.createRange();
     for (const tr of t.tBodies[0]?.rows ?? [])
@@ -281,7 +284,12 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
             ⟨
           </button>
         </div>
-        <ScheduleLegend />
+        <KeyQ question="What do the tags mean" testId="tag-key">
+          <ScheduleLegend help={false} />
+          <a className="key-more" href={helpHref('schedule')} data-testid="tag-key-help">
+            More: “Schedule tags” in How to read this
+          </a>
+        </KeyQ>
       </div>
       <div className="gl-scroll" ref={scroller} tabIndex={0} onKeyDown={onKey} aria-label="Games (↑ ↓ to move)" data-testid="game-list-rows">
         <table className="gl-table" ref={table} style={tableWidth ? { width: tableWidth } : undefined}>

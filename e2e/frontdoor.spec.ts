@@ -67,6 +67,8 @@ test.describe('RK-9: "How to read this"', () => {
         await settle(page);
         // RK-24: "Usual" is a switch inside the game chart's ⚙ Settings; its "?" sits next to it there
         if (s === 'usual') await openSettings(page);
+        // RK-26: Home's key (with its "?" links) opens from one "? What do the marks mean"
+        if (url.includes('view=day')) await page.getByTestId('dv-key-q').hover();
         const link = page.locator(`[data-testid=help-link][data-section=${s}]`).first();
         await expect(link, `${url}: "?" for ${s}`).toBeVisible();
         expect(await link.getAttribute('title')).toBe(HELP_SECTIONS.find(([id]) => id === s)![2]);

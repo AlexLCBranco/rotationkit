@@ -21,6 +21,7 @@ import { ScheduleChips } from './ScheduleChips.tsx';
 import { PageRows, Row, SeasonChips } from './PageRows.tsx';
 import { HelpLink } from './HelpLink.tsx';
 import { HomeTop } from './HomeTop.tsx';
+import { KeyQ } from './Legend.tsx';
 
 interface Props {
   seasons: string[];
@@ -80,7 +81,9 @@ export function DayView({ seasons, season, route, nav, rememberedTeam }: Props) 
       {meta.status === 'error' && <p className="error">Could not load: {meta.error}</p>}
       {c && (
         <div className="dv-layout">
-          <p className="dv-key muted" data-testid="dv-key">
+          <div className="dv-key-line">
+          <KeyQ question="What do the marks mean" testId="dv-key">
+          <div className="dv-key">
             <span>
               <span className="fq-mark">Q4</span> played the whole 4th quarter <HelpLink section="fullq4" />
             </span>
@@ -90,7 +93,9 @@ export function DayView({ seasons, season, route, nav, rememberedTeam }: Props) 
             <span>
               <span className="chip-tag b2b2">B2B 2</span> schedule tags <HelpLink section="schedule" />
             </span>
-          </p>
+          </div>
+          </KeyQ>
+          </div>
           <section className="dv-cards" aria-label="Games of the day">
             {c.games.length === 0 && <p className="muted">No games.</p>}
             {c.games.map((sg) => (

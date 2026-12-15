@@ -100,7 +100,7 @@ test('game list: every finished game, newest first (RK-18), columns, latest sele
   const errors = trackErrors(page);
   await page.goto('/game/latest?t=ORL&s=2025-26');
   await expect(page).toHaveURL(new RegExp(`/game/${latest.id}\\?`));
-  await expect(page.getByTestId('tag-legend')).toBeVisible();
+  await expect(page.getByTestId('tag-key-q')).toBeVisible(); // RK-26: the key sits behind one "?"
   await expect(rows(page)).toHaveCount(ORL.length);
   expect(await ids(page)).toEqual(newestFirst.map((e) => e.id));
   await expect(page.locator('.gl-table thead')).toContainText('DATE');

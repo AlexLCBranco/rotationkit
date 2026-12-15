@@ -64,7 +64,7 @@ State lives in the URL as a real path + query (RK-14, `src/app/route.ts`: link c
 - **Stale banner** (`StaleBanner.tsx`): when the last update failed or the last success is older than 36 h.
 - **Games** (`/game/<id>?t=ORL&s=2026-27`; `/games?t=ORL` = that team's latest game): left, the game list
   (`GameList.tsx`): every finished game of the team, newest first (RK-18, `app/listOrder.ts`; ↑/↓ follow the rows as drawn, ◀ ▶ stay older / newer), date ("Oct 21", no year) | team | @/vs | opponent | W/L (⚠ on flagged games)
-  | 4 tag columns (RK-25): B2B | stretch | TV / Cup / kind | rest (`scheduleTags.ts`), each as wide as its widest tag (2 of a kind side by side; empty slot stays empty); one line per row; opponent filter; collapsible;
+  | 4 tag columns (RK-25): B2B | stretch | TV / Cup / kind | rest (`scheduleTags.ts`), each as wide as its widest tag (2 of a kind side by side; empty slot stays empty); one line per row; opponent filter + "? What do the tags mean" (RK-26, `KeyQ` in `Legend.tsx`: hover / tap pop-up, link to help); collapsible;
   default width = all columns (measured, system font), ≤ 600 px (`LIST_MAX_WIDTH`); drag narrower only (`rk.listWidth`; ↔ / dbl-click = default): whole tag columns hide from the right, never "…".
   Phone: line one date, @/vs, opponent, score; line two the tags in the same columns (rows with no tag: one line). **3-in-4 chip** (list, header, By day) = calendarkit's merged stretch (port of
   7a1c7f7): chained overlapping sets, "4in6 · 2nd"; hover pop-up: one square per day, a game in our data links to its page here (that team first) and is green / red for this team's win / loss (RK-19, as calendarkit CK-78), others are plain;
@@ -96,7 +96,7 @@ State lives in the URL as a real path + query (RK-14, `src/app/route.ts`: link c
   - below: minutes & fouls by quarter (sortable, with USG%) and the lineup list per team.
 - **Home** (formerly By day; `DayView.tsx`, `src/domain/slate.ts`; from a game opened from Home the Home place returns to that day).
   Top (`HomeTop.tsx`): `SITE_TAGLINE` h1; "Find a player or team" (`HomeSearch` = Go anywhere inline); "Jump back in" (`rk.team` → its latest game, `rk.recent[0]`; hidden when neither); 30 teams (`TeamPanel inline`, pills; phone: "Pick a team (all 30)") → latest game. Then "Latest games" / "Games on <date>" and the day: `DateBar.tsx` (◀ ▶ / ← → = previous / next day with games, date input, "No games on X; showing Y"; default
-  latest day with finished games). Cards in tip-time order (no tip → id order): score, TV / CUP, schedule chips; per team
+  latest day with finished games). One "? What do the marks mean" (`KeyQ`) holds the Q4 / DNP – CD / B2B key. Cards in tip-time order (no tip → id order): score, TV / CUP, schedule chips; per team
   the 5 on court at the end of regulation ("Q4" mark = Full Q4 rule) and DNP – CD players only (`*_COACH`); games not in
   `index.json` dimmed with tip time, not clickable. A team's half → its game, that team first, `day=` (game page:
   "← previous game | next game →" keeping the side, "Back to <date>"). Panel: day's regulation Q4 minutes top 10 + ties

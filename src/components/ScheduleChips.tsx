@@ -192,7 +192,7 @@ function StretchChip({ m, sets }: { m: MergedThreeInFour; sets: number }) {
   );
 }
 
-export function ScheduleLegend() {
+export function ScheduleLegend({ help = true }: { help?: boolean }) {
   return (
     <div className="sched-legend" data-testid="tag-legend">
       <span>
@@ -202,12 +202,12 @@ export function ScheduleLegend() {
         <span className="chip-tag b2b2">B2B 2</span> played the day before
       </span>
       <span>
-        <span className="chip-tif tif-pos-2">3in4 · 2nd</span> 3 games in 4 days, tonight the 2nd
+        <span className="chip-tif tif-pos-2">3in4 · 2nd</span> busy stretch: 3 games in 4 days, tonight the 2nd
       </span>
       <span>
         <span className="rest-days">0d 1d 2d+</span> days of rest
       </span>
-      <HelpLink section="schedule" />
+      {help && <HelpLink section="schedule" />}
     </div>
   );
 }

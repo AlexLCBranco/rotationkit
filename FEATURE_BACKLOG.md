@@ -6,14 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### RK-26 — Tag explanations in the games list move behind the "?"
-**In short:** The three lines that explain B2B and 3in4 above a team's list of games become one small "?" that opens them.
-**Batch:** D
-From the owner, 2026-12-14: "put everything in man" (Claude's review, point 11: the legend costs three lines on every visit).
-- Above the games list: the opponent box and one "? What do the tags mean" link. Pressing it opens the same explanations (hover pop-up on desktop, tap on phone, like the other "?"), with a link to the help page's "Schedule tags" part.
-- By day's three legend lines get the same treatment.
-**Tests:** e2e desktop + phone: the games list's first row starts at most 60 px under the opponent box; the "?" opens text naming B2B 1, B2B 2 and the busy stretch; By day shows its first game card at most 200 px from the top at 390 px.
-
 ### RK-27 — Phone: the game's title line is tidy
 **In short:** On a phone the line with the two teams and the score no longer starts its second line with a stray dot, and both team logos are the same size.
 **Batch:** D
