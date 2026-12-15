@@ -59,6 +59,30 @@ Seen live at 1440 px: the Full 4th quarters leaderboard and Averages' Closers ta
 - Phone and narrow windows: as today.
 **Tests:** e2e desktop 1280: Full 4th quarters shows two columns and rank 1 is on the left's first row; the Closers list has exactly N rows for "based on N close games" and its first link opens a `/q4/` page. Phone: one column, no sideways scroll.
 
+### RK-33 — With or without several players at once
+**In short:** The "With… / Without…" filter takes more than one team-mate, for example games without Dončić and without James.
+**Batch:** H
+From the owner, 2026-12-15 (screenshot: All games · With… · Without… with the Lakers roster as chips, Ayton picked): "is it possible to select multiple players here so without doncic and lebron for example".
+Today (`components/Filters.tsx`, `withWithout: { player, mode }`) holds one player.
+- A click on a chip adds or removes that player; any number can be on. "Without…": only games every picked player missed while with the team. "With…": only games every picked player played.
+- The line that names the choice says it in full: "Without Dončić, L. James · 4 games". No games match: say so, with one click to clear.
+- A link with the filter in it (and the saved default, if the filter is saved) carries every picked player; old links with one player still open right.
+- Desktop and phone: the chips keep working as today, the phone's folded line names all picked players without cutting text (RK-28).
+- Mixed "with A, without B" is not in this item.
+**Tests:** unit: games matched for without [A, B], with [A, B], an empty pick, a player traded mid-season; old one-player URL parses. e2e desktop + phone: pick two players under Without…, the count and the list change, reload keeps both.
+
+### RK-34 — New section: stars who rest in the middle of the 4th and come back to close
+**In short:** A page that lists the main players who start the 4th quarter, sit for a few minutes in the middle of it and return to finish, in games that were close.
+**Batch:** I
+From the owner, 2026-12-15: "need a section on hoop rotations with main players that get a start the 4th but get a little rest in the the middle of 4th but come back on competitive games (aka the mitchell minutes)".
+"Mitchell minutes" is his own nickname and stays off the site (his rule, 2026-11-21: no personal nicknames in public). Page name for now: "4th quarter: rest and return". The rules below are Claude's first version; the page states them in one sentence.
+- Counts a player's game when: he is on the court at 12:00 of the 4th, leaves, comes back in the same quarter, is on the court for the last 2:00, and the game is a close game by the rule the Closers table already uses.
+- "Main players": the team's top players by minutes per game that season (start with top 5 per team); a switch shows everyone.
+- League page, next to "Full 4th quarters" in the menu: one row per player: team, games it happened in out of his close games, usual clock he sits at, usual clock he returns at, usual length of the rest. Sort by any column; newest games behind each row as links to that game's 4th quarter view.
+- Team filter and season picker as on the other league pages. Player page: a line "Rest and return in the 4th: 9 of 14 close games" linking here.
+- Desktop uses the width (two columns or the games list beside the table); phone: one column, no sideways scroll, no cut text.
+**Tests:** unit: a 4th quarter with stints [12:00–7:30, 4:10–0:00] counts; on the whole quarter does not; out and never back does not; back in but subbed out before 2:00 does not; a blowout does not. e2e desktop + phone: the page lists rows, a row's game link opens a `/q4/` page, the player page line matches the page's count.
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 _(empty)_
