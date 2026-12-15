@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-15
+- RK-29 — Names and dates look the same everywhere (v0.13.0)
+  On Averages every chart and table shows a player the same way (photo + full name on a computer, photo + last name on a phone), and dates always read like "Dec 12" or "Dec 12, 2026"; Home's date box says "Sat · Dec 12, 2026" in every browser.
 - RK-28 — No cut text anywhere (v0.13.0)
   Nothing on the site ends in "…" any more: long player names, a game's tags on the player page and the path at the top are shown whole (on a phone they wrap or the path drops its first parts).
 - RK-27 — Phone: the game's title line is tidy (v0.12.0)

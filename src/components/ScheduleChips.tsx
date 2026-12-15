@@ -9,6 +9,7 @@ import { HelpLink } from './HelpLink.tsx';
 import { useLinkContext } from './Links.tsx';
 import { TEAM_BY_TRI } from '../data/teams.ts';
 import { mergedChip, mergedDays, mergedLabel, mergedTip, restLabel, type MergedThreeInFour, type ScheduleTags } from '../domain/scheduleTags.ts';
+import { shortDate } from '../app/labels.ts';
 
 /**
  * Compact schedule chips for one team's game: B2B 1 / B2B 2 / the merged 3-in-4 stretch ("4in6 · 2nd"), then days of
@@ -55,7 +56,6 @@ export function ScheduleChips({
 /** How long the pop-up stays after the pointer leaves the chip, so the pointer can reach a game square (calendarkit's STRIP_CLOSE_MS). */
 export const STRIP_CLOSE_MS = 180;
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const logoUrl = (tri: string) => {
   const id = TEAM_BY_TRI.get(tri)?.id;
   return id ? `https://cdn.nba.com/logos/nba/${id}/global/L/logo.svg` : undefined;
@@ -180,7 +180,7 @@ function StretchChip({ m, sets }: { m: MergedThreeInFour; sets: number }) {
                     ) : (
                       <i className="tif-sq" aria-label="rest day" />
                     )}
-                    <span className="tif-num">{i === 0 || day === 1 ? `${MONTHS[Number(date.slice(5, 7)) - 1]} ${day}` : day}</span>
+                    <span className="tif-num">{i === 0 || day === 1 ? shortDate(date) : day}</span>
                   </span>
                 );
               })}

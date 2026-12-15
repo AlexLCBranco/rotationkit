@@ -21,6 +21,7 @@ import { TeamPicker } from './TeamPicker.tsx';
 import { SET_WORDS } from '../domain/gameSet.ts';
 import { withSet } from '../domain/patterns.ts';
 import { PlayerLink, TeamLink } from './Links.tsx';
+import { PlayerName } from './PlayerName.tsx';
 import { GameByGame, GameByGameLegend } from './GameByGame.tsx';
 import { closersTable, type CloserRow } from '../domain/closers.ts';
 import { CLOSE_GAME } from '../domain/config.ts';
@@ -251,9 +252,10 @@ function TeamBlock({
             id={p.id}
             team={team}
             season={season}
-            className={`tp-name${Math.max(...(computed!.names.get(p.id) ?? p.name).split(/[\s-]+/).map((w) => w.length)) > 10 ? ' long' : ''}`}
+            className={`tp-name${phone && Math.max(...(computed!.names.get(p.id) ?? p.name).split(/[\s-]+/).map((w) => w.length)) > 10 ? ' long' : ''}`}
           >
-            {computed!.names.get(p.id) ?? p.name}
+            {/* RK-29: full name on a computer, last name on a phone (as every chart and table of the page) */}
+            {phone ? (computed!.names.get(p.id) ?? p.name) : p.name}
           </PlayerLink>
           {badge(p.id)}
         </span>
@@ -449,11 +451,9 @@ function AveragesTable({ qa, sel, names }: { qa: QuarterAverages[]; sel: Selecti
           </thead>
           <tbody>
             {rows.map((p) => (
-              <tr key={p.id} data-testid="avg-row">
+              <tr key={p.id} data-testid="avg-row" data-player={p.id}>
                 <td className="name-cell">
-                  <PlayerLink id={p.id} team={sel.team} season={sel.season}>
-                    {names.get(p.id) ?? p.name}
-                  </PlayerLink>
+                  <PlayerName id={p.id} name={p.name} short={names.get(p.id) ?? p.name} team={sel.team} season={sel.season} />
                 </td>
                 <td className="num">{p.gamesPlayed}</td>
                 <td className="num strong">{formatMin(p.min)}</td>
@@ -518,9 +518,7 @@ function ClosersTable({ games, sel, names }: { games: G[]; sel: Selection; names
               {rows.map((r) => (
                 <tr key={r.id} data-testid="closers-row" data-player={r.id}>
                   <td className="name-cell">
-                    <PlayerLink id={r.id} team={sel.team} season={sel.season}>
-                      {names.get(r.id) ?? r.name}
-                    </PlayerLink>
+                    <PlayerName id={r.id} name={r.name} short={names.get(r.id) ?? r.name} team={sel.team} season={sel.season} />
                   </td>
                   <td className="num">{r.played}</td>
                   <td className="num strong">{r.closed}</td>

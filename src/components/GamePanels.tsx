@@ -10,6 +10,7 @@ import type { Game } from '../domain/types.ts';
 import type { Cursor } from './GameChart.tsx';
 import { totalPlayed } from './GameChart.tsx';
 import { PlayerLink, TeamLink } from './Links.tsx';
+import { PlayerName } from './PlayerName.tsx';
 import { seasonOf } from '../domain/season.ts';
 import { HelpLink } from './HelpLink.tsx';
 
@@ -123,6 +124,7 @@ export function LineupList({ g, team, segs, names, onPick }: { g: Game; team: st
 type SortKey = string;
 
 export function QuarterTable({ g, team }: { g: Game; team: string }) {
+  const names = useGameNames(g); // RK-29: the chart's way of writing a player (full on a computer, last name on a phone)
   const rows = useMemo(
     () =>
       g.players
@@ -188,9 +190,7 @@ export function QuarterTable({ g, team }: { g: Game; team: string }) {
           {sorted.map((r) => (
             <tr key={r.p.id} data-testid="quarter-row">
               <td className="name-cell">
-                <PlayerLink id={r.p.id} team={team} season={seasonOf(g.id)}>
-                  {r.p.name}
-                </PlayerLink>
+                <PlayerName id={r.p.id} name={r.p.name} short={names.get(r.p.id) ?? r.p.name} team={team} season={seasonOf(g.id)} />
               </td>
               <td className="num">{r.p.starter ? '✓' : ''}</td>
               <td className="num strong">{formatMin(r.min)}</td>

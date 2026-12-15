@@ -54,7 +54,14 @@ export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n
 export const formatMin = (sec: number) => formatDuration(sec);
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// RK-29: the site's one way to write a date, in its own words (never numbers only, never the browser's language).
+/** "Dec 12" (inside a season's pages). */
 export const shortDate = (iso: string) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`;
+/** "Dec 12, 2026" (where the year is needed). */
+export const longDate = (iso: string) => `${shortDate(iso)}, ${Number(iso.slice(0, 4))}`;
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+/** "Sat · Dec 12, 2026" (Home's date box). */
+export const dayLabel = (iso: string) => `${WEEKDAYS[new Date(`${iso.slice(0, 10)}T12:00:00Z`).getUTCDay()]} · ${longDate(iso)}`;
 
 /** Hover text of every USG% column. */
 export const USG_TITLE =

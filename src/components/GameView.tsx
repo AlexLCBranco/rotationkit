@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { loadGame, loadIndex, loadSchedule, loadTeamGames } from '../app/data.ts';
 import { usualFor, usualSelection, type Usual } from '../domain/usual.ts';
 import { useAsync } from '../app/hooks.ts';
-import { formatMin, shortDate, signed } from '../app/labels.ts';
+import { formatMin, longDate, signed } from '../app/labels.ts';
 import { format, here, parse, type Nav, type Route } from '../app/route.ts';
 import { teamName } from '../app/teams.ts';
 import { scheduleTags, type ScheduleTags } from '../domain/scheduleTags.ts';
@@ -250,7 +250,7 @@ export function GameView({ seasons, season, route, nav, rememberedTeam }: Props)
                       next game →
                     </button>
                     <a className="link" href={format(dayRoute(dayNav.date))} data-testid="day-back">
-                      Back to {shortDate(dayNav.date)} {dayNav.date.slice(0, 4)}
+                      Back to {longDate(dayNav.date)}
                     </a>
                   </span>
                 )}
@@ -337,7 +337,7 @@ function GameHeader({ g, team, entry, label, ours, theirs }: { g: Game; team: st
         <span className="muted" data-testid="game-title-date">
           {/* RK-27: the "·" only between the score and the date on one line, never at the start of a line */}
           <span className="gt-sep">· </span>
-          {shortDate(g.date)} {g.date.slice(0, 4)}
+          {longDate(g.date)}
           {g.periods > REG_PERIODS ? ` · Final/${g.periods === 5 ? 'OT' : `${g.periods - REG_PERIODS}OT`}` : ' · Final'}
         </span>
         <GameBadge g={g} />

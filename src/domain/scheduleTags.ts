@@ -5,6 +5,7 @@
 // too, so the latest finished game already shows "B2B 1" when the team plays tomorrow.
 
 import type { ScheduleLike } from './rest.ts';
+import { shortDate } from '../app/labels.ts';
 
 export type Position = 1 | 2 | 3;
 
@@ -122,8 +123,7 @@ export const mergedLabel = (m: MergedThreeInFour) => `${m.ids.length}in${m.days}
 /** The chip: "4in6 · 2nd" — the stretch, then this game's place in it. */
 export const mergedChip = (m: MergedThreeInFour) => `${mergedLabel(m)} · ${ordinal(m.position)}`;
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const md = (iso: string) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`;
+const md = shortDate; // RK-29: the site's one date format
 
 /** Pop-up line: "4 games in 6 days (Oct 28 – Nov 2), tonight the 2nd". */
 export const mergedTip = (m: MergedThreeInFour) => `${m.ids.length} games in ${m.days} days (${md(m.dates[0]!)} – ${md(m.dates.at(-1)!)}), tonight the ${ordinal(m.position)}`;

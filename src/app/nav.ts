@@ -2,7 +2,7 @@
 // Where = the app's main places (header tabs); the breadcrumb = the path to the current screen, each part with its
 // siblings; How = how the place is looked at (Games: whole game | 4th quarter; Leaders: minutes & points | full Q4s).
 
-import { shortDate } from './labels.ts';
+import { longDate, shortDate } from './labels.ts';
 import { DEFAULT_FULLQ4, DEFAULT_LEADERS, type Route } from './route.ts';
 import { tabRoute } from './tabs.ts';
 import { TEAM_CODES, teamName } from './teams.ts';
@@ -143,7 +143,7 @@ export function crumbs(r: Route, season: string, d: CrumbData): Crumb[] {
     out.push(teamPart(r.team));
     out.push({ label: d.playerName ?? 'Player', items: [] });
   } else if (r.view === 'day') {
-    if (r.day.date) out.push({ label: `${shortDate(r.day.date)}, ${r.day.date.slice(0, 4)}`, items: [] });
+    if (r.day.date) out.push({ label: longDate(r.day.date), items: [] });
   } else if (r.view === 'leaders' || r.view === 'fullq4') {
     const how: LeadersHow = r.view;
     out.push({ label: LEADERS_HOWS.find((h) => h[0] === how)![1], items: LEADERS_HOWS.map(([h, label]) => ({ label, route: leadersHowRoute(r, h), on: h === how })) });

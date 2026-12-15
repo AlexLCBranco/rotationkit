@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { loadIndex, loadSchedule } from '../app/data.ts';
 import { useAsync } from '../app/hooks.ts';
-import { shortDate } from '../app/labels.ts';
+import { longDate } from '../app/labels.ts';
 import type { Nav } from '../app/route.ts';
 import { teamName } from '../app/teams.ts';
 import { SITE_NAME } from '../app/site.ts';
@@ -41,7 +41,7 @@ export function DeepLink({ id, seasons, nav }: { id: string; seasons: string[]; 
         <h1>Rotation data not available for this game yet</h1>
         {entry ? (
           <p data-testid="deeplink-matchup">
-            {team(entry.away)} @ {team(entry.home)} · {shortDate(entry.date)}, {entry.date.slice(0, 4)}
+            {team(entry.away)} @ {team(entry.home)} · {longDate(entry.date)}
             {entry.label ? <span className="muted"> · {entry.label}</span> : null}
             <br />
             <span className="muted">

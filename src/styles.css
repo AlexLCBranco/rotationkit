@@ -1160,3 +1160,17 @@ th .help-q { margin-left: 2px; }
 .tpk-panel.inline .tpk-team:hover { border-color: var(--accent); }
 .tpk-panel.inline .tpk-tri { width: auto; }
 .tpk-panel.inline .tpk-name { display: none; }
+
+/* RK-29: a player in a chart or table: photo + full name (computer), photo + last name (phone) — PlayerName.tsx */
+.pn { display: inline-flex; align-items: center; gap: 8px; vertical-align: middle; }
+.pn .headshot { width: 22px; height: 22px; }
+.pn-name { font-weight: 600; white-space: nowrap; color: #4ea1ff; }
+@media (max-width: 767px) {
+  .pn { gap: 5px; }
+  .pn-name { white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }
+}
+/* RK-29: Home's date box, "Sat · Dec 12, 2026"; the browser's date field sits under it (opens the calendar) */
+.db-day { position: relative; display: inline-flex; }
+.db-day-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; color: var(--text); cursor: pointer; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.db-day-btn:hover { border-color: #3a3a3a; }
+.db-day-input { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; color-scheme: dark; }

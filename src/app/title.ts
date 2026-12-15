@@ -1,13 +1,12 @@
 // What the browser tab says for each page (RK-9 / RK-16): the page's own part; src/app/site.ts adds the site's name.
 // The same words are written into each generated page's <title> and link preview (RK-14), so they are pure functions.
 
-import { shortDate } from './labels.ts';
+import { longDate } from './labels.ts';
 import type { Route } from './route.ts';
 import { teamName } from './teams.ts';
 import { seasonOf } from '../domain/season.ts';
 import type { GameIndexEntry } from '../domain/types.ts';
 
-const longDate = (iso: string) => `${shortDate(iso)}, ${iso.slice(0, 4)}`;
 
 /** "LAL 112, BOS 108 · Nov 20, 2026 · rotations" (away team first). */
 export const gameTitle = (e: Pick<GameIndexEntry, 'date' | 'home' | 'away' | 'hs' | 'as'>) => `${e.away} ${e.as}, ${e.home} ${e.hs} · ${longDate(e.date)} · rotations`;

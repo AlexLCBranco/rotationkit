@@ -6,7 +6,7 @@
 import { useCallback, useMemo } from 'react';
 import { loadGame, loadIndex, loadQuarters, loadSchedule } from '../app/data.ts';
 import { useAsync } from '../app/hooks.ts';
-import { formatMin, shortDate } from '../app/labels.ts';
+import { formatMin, longDate } from '../app/labels.ts';
 import { format, type DayQuery, type Nav, type Route } from '../app/route.ts';
 import { TEAM_BY_TRI } from '../data/teams.ts';
 import { scheduleTags } from '../domain/scheduleTags.ts';
@@ -61,7 +61,7 @@ export function DayView({ seasons, season, route, nav, rememberedTeam }: Props) 
     <div className="page wide">
       <HomeTop route={route} season={season} rememberedTeam={rememberedTeam} nav={nav} />
       <h2 className="home-games-title" data-testid="home-games-title">
-        {c?.date ? (c.latest ? 'Latest games' : `Games on ${shortDate(c.date)}, ${c.date.slice(0, 4)}`) : 'Games'}
+        {c?.date ? (c.latest ? 'Latest games' : `Games on ${longDate(c.date)}`) : 'Games'}
       </h2>
       <PageRows
         line={
@@ -104,7 +104,7 @@ export function DayView({ seasons, season, route, nav, rememberedTeam }: Props) 
           </section>
           <section className="dv-leaders" aria-label="Q4 minutes leaders of the day">
             <h2>
-              Q4 minutes leaders <span className="muted">· {c.date ? `${shortDate(c.date)} ${c.date.slice(0, 4)}` : ''}</span>
+              Q4 minutes leaders <span className="muted">· {c.date ? longDate(c.date) : ''}</span>
             </h2>
             <div className="dv-leaders-opts">
               <NoBlowoutsToggle checked={q.noBlowouts} onChange={(b) => set({ noBlowouts: b })} label="No blowouts" />

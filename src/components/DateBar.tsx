@@ -2,7 +2,8 @@
 // next day with games, a date input, and "No games on X; showing Y" when the asked date has none.
 // arrowKeys: ← / → change the day too (not while typing in a field or with a modifier held).
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { dayLabel, longDate } from '../app/labels.ts';
 import { GARBAGE_RULE } from './LeadersView.tsx';
 import { HelpLink } from './HelpLink.tsx';
 
@@ -19,6 +20,17 @@ interface Props {
 }
 
 export function DateBar({ dates, date, asked, onDate, arrowKeys = false, testPrefix = 'db' }: Props) {
+  const input = useRef<HTMLInputElement>(null);
+  const openPicker = () => {
+    const el = input.current;
+    if (!el) return;
+    try {
+      el.showPicker();
+    } catch {
+      el.focus();
+      el.click();
+    }
+  };
   const i = date ? dates.indexOf(date) : -1;
   const prev = i > 0 ? dates[i - 1] : undefined;
   const next = i >= 0 && i < dates.length - 1 ? dates[i + 1] : undefined;
@@ -42,21 +54,35 @@ export function DateBar({ dates, date, asked, onDate, arrowKeys = false, testPre
       <button className="gp-arrow" disabled={!prev} onClick={() => prev && onDate(prev)} aria-label="Previous day" title="Previous day with games (←)" data-testid={`${testPrefix}-prev`}>
         ◀
       </button>
-      <input
-        type="date"
-        aria-label="Date"
-        data-testid={`${testPrefix}-date`}
-        value={date ?? ''}
-        min={dates[0]}
-        max={dates[dates.length - 1]}
-        onChange={(e) => e.target.value && onDate(e.target.value)}
-      />
+      {/* RK-29: the box shows the day in the site's own words ("Sat · Dec 12, 2026"), the same in every browser; the
+          browser's date field lies under it, so pressing the box opens the calendar to pick a day. */}
+      <span className="db-day">
+        <button type="button" className="db-day-btn" onClick={openPicker} title="Pick a day" data-testid={`${testPrefix}-day`}>
+          <span data-testid={`${testPrefix}-day-text`}>{date ? dayLabel(date) : 'Pick a day'}</span>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <rect x="2" y="3" width="12" height="11" rx="2" fill="none" stroke="currentColor" strokeWidth="1.4" />
+            <path d="M2 6.5h12M5 1.5v3M11 1.5v3" stroke="currentColor" strokeWidth="1.4" />
+          </svg>
+        </button>
+        <input
+          ref={input}
+          type="date"
+          className="db-day-input"
+          aria-label="Date"
+          tabIndex={-1}
+          data-testid={`${testPrefix}-date`}
+          value={date ?? ''}
+          min={dates[0]}
+          max={dates[dates.length - 1]}
+          onChange={(e) => e.target.value && onDate(e.target.value)}
+        />
+      </span>
       <button className="gp-arrow" disabled={!next} onClick={() => next && onDate(next)} aria-label="Next day" title="Next day with games (→)" data-testid={`${testPrefix}-next`}>
         ▶
       </button>
       {asked && date !== asked && (
         <span className="muted" data-testid={`${testPrefix}-note`}>
-          No games on {asked}; showing {date}.
+          No games on {longDate(asked)}; showing {date ? longDate(date) : ''}.
         </span>
       )}
     </div>

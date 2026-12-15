@@ -6,16 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### RK-29 — Names and dates look the same everywhere
-**In short:** A player is written the same way on every chart and table of a page, and a date is written the same way across the site.
-**Batch:** E
-From the owner, 2026-12-14: "put everything in man" (Claude's review, point 9); "Alignment matters".
-Seen live: Averages writes "Jalen Johnson" with a photo in Typical stints but "Johnson" in Heat map, Game by game, "Minutes & fouls" and Closers (the tables with no photo). Dates come as "10/21/2026" (games list), "Dec 12" (player page, Game by game) and "13/12/2026" (By day's date box, which follows the browser's language).
-- Desktop: photo + full name in every chart and table that lists players. Phone: last name (two lines when long), photo where the row has room; the same choice for every table of a page.
-- Dates: "Dec 12" inside a season's pages; "Dec 12, 2026" where the year is needed (page titles, By day). Never numbers only.
-- By day's date box shows "Sat · Dec 12, 2026" in the site's own words, the same in every browser; pressing it still opens the calendar to pick a day.
-**Tests:** unit: the one date formatter gives "Dec 12" and "Dec 12, 2026". e2e desktop: on Averages every player cell in the three tabs and both tables has a photo and the full name; e2e with the browser set to pt-BR: By day's date reads "Dec 13, 2026", not "13/12/2026"; no page shows a date like "10/21/2026".
-
 ### RK-30 — Player page starts with the player
 **In short:** A player's page opens with his photo, his name in big letters and his team at the very top, and on a phone the numbers on his bars no longer run into each other.
 **Batch:** F

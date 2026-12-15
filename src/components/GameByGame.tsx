@@ -79,7 +79,8 @@ export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, nav, s
             <span className="gc-namebox">
               <span className="gc-name" title={p.name}>
                 <PlayerLink id={p.id} team={sel.team} season={sel.season}>
-                  {names.get(p.id) ?? p.name}
+                  {/* RK-29: full name on a computer, last name on a phone */}
+                  {phone ? (names.get(p.id) ?? p.name) : p.name}
                 </PlayerLink>
               </span>
               {badge(p.id)}
