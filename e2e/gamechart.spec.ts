@@ -231,9 +231,9 @@ test('rows (incl. DNP rows) show full names', async ({ page }) => {
 test('"when does he sit?" in the team table and the player view header', async ({ page }) => {
   await page.goto('/team/ORL?s=2025-26&w=10');
   const row = page.getByTestId('avg-row').filter({ hasText: 'Banchero' });
-  await expect(row.getByTestId('sit-cell')).toHaveText(/^Q1 out ~\d+:\d0 \(\d+\)/);
+  await expect(row.locator('[data-testid=sit-cell][data-q="1"]')).toContainText(/^sits \d+:\d0/);
   await page.goto('/player/ORL/1631094?s=2025-26&w=10');
-  await expect(page.getByTestId('sit-line')).toContainText(/When he sits: Q1 out ~\d+:\d0 \(\d+\)/);
+  await expect(page.locator('[data-testid=sit-box][data-q="1"]')).toContainText(/sits \d+:\d0/);
 });
 
 test('minutes trend: one mark per game with the team, values = per-game minutes, DNP and garbage-time marks', async ({ page }, info) => {

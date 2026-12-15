@@ -21,7 +21,7 @@ import { describeStint, StintBars } from './Stints.tsx';
 import { rosterOf, SelectionSummary } from './TeamView.tsx';
 import { BroadcastTags, GameBadge } from './GameBadge.tsx';
 import { quarterStats } from '../domain/gameChart.ts';
-import { describeSit, minutesTrend, sitPattern, type Selection } from '../domain/patterns.ts';
+import { minutesTrend, sitCells, sitPattern, type Selection } from '../domain/patterns.ts';
 import { gameMarks, missedTag, type GameMark } from '../domain/missedGames.ts';
 import { GameSquares, MissedBadge, SquaresLegend } from './GameSquares.tsx';
 import { seasonOf } from '../domain/season.ts';
@@ -36,6 +36,7 @@ import { loadReadout, saveReadout } from '../app/readoutSettings.ts';
 import { playerFullQ4 } from '../domain/fullQ4.ts';
 import { RosterPanel } from './RosterPanel.tsx';
 import { HelpLink } from './HelpLink.tsx';
+import { SitBoxes, SitKey } from './SitCells.tsx';
 
 interface Props {
   seasons: string[];
@@ -84,7 +85,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
     const tag = missedTag(teamGames, team, player, idx);
     // Games he was out (not in the box score) while with the team: a thin row in his list instead of a gap.
     const outRows = new Map(marks.filter((m) => m.status === 'out').map((m) => [m.game.id, m]));
-    return { ...roster, sel, rows, missed, periods, trend, fullQ4, marks, tag, outRows, fullName: anyName ?? String(player) };
+    return { ...roster, sel, rows, missed, periods, trend, fullQ4, marks, tag, outRows, sit: sitCells(sitPattern(sel, player)), fullName: anyName ?? String(player) };
   }, [data, season, team, player, route.filters]);
 
   const total = c ? periodEnd(c.periods) : 2880;
@@ -157,11 +158,11 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
       {c && (
         <>
           <SelectionSummary sel={c.sel} names={c.names} seasons={seasons} onSwitchSeason={(s) => go({ season: s })} />
-          <p className="sit-line" data-testid="sit-line">
-            <strong>When he sits:</strong>{' '}
-            {describeSit(sitPattern(c.sel, player)) || <span className="muted">no pattern seen in 3+ games of this selection</span>}
-            <span className="muted"> · median game clock (games)</span>
-          </p>
+          <div className="sit-line" data-testid="sit-line">
+            <strong>First change (usual clock):</strong>
+            <SitBoxes cells={c.sit} />
+            <SitKey cells={c.sit} />
+          </div>
           <p className="fq-counter" data-testid="fq-counter">
             <strong>Full Q4s:</strong> {c.fullQ4.full.size} of {c.fullQ4.played} game{c.fullQ4.played === 1 ? '' : 's'}
             <span className="muted"> · on court for the whole regulation 4th quarter (12:00) · games of this selection he played</span>

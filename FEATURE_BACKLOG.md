@@ -6,18 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### RK-31 — "When he sits" in plain words, one box per quarter
-**In short:** The long line of codes that says when a player usually rests becomes four small boxes, one per quarter, that anyone can read.
-**Batch:** F
-From the owner, 2026-12-14: "put everything in man" (Claude's review, point 5). The design below is Claude's.
-Seen live: Averages' "When he sits" column reads "Q1 out ~2:50 (21) · Q1 in ~1:10 (4) · Q2 in ~8:10 (20) · …" and scrolls sideways inside the table even at 1440 px; the player page prints the same sentence.
-- Four columns Q1 to Q4 under one heading "First change (usual clock)". A cell shows "sits 2:50" (he usually leaves the court for the first time with 2:50 left) and / or "in 8:10" (he usually comes in with 8:10 left), one per line; an empty cell is "—".
-- Hover or tap a cell: the full sentence with the count, from the same numbers as today: "In 21 of 24 games he first sat down with about 2:50 left in the 1st quarter."
-- Same rule as today for what is shown (`sitPattern`: seen in at least 3 games). No number changes, only how it is written.
-- The player page shows the same four boxes instead of the sentence.
-- The table no longer scrolls sideways at 1280 px.
-**Tests:** unit: cells for a starter, a bench player and a player with nothing to show. e2e: Averages ATL season, the "Minutes & fouls" table has no sideways scroll at 1280 px, no cell contains "~" or "(21)"; hover on a cell gives the full sentence; phone: no page-level sideways scroll.
-
 ### RK-32 — Desktop: the two narrow tables use the empty half of the screen
 **In short:** On a computer the "Full 4th quarters" list runs in two columns, and the Closers table gets the list of close games next to it.
 **Batch:** F

@@ -309,6 +309,8 @@ export interface SitEvent {
   clock: string;
   /** Games the event happened in (≥ minGames). */
   n: number;
+  /** Games of the selection he played (the games looked at). */
+  of: number;
 }
 
 export const median = (xs: number[]) => {
@@ -330,9 +332,11 @@ export function sitPattern(sel: Selection, playerId: number, minGames = 3, cfg: 
     if (!times.has(k)) times.set(k, []);
     times.get(k)!.push(t);
   };
+  let of = 0;
   for (const g of sel.games) {
     const p = g.players.find((x) => x.id === playerId && x.team === sel.team);
     if (!p?.played) continue;
+    of++;
     const excl = sel.filters.blowout ? blowoutIntervals(g, cfg) : [];
     const garbage = (t: number) => excl.some(([a, b]) => a <= t && t < b);
     for (let q = 1; q <= 4; q++) {
@@ -350,12 +354,38 @@ export function sitPattern(sel: Selection, playerId: number, minGames = 3, cfg: 
     const [period, kind] = [Number(k.split(':')[0]), k.split(':')[1] as 'out' | 'in'];
     const t = median(ts);
     const remaining = Math.round((periodEnd(period) - t) / 10) * 10;
-    out.push({ period, kind, t, clock: `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`, n: ts.length });
+    out.push({ period, kind, t, clock: `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`, n: ts.length, of });
   }
   return out.sort((a, b) => a.t - b.t);
 }
 
-export const describeSit = (evs: SitEvent[]) => evs.map((e) => `Q${e.period} ${e.kind} ~${e.clock} (${e.n})`).join(' · ');
+const QUARTER_WORDS = ['1st', '2nd', '3rd', '4th'];
+
+/** RK-31: one box per regulation quarter, its first changes in time order ("sits 2:50", "in 8:10"). */
+export interface SitCell {
+  period: number;
+  lines: { kind: 'out' | 'in'; text: string; sentence: string }[];
+  /** Hover / tap text: the full sentences with the counts, or why the box is empty. */
+  title: string;
+}
+
+/** Full sentence for one change, from the same numbers as the box: "In 21 of 24 games he first sat down with about 2:50 left in the 1st quarter." */
+export const sitSentence = (e: SitEvent) =>
+  `In ${e.n} of ${e.of} game${e.of === 1 ? '' : 's'} he first ${e.kind === 'out' ? 'sat down' : 'came in'} with about ${e.clock} left in the ${QUARTER_WORDS[e.period - 1]} quarter.`;
+
+/** The four boxes Q1–Q4 for `sitPattern`'s events (same rule: seen in at least 3 games). */
+export function sitCells(evs: SitEvent[], minGames = 3): SitCell[] {
+  return [1, 2, 3, 4].map((period) => {
+    const lines = evs
+      .filter((e) => e.period === period)
+      .sort((a, b) => a.t - b.t)
+      .map((e) => ({ kind: e.kind, text: `${e.kind === 'out' ? 'sits' : 'in'} ${e.clock}`, sentence: sitSentence(e) }));
+    const title = lines.length
+      ? lines.map((l) => l.sentence).join('\n')
+      : `Nothing to show for the ${QUARTER_WORDS[period - 1]} quarter: no change seen in ${minGames} or more games.`;
+    return { period, lines, title };
+  });
+}
 
 export interface TrendPoint {
   gameId: string;

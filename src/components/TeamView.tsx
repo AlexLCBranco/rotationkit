@@ -8,7 +8,7 @@ import { formatUsg } from '../domain/usage.ts';
 import { shortNames } from '../app/names.ts';
 import type { Route } from '../app/route.ts';
 import { teamName } from '../app/teams.ts';
-import { describeSit, isRarelyUsed, quarterAverages, selectGames, sitPattern, teamPattern, type Filters as F, type PlayerPattern, type QuarterAverages, type Selection } from '../domain/patterns.ts';
+import { isRarelyUsed, sitCells, quarterAverages, selectGames, sitPattern, teamPattern, type Filters as F, type PlayerPattern, type QuarterAverages, type Selection } from '../domain/patterns.ts';
 import { formatClock, periodAt, periodEnd } from '../domain/time.ts';
 import type { Game } from '../domain/types.ts';
 import { Filters } from './Filters.tsx';
@@ -26,6 +26,7 @@ import { GameByGame, GameByGameLegend } from './GameByGame.tsx';
 import { closersTable, type CloserRow } from '../domain/closers.ts';
 import { CLOSE_GAME } from '../domain/config.ts';
 import type { Game as G } from '../domain/types.ts';
+import { SitKey, SitTds } from './SitCells.tsx';
 import { HelpLink } from './HelpLink.tsx';
 import { GameSquares, MissedBadge, SquaresLegend, squaresPerLine, squaresWidth } from './GameSquares.tsx';
 import { gameMarks, missedTag, type GameMark, type MissedTag } from '../domain/missedGames.ts';
@@ -410,6 +411,7 @@ function AveragesTable({ qa, sel, names }: { qa: QuarterAverages[]; sel: Selecti
   // Sortable columns: MIN (default), USG%, PF; always biggest first, ties by minutes.
   const [sort, setSort] = useState<'min' | 'usg' | 'pf'>('min');
   const rows = useMemo(() => [...qa].sort((a, b) => (sort === 'usg' ? (b.usg ?? -1) - (a.usg ?? -1) : sort === 'pf' ? b.pf - a.pf : 0) || b.min - a.min), [qa, sort]);
+  const sit = useMemo(() => new Map(qa.map((p) => [p.id, sitCells(sitPattern(sel, p.id))])), [qa, sel]);
   const th = (key: typeof sort, label: string, title?: string) => (
     <th className={`num sortable${sort === key ? ' sorted' : ''}`} aria-sort={sort === key ? 'descending' : 'none'} title={title}>
       <button onClick={() => setSort(key)}>{label}</button>
@@ -428,7 +430,9 @@ function AveragesTable({ qa, sel, names }: { qa: QuarterAverages[]; sel: Selecti
               <th colSpan={4} />
               <th colSpan={qs.length} className="qgroup qgroup-start">MIN per quarter</th>
               <th colSpan={qs.length + 1} className="qgroup qgroup-start">PF per quarter</th>
-              <th />
+              <th colSpan={4} className="qgroup qgroup-start" title="The usual game clock of his first change in each quarter. Hover or tap a box for the full sentence.">
+                First change (usual clock)
+              </th>
             </tr>
             <tr>
               <th className="name-col">Player</th>
@@ -446,7 +450,11 @@ function AveragesTable({ qa, sel, names }: { qa: QuarterAverages[]; sel: Selecti
                 </th>
               ))}
               {th('pf', 'PF')}
-              <th title="Median game clock of his first sub-out / first entry per quarter (games it happened in); shown when seen in 3+ games">When he sits</th>
+              {['Q1', 'Q2', 'Q3', 'Q4'].map((q, i) => (
+                <th key={`s${q}`} className={`sit-head${i === 0 ? ' qgroup-start' : ''}`}>
+                  {q}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -471,14 +479,13 @@ function AveragesTable({ qa, sel, names }: { qa: QuarterAverages[]; sel: Selecti
                   </td>
                 ))}
                 <td className="num strong">{f1(p.pf)}</td>
-                <td className="sit-cell" data-testid="sit-cell">
-                  {describeSit(sitPattern(sel, p.id)) || <span className="muted">—</span>}
-                </td>
+                <SitTds cells={sit.get(p.id)!} />
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      <SitKey cells={rows.flatMap((p) => sit.get(p.id) ?? [])} />
     </details>
   );
 }

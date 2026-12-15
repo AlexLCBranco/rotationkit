@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-15
+- RK-31 — "When he sits" in plain words, one box per quarter (v0.14.0)
+  The long line of codes for when a player rests is now four small boxes, Q1 to Q4, like "sits 2:50" or "in 8:10"; hover or tap one for the full sentence ("In 21 of 24 games he first sat down with about 2:50 left in the 1st quarter.").
 - RK-30 — Player page starts with the player (v0.14.0)
   A player's page now opens with his photo, his name in big letters and his team (logo + name) at the very top, and on a phone a bar's number is only drawn when it fits inside the bar.
 - RK-29 — Names and dates look the same everywhere (v0.13.0)

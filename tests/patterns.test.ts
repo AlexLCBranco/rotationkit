@@ -204,13 +204,35 @@ describe('sitPattern ("when does he sit?")', () => {
     game(`2026-01-0${i + 1}`, 'AAA', 'BBB', [pl(7, 'AAA', s)]),
   );
   it('medians with counts; events seen in < 3 games are not shown', async () => {
-    const { sitPattern, describeSit } = await import('../src/domain/patterns.ts');
+    const { sitPattern } = await import('../src/domain/patterns.ts');
     const evs = sitPattern(selectGames(games, '2025-26', 'AAA', F({ blowout: false })), 7);
-    expect(evs.map((e) => [e.period, e.kind, e.clock, e.n])).toEqual([
-      [1, 'out', '4:40', 4],
-      [2, 'in', '9:00', 4],
+    expect(evs.map((e) => [e.period, e.kind, e.clock, e.n, e.of])).toEqual([
+      [1, 'out', '4:40', 4, 4],
+      [2, 'in', '9:00', 4, 4],
     ]);
-    expect(describeSit(evs)).toBe('Q1 out ~4:40 (4) · Q2 in ~9:00 (4)');
+  });
+  it('RK-31: four boxes in plain words; the full sentence carries the count', async () => {
+    const { sitPattern, sitCells } = await import('../src/domain/patterns.ts');
+    // Starter (above): Q1 "sits 4:40", Q2 "in 9:00", Q3 / Q4 nothing.
+    const starter = sitCells(sitPattern(selectGames(games, '2025-26', 'AAA', F({ blowout: false })), 7));
+    expect(starter.map((c) => c.lines.map((l) => l.text))).toEqual([['sits 4:40'], ['in 9:00'], [], []]);
+    expect(starter[0]!.title).toBe('In 4 of 4 games he first sat down with about 4:40 left in the 1st quarter.');
+    expect(starter[1]!.title).toBe('In 4 of 4 games he first came in with about 9:00 left in the 2nd quarter.');
+    expect(starter[2]!.title).toMatch(/^Nothing to show for the 3rd quarter/);
+    for (const c of starter) for (const l of c.lines) expect(l.text).not.toMatch(/[~()]/);
+    // Bench player: in at 5:00 left of Q1 (420), out at 2:00 left of Q2 (1320); in at 6:00 left of Q3 (1800) in 3 of 4 games.
+    const bench = [0, 1, 2, 3].map((i) =>
+      game(`2026-03-0${i + 1}`, 'AAA', 'BBB', [pl(9, 'AAA', [[420, 720, 0], [720, 1320, 0], ...(i < 3 ? ([[1800, 2160, 0]] as Stint[]) : [])])]),
+    );
+    const b = sitCells(sitPattern(selectGames(bench, '2025-26', 'AAA', F({ blowout: false })), 9));
+    expect(b.map((c) => c.lines.map((l) => l.text))).toEqual([['in 5:00'], ['sits 2:00'], ['in 6:00'], []]);
+    expect(b[2]!.title).toBe('In 3 of 4 games he first came in with about 6:00 left in the 3rd quarter.');
+    // A player with nothing to show (2 games only): four empty boxes.
+    const none = sitCells(sitPattern(selectGames(games.slice(-2), '2025-26', 'AAA', F({ blowout: false })), 7));
+    expect(none.map((c) => c.lines.length)).toEqual([0, 0, 0, 0]);
+    // A box with both: time order, one per line.
+    const both = [0, 1, 2].map((i) => game(`2026-04-0${i + 1}`, 'AAA', 'BBB', [pl(5, 'AAA', [[0, 400, 0], [600, 720, 0]])]));
+    expect(sitCells(sitPattern(selectGames(both, '2025-26', 'AAA', F({ blowout: false })), 5))[0]!.lines.map((l) => l.text)).toEqual(['sits 5:20', 'in 2:00']);
   });
   it('even count → mean of the middle two; rounding to 10 s', async () => {
     const { median } = await import('../src/domain/patterns.ts');

@@ -281,8 +281,17 @@ svg .cursor { fill: none; stroke: #fff; stroke-width: 2; vector-effect: non-scal
 .log-head { font-size: 15px; margin: 0 0 6px; }
 .name .badges { margin-left: 6px; font-size: 10px; }
 .name .badge { padding: 0 5px; }
-.sit-cell { white-space: nowrap; font-size: 12px; }
-.sit-line { margin: 6px 0; font-size: 14px; }
+/* RK-31: first change per quarter, one small box each ("sits 2:50" / "in 8:10", one per line) */
+.sit-cell { font-size: 12px; line-height: 1.3; vertical-align: top; }
+.sit-cell > span, .sit-box > span { display: block; white-space: nowrap; }
+.sit-head { text-align: left; }
+.sit-out { color: #fca5a5; }
+.sit-in { color: #86efac; }
+.sit-line { margin: 6px 0; font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.sit-boxes { display: grid; grid-template-columns: repeat(4, minmax(64px, auto)); gap: 6px; }
+.sit-box { border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: 13px; line-height: 1.3; min-height: 2.6em; }
+.sit-box .sit-q { color: var(--muted); font-size: 11px; font-weight: 600; }
+.sit-key { font-size: 12px; margin: 6px 0 0; flex-basis: 100%; }
 .trend { margin: 14px 0 6px; max-width: 760px; }
 .trend figcaption { font-size: 14px; margin-bottom: 4px; }
 .trend svg { width: 100%; height: auto; display: block; }
