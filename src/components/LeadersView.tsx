@@ -13,7 +13,8 @@ import { formatUsg } from '../domain/usage.ts';
 import { USG_TITLE } from '../app/labels.ts';
 import type { Window } from '../domain/patterns.ts';
 import { PATTERN_CONFIG } from '../domain/config.ts';
-import { PageRows, Row, SeasonChips, SetChips, Switch, TeamStrip } from './PageRows.tsx';
+import { PageRows, Row, SeasonChips, SetChips, Switch } from './PageRows.tsx';
+import { TeamPicker } from './TeamPicker.tsx';
 import { inSet, SET_WORDS, type GameSet } from '../domain/gameSet.ts';
 import { withSet } from '../domain/patterns.ts';
 import { LEADERS_HOWS, leadersHowRoute } from '../app/nav.ts';
@@ -74,8 +75,8 @@ export function LeadersView({ seasons, season, route, nav }: Props) {
             <Row label="How">
               <Switch label="How" testId="how" idPrefix="how" value="leaders" options={LEADERS_HOWS} onChange={(h) => nav(leadersHowRoute({ ...route, season }, h))} />
             </Row>
-            <Row label="Team" grow>
-              <TeamStrip team={q.only} onChange={(t) => set({ only: t || null })} label="Only this team" testId="leaders-team" none={['All teams', "Every team's players"]} />
+            <Row label="Team">
+              <TeamPicker team={q.only} onChange={(t) => set({ only: t || null })} label="Only this team" testId="leaders-team" none={['All teams', "Every team's players"]} />
             </Row>
           </>
         }

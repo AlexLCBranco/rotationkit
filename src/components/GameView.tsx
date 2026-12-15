@@ -11,7 +11,8 @@ import { TEAM_BY_TRI } from '../data/teams.ts';
 import { ScheduleChips } from './ScheduleChips.tsx';
 import { Q4View } from './Q4View.tsx';
 import { GameLinks } from './GameLinks.tsx';
-import { PageRows, Row, SeasonChips, Switch, TeamStrip } from './PageRows.tsx';
+import { PageRows, Row, SeasonChips, Switch } from './PageRows.tsx';
+import { TeamPicker } from './TeamPicker.tsx';
 import { GAME_HOWS } from '../app/nav.ts';
 import { ReadoutMenu } from './ReadoutMenu.tsx';
 import { loadReadout, saveReadout } from '../app/readoutSettings.ts';
@@ -218,8 +219,8 @@ export function GameView({ seasons, season, route, nav, rememberedTeam }: Props)
                   </span>
                 )}
             </span>
-            <Row label="Team" grow>
-              <TeamStrip team={team} onChange={pickTeam} />
+            <Row label="Team">
+              <TeamPicker team={team} onChange={pickTeam} />
             </Row>
           </>
         }

@@ -859,18 +859,13 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
 .rk-prows-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; min-height: 32px; }
 .rk-prow { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
 .rk-prow-wide { flex: 1 1 100%; }
-.rk-prow-grow { flex: 1 1 340px; }
-.rk-prow-grow > .rk-chips { flex: 1 1 auto; }
 .rk-prow-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; flex: none; min-width: 52px; }
 .rk-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
-.rk-chips-strip { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
 .rk-chip {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 11px; border: 1px solid var(--line);
   border-radius: 15px; background: var(--panel); color: var(--muted); cursor: pointer; white-space: nowrap; flex: none;
   transition: background-color 0.12s, color 0.12s, border-color 0.12s;
 }
-.rk-chip .logo { width: 18px; height: 18px; flex: none; }
-.rk-chip .logo-fallback { display: none; }
 .rk-chip:hover:not(.on) { color: var(--text); border-color: var(--muted); }
 .rk-chip.on { background: var(--accent); border-color: var(--accent); color: #06121f; font-weight: 600; }
 .rk-switch { display: inline-flex; height: 32px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex: none; max-width: 100%; }
@@ -885,6 +880,57 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
 .rk-switch-btn:hover:not(.on) { color: var(--text); }
 .rk-switch-btn.on { background: var(--accent); color: #06121f; font-weight: 600; }
 .ww { display: inline-flex; gap: 6px 10px; flex-wrap: wrap; align-items: center; }
+
+/* RK-22: the team picker (TeamPicker.tsx): a button with the chosen team; its panel lists all 30 teams by division */
+.tpk { position: relative; flex: none; max-width: 100%; }
+.tpk-btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 32px; max-width: 100%; padding: 0 10px 0 8px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--panel); color: var(--text); cursor: pointer; font-size: 14px; font-weight: 600;
+}
+.tpk-btn:hover, .tpk.open .tpk-btn { border-color: var(--accent); }
+.tpk-btn .logo { width: 22px; height: 22px; flex: none; }
+.tpk-btn .logo-fallback { display: none; }
+.tpk-btn-text { white-space: nowrap; overflow: hidden; }
+.tpk-caret { color: var(--muted); font-size: 11px; }
+.tpk-vs { color: var(--muted); font-size: 13px; }
+.tpk-panel {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; width: 600px; max-width: calc(100vw - 16px); box-sizing: border-box;
+  max-height: calc(100vh - var(--header-h) - 60px); overflow-y: auto; overflow-x: hidden;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 16px 48px rgb(0 0 0 / 0.6); padding: 10px;
+}
+.tpk-top { display: flex; gap: 8px; margin-bottom: 8px; }
+.tpk-search { flex: 1; min-width: 0; height: 32px; padding: 0 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; color: var(--text); font-size: 14px; }
+.tpk-search:focus { outline: none; border-color: var(--accent); }
+.tpk-close { flex: none; width: 36px; height: 32px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; color: var(--text); cursor: pointer; }
+.tpk-none { display: block; width: 100%; margin-bottom: 8px; height: 30px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); cursor: pointer; text-align: left; padding: 0 10px; }
+.tpk-confs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.tpk-conf { min-width: 0; }
+.tpk-conf-name { font-size: 13px; font-weight: 700; color: var(--text); padding: 2px 6px 4px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.tpk-div + .tpk-div { margin-top: 6px; }
+.tpk-div-name { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 6px; }
+.tpk-team {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 26px; padding: 2px 6px; border: 0; border-radius: 6px;
+  background: none; color: var(--text); cursor: pointer; text-align: left; font-size: 13px;
+}
+.tpk-team .logo { width: 20px; height: 20px; flex: none; }
+.tpk-team .logo-fallback { display: inline-block; width: 20px; height: 20px; padding: 0; border: 0; font-size: 0; visibility: hidden; flex: none; }
+.tpk-tri { flex: none; width: 34px; font-variant-numeric: tabular-nums; }
+.tpk-name { min-width: 0; overflow-wrap: anywhere; color: var(--muted); }
+.tpk-team:hover:not(:disabled), .tpk-team:focus-visible, .tpk-none:hover, .tpk-none:focus-visible { background: #2a2a2a; outline: none; }
+.tpk-team.on, .tpk-none.on { background: var(--accent); color: #06121f; }
+.tpk-team.on .tpk-name { color: #06121f; }
+.tpk-team:disabled { opacity: 0.35; cursor: default; }
+.tpk-empty { margin: 6px; }
+@media (max-width: 767px) {
+  .tpk-btn { font-size: 13px; }
+  /* TEAM vs VERSUS: the second button drops under the first when both names do not fit */
+  .rk-prow { flex-wrap: wrap; }
+  /* the panel fills the screen, one conference under the other */
+  .tpk-panel { position: fixed; inset: 0; top: 0; left: 0 !important; width: auto; max-width: none; max-height: none; height: 100dvh; z-index: 120; border-radius: 0; border: 0; padding: 12px; }
+  .tpk-top { position: sticky; top: -12px; background: var(--panel); padding: 12px 0 8px; margin: -12px 0 4px; z-index: 1; }
+  .tpk-confs { grid-template-columns: 1fr; gap: 12px; }
+  .tpk-team { min-height: 36px; font-size: 14px; }
+}
 
 /* Narrow windows (phones): every place still visible with its label under its icon, nothing in a hamburger. */
 @media (max-width: 767px) {
@@ -967,8 +1013,6 @@ th .help-q { margin-left: 2px; }
 .dv-team-head { min-height: 24px; }
 .gc-team-title { min-height: 30px; }
 .gc-compact .gc-team-title { min-height: 18px; }
-/* in chips the fallback is an empty box of the logo's size (the code is already written next to it) */
-.rk-chip .logo-fallback { display: inline-block; width: 18px; height: 18px; padding: 0; border: 0; font-size: 0; visibility: hidden; flex: none; }
 
 /* RK-21: one square per game of the sample (GameSquares.tsx), newest first; size + gap = SQ_PITCH (10 px). */
 .sq-row { display: flex; flex-wrap: wrap; gap: 2px; padding: 4px 0; justify-content: flex-start; align-content: center; }

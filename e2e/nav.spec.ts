@@ -5,6 +5,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
+import { pickTeam } from './helpers.ts';
 
 const GAME = '0022500081'; // an ORL game (t=ORL stays in the URL)
 const PAGES: [string, string][] = [
@@ -116,7 +117,7 @@ test('places: each one opens, is highlighted, and the URL round-trips (reload, h
   expect(errors).toEqual([]);
 });
 
-test('What and How: every season chip, every team in the strip, every How option navigates and survives a reload', async ({ page }) => {
+test('What and How: every season chip, every team in the picker, every How option navigates and survives a reload', async ({ page }) => {
   test.setTimeout(120_000);
   const errors = trackErrors(page);
   // How: Games (whole game | 4th quarter), Leaders (minutes & points | full 4th quarters)
@@ -148,35 +149,34 @@ test('What and How: every season chip, every team in the strip, every How option
     await page.reload();
     await expect(page.getByTestId('season-chips').locator('[aria-checked=true]')).toHaveText('2026-27');
   }
-  // Every team (Averages); the chosen one highlighted and scrolled into view in its strip
+  // Every team (Averages, RK-22's picker); the chosen one highlighted in the panel
   await page.goto('/team/ORL?s=2025-26');
-  const strip = page.getByTestId('team-picker');
-  await expect(strip.getByRole('radio')).toHaveCount(30);
-  const teams = await strip.getByRole('radio').evaluateAll((els) => els.map((e) => e.getAttribute('data-value')!));
+  const picker = page.getByTestId('team-picker');
+  await picker.getByTestId('team-picker-button').click();
+  const teams = await page.getByTestId('team-picker-panel').locator('.tpk-team').evaluateAll((els) => els.map((e) => e.getAttribute('data-value')!));
   expect(teams).toHaveLength(30);
+  await page.keyboard.press('Escape');
   for (const t of teams) {
-    await strip.locator(`[data-value=${t}]`).click();
+    await pickTeam(page, 'team-picker', t);
     await expect.poll(() => hash(page)).toBe(`/team/${t}?s=2025-26`);
-    await expect(strip).toHaveAttribute('data-team', t);
+    await expect(picker).toHaveAttribute('data-team', t);
   }
   await page.reload();
-  const on = strip.locator('[aria-checked=true]');
-  await expect(on).toHaveAttribute('data-value', teams.at(-1)!);
-  const [s, c] = [(await strip.boundingBox())!, (await on.boundingBox())!];
-  expect(c.x).toBeGreaterThanOrEqual(s.x - 1);
-  expect(c.x + c.width).toBeLessThanOrEqual(s.x + s.width + 1);
-  // Matchup and Leaders' team strips
-  await strip.locator('[data-value=ORL]').click();
-  await page.getByTestId('vs-picker').locator('[data-value=BOS]').click();
+  await picker.getByTestId('team-picker-button').click();
+  await expect(page.getByTestId('team-picker-panel').locator('[aria-pressed=true]')).toHaveAttribute('data-value', teams.at(-1)!);
+  await page.keyboard.press('Escape');
+  // Matchup and Leaders' team pickers
+  await pickTeam(page, 'team-picker', 'ORL');
+  await pickTeam(page, 'vs-picker', 'BOS');
   await expect.poll(() => hash(page)).toBe('/team/ORL?s=2025-26&vs=BOS');
-  await page.getByTestId('vs-picker').locator('[data-value=""]').click();
+  await pickTeam(page, 'vs-picker', '');
   await expect.poll(() => hash(page)).toBe('/team/ORL?s=2025-26');
   await page.goto('/leaders?s=2025-26');
-  await page.getByTestId('leaders-team').locator('[data-value=MIA]').click();
+  await pickTeam(page, 'leaders-team', 'MIA');
   await expect.poll(() => hash(page)).toMatch(/lt=MIA/);
-  // Games: the team strip opens that team's latest game
+  // Games: the team picker opens that team's latest game
   await page.goto(`/game/${GAME}?t=ORL&s=2025-26`);
-  await page.getByTestId('team-picker').locator('[data-value=BOS]').click();
+  await pickTeam(page, 'team-picker', 'BOS');
   await expect.poll(() => hash(page)).toMatch(/^\/game\/\d{10}\?s=2025-26&t=BOS$/);
   expect(errors).toEqual([]);
 });

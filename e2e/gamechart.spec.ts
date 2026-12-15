@@ -4,6 +4,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { foulMarks, foulReadout, quarterStats } from '../src/domain/gameChart.ts';
 import type { Game } from '../src/domain/types.ts';
+import { pickTeam } from './helpers.ts';
 
 const load = (season: string, id: string) => JSON.parse(readFileSync(`data/${season}/games/${id}.json`, 'utf8')) as Game;
 const index = (season: string) => JSON.parse(readFileSync(`data/${season}/index.json`, 'utf8')) as { id: string }[];
@@ -195,7 +196,7 @@ test('team pattern: minutes & fouls per game table respects filters; matchup mod
   await page.goto('/team/PHI?s=2025-26&w=10&v=home');
   await expect(page.getByTestId('averages-table')).toBeVisible();
   await expect(page.locator('.avg-table:not(.closers) summary')).toContainText('based on 10 games');
-  await page.getByTestId('vs-picker').locator('[data-value=BOS]').click();
+  await pickTeam(page, 'vs-picker', 'BOS');
   const blocks = page.getByTestId('team-block');
   await expect(blocks).toHaveCount(2);
   await expect(blocks.nth(0).getByTestId('selection-label')).toHaveText('Last 10 home games · based on 10 games · regular season');

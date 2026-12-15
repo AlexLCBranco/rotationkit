@@ -73,3 +73,12 @@ export async function checkTeamCells(page: Page, rowId: string, maxRowHeight: nu
     expect(c.height, `${c.team}: row height`).toBeLessThanOrEqual(maxRowHeight + 0.5);
   }
 }
+
+/** RK-22: open a team picker (button) and pick a team in its panel; '' = its "no team" choice. */
+export async function pickTeam(page: Page, testId: string, tri: string, tap = false) {
+  const btn = page.getByTestId(`${testId}-button`);
+  await (tap ? btn.tap() : btn.click());
+  const item = page.getByTestId(`${testId}-panel`).locator(`[data-value="${tri}"]`);
+  await (tap ? item.tap() : item.click());
+  await expect(page.getByTestId(`${testId}-panel`)).toHaveCount(0);
+}

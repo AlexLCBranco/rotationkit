@@ -2,6 +2,7 @@
 
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { pickTeam } from './helpers.ts';
 
 /** Cell texts without the logos' tricode fallback (shown when cdn.nba.com logos don't load, e.g. on CI runners). */
 const cellTexts = (row: Locator) =>
@@ -262,7 +263,7 @@ test('minute labels keep their size with the sidebar open; the chart scrolls ins
 
 test('team picker and season picker → that team\'s latest game; the opponent\'s view lists its own games', async ({ page }) => {
   await page.goto('/game/latest?t=ORL&s=2025-26');
-  await page.getByTestId('team-picker').locator('[data-value=BOS]').click();
+  await pickTeam(page, 'team-picker', 'BOS');
   const bos = index('2025-26').filter((e) => e.home === 'BOS' || e.away === 'BOS');
   await expect(page).toHaveURL(new RegExp(`/game/${bos.at(-1)!.id}\\?.*t=BOS`));
   await expect(rows(page)).toHaveCount(bos.length);

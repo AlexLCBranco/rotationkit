@@ -6,19 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### RK-22 — One team picker: a button that opens all 30 teams by division
-**In short:** Instead of a long strip of team chips that scrolls sideways, each page has one button showing the chosen team; pressing it opens all 30 teams at once, grouped by division.
-**Batch:** C
-From the owner, 2026-12-14, after Claude's live review of the site (1440 px and 390 px): "put everything in man". First suggested for Averages only ("replace both with calendarkit's division-panel team picker, on one line"); the review found the same strip on Games and Leaders too. The design below is Claude's.
-Seen live: the strip (`PageRows.tsx`, used by `GameView.tsx`, `TeamView.tsx`, `LeadersView.tsx`) shows 4 of 30 teams at 390 px and about 10 at 1440 px; Averages stacks two strips (TEAM and VERSUS), each with its own scrollbar.
-- One control, the same on Games, Averages (TEAM and VERSUS) and Leaders: a button with the team's logo and full name ("Atlanta Hawks"); Leaders' button can also say "All teams", the VERSUS button "No matchup".
-- Pressing it opens a panel with all 30 teams, East and West side by side, one block per division, logo + three letters + name. Nothing in the panel scrolls sideways. Desktop: the panel hangs under the button. Phone: it fills the screen, one conference under the other.
-- Typing while the panel is open narrows the teams ("bos", "celtics"); Enter picks the first; Esc or a click or tap outside closes it. The chosen team is highlighted. Arrow keys move between teams.
-- On Averages, TEAM and VERSUS sit on one line as two buttons with "vs" between them; the VERSUS panel has "No matchup" on top.
-- The team-strip chips are removed everywhere; no `<select>` is added (RK-8's rule). Addresses and what a pick does stay exactly as today.
-- Build the panel as one component: RK-20's start page will reuse it.
-**Tests:** e2e desktop + phone: Games, Averages and Leaders have no sideways-scrolling team strip; the panel shows 30 teams in 6 division blocks with no scroll inside it at 1280 px, and no sideways scroll at 390 px; picking BOS on each page lands on the same address a chip click gave before; typing "bos" + Enter picks Boston; Esc closes; Averages shows TEAM and VERSUS on one line at 1280 px.
-
 ### RK-23 — Row labels say what they are: SEASON and VIEW
 **In short:** The small labels "WHAT" and "HOW" at the top of each page become "SEASON" and "VIEW".
 **Batch:** C

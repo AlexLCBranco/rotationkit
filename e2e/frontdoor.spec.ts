@@ -2,7 +2,7 @@
 
 import { test, expect } from '@playwright/test';
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
-import { CURRENT, FOOTER_NOTICE, index, noSidewaysScroll, PLACES, settle, trackErrors } from './helpers.ts';
+import { CURRENT, FOOTER_NOTICE, index, noSidewaysScroll, PLACES, settle, trackErrors, pickTeam } from './helpers.ts';
 import { HELP_SECTIONS } from '../src/app/help.ts';
 import { OG_IMAGE, REPORT_FORM_URL, SITE_NAME, SITE_TAGLINE, SITE_URL } from '../src/app/site.ts';
 import { garbageRule } from '../src/app/help.ts';
@@ -30,7 +30,7 @@ test.describe('RK-9: first visit', () => {
     await expect(page.getByTestId('tab-day')).toHaveAttribute('aria-current', 'page');
     // picking a team does: from then on the start page is that team's latest game
     await page.getByTestId('tab-averages').click();
-    await page.getByTestId('team-picker').locator('[data-value=BOS]').click();
+    await pickTeam(page, 'team-picker', 'BOS');
     await expect(page).toHaveURL(/\/team\/BOS/);
     await page.locator('.brand').click();
     await expect(page).toHaveURL(/\/game\/\d+\?.*t=BOS/);

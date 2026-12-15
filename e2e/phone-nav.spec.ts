@@ -5,6 +5,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
+import { pickTeam } from './helpers.ts';
 
 const PAGES: [string, string][] = [
   ['games', '/game/0022500020?t=IND&s=2025-26'],
@@ -58,18 +59,14 @@ test('phone: the header fits at 390 px with every place visible, nothing in a ha
   expect(heights.size).toBe(1);
 });
 
-test('phone: places, season chips, the team strip and How work by tap; Go anywhere opens as a full-width dialog', async ({ page }) => {
+test('phone: places, season chips, the team picker and How work by tap; Go anywhere opens as a full-width dialog', async ({ page }) => {
   await page.goto('/game/0022500020?t=IND&s=2025-26');
   await settle(page);
   await page.getByTestId('tab-averages').tap();
   await expect(page).toHaveURL(/\/team\/IND\?s=2025-26$/);
   await page.getByTestId('season-chips').getByRole('radio', { name: '2026-27' }).tap();
   await expect(page).toHaveURL(/\/team\/IND\?s=2026-27$/);
-  await page.getByTestId('team-picker').locator('[data-value=IND]').scrollIntoViewIfNeeded();
-  const strip = page.getByTestId('team-picker');
-  expect(await strip.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
-  await strip.locator('[data-value=ATL]').scrollIntoViewIfNeeded();
-  await strip.locator('[data-value=ATL]').tap();
+  await pickTeam(page, 'team-picker', 'ATL', true);
   await expect(page).toHaveURL(/\/team\/ATL\?s=2026-27$/);
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   await page.getByTestId('tab-leaders').tap();

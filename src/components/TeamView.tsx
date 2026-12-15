@@ -14,7 +14,8 @@ import { Filters } from './Filters.tsx';
 import { HeatDefs, HeatStrip } from './HeatStrip.tsx';
 import { Headshot, TeamLogo } from './Headshot.tsx';
 import { PatternChart, RareToggle } from './PatternChart.tsx';
-import { PageRows, Row, SeasonChips, SetChips, TeamStrip } from './PageRows.tsx';
+import { PageRows, Row, SeasonChips, SetChips } from './PageRows.tsx';
+import { TeamPicker } from './TeamPicker.tsx';
 import { SET_WORDS } from '../domain/gameSet.ts';
 import { withSet } from '../domain/patterns.ts';
 import { PlayerLink, TeamLink } from './Links.tsx';
@@ -118,16 +119,13 @@ export function TeamView({ seasons, season, team, route, nav }: Props) {
               <SeasonChips seasons={seasons} season={season} onChange={(s) => go({ season: s })} />
               <SetChips season={season} value={route.filters.set ?? 'regular'} onChange={(s) => go({ filters: withSet(route.filters, s) })} />
             </Row>
-            <Row label="Team" grow>
-              <TeamStrip team={team} onChange={(t) => go({ team: t, vs: vs === t ? null : vs })} />
+            <Row label="Team" testId="team-row">
+              <TeamPicker team={team} onChange={(t) => go({ team: t, vs: vs === t ? null : vs })} />
+              <span className="tpk-vs">vs</span>
+              <TeamPicker team={vs} onChange={(t) => go({ vs: t || null })} label="Versus" testId="vs-picker" none={['No matchup', 'Just this team']} skip={team} />
             </Row>
           </>
         }
-        wide={[
-          <Row key="vs" label="Versus" wide>
-            <TeamStrip team={vs} onChange={(t) => go({ vs: t || null })} label="Matchup opponent" testId="vs-picker" none={['No matchup', 'Just this team']} skip={team} />
-          </Row>,
-        ]}
       />
       <Filters filters={route.filters} {...(roster.status === 'ok' ? { teammates: roster.value.teammates } : {})} onFilters={(f) => go({ filters: f })} />
       <TeamBlock seasons={seasons} season={season} team={team} filters={route.filters} nav={nav} go={go} />

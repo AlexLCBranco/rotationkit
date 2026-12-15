@@ -3,6 +3,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { leaders, type LeaderOpts, type QuartersFile } from '../src/domain/leaders.ts';
+import { pickTeam } from './helpers.ts';
 
 // Regular-season games (ids 002…): what Leaders counts by default (RK-13).
 const file = (s: string) => {
@@ -50,7 +51,7 @@ test('filters update the URL and the table; team filter; clicking a player opens
   await expect(page).toHaveURL(/sort=pts/);
   await page.getByRole('checkbox', { name: 'Include overtime' }).check();
   await expect(page).toHaveURL(/ot=1/);
-  await page.getByTestId('leaders-team').locator('[data-value=ORL]').click();
+  await pickTeam(page, 'leaders-team', 'ORL');
   await expect(page).toHaveURL(/lt=ORL/);
   const exp = want('2025-26', { part: 'h2', ot: true, window: 10, sort: 'pts', team: 'ORL' });
   await expect(page.getByTestId('leaders-row')).toHaveCount(exp.length);
