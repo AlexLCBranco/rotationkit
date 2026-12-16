@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- RK-40 — A private site and a public site from the same code (v0.23.1)
+  rotationkit.vercel.app is now your own copy: it says "Private copy" at the bottom and has the calendarkit and box score links; the copy for everyone is not live yet.
 - RK-41 — Box score buttons (Hoops Junkie), on the private site only (v0.23.0)
   On your own copy, every played game has a small "Box score ↗" button (just "↗" in lists on a phone) that opens its Hoops Junkie box score in a new tab; the blue dates still open the rotation page.
 - A private copy and a copy for everyone, from the same code (v0.22.0)
