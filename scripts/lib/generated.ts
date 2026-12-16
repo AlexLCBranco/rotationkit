@@ -3,10 +3,13 @@
 //   data/<season>/players.json       — player index for the header search (src/domain/players.ts)
 //   data/<season>/teams/<TEAM>.json  — every game of that team in the season, oldest first (index order), exactly the
 //                                      individual game files: one request per team-season for Averages / player pages
+//   data/<season>/q4rest.json        — RK-34: each game's close flag, minutes and close games' 4th-quarter stints
+//                                      (src/domain/restReturn.ts) for the "4th quarter: rest and return" page
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildPlayerIndex } from '../../src/domain/players.ts';
+import { buildRRFile } from '../../src/domain/restReturn.ts';
 import { TEAM_CODES } from '../../src/app/teams.ts';
 import type { Game, GameIndexEntry } from '../../src/domain/types.ts';
 
@@ -33,6 +36,7 @@ export function generatedFiles(dataDir: string, season: string): Record<string, 
   const teams = [...new Set([...TEAM_CODES, ...index.flatMap((e) => [e.home, e.away])])].sort();
   return {
     [`${season}/players.json`]: buildPlayerIndex([...games.values()]),
+    [`${season}/q4rest.json`]: buildRRFile([...games.values()]),
     ...Object.fromEntries(teams.map((t) => [`${season}/teams/${t}.json`, teamBundle(index, t, (id) => games.get(id)!)])),
   };
 }
@@ -41,9 +45,11 @@ export function generatedFiles(dataDir: string, season: string): Record<string, 
 export function generatedFile(dataDir: string, path: string): unknown {
   const players = /^(\d{4}-\d{2})\/players\.json$/.exec(path);
   const team = /^(\d{4}-\d{2})\/teams\/([A-Z]{3})\.json$/.exec(path);
-  const season = (players ?? team)?.[1];
+  const rest = /^(\d{4}-\d{2})\/q4rest\.json$/.exec(path);
+  const season = (players ?? team ?? rest)?.[1];
   if (!season || !existsSync(join(dataDir, season, 'index.json'))) return undefined;
   if (players) return buildPlayerIndex(readSeasonGames(dataDir, season));
+  if (rest) return buildRRFile(readSeasonGames(dataDir, season));
   const index = readIndex(dataDir, season);
   if (!TEAM_CODES.includes(team![2]!) && !index.some((e) => e.home === team![2] || e.away === team![2])) return undefined;
   return teamBundle(index, team![2]!, (id) => readGame(dataDir, season, id));

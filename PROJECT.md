@@ -29,7 +29,7 @@ scripts fetch and normalize the data. Production: **https://rotationkit.vercel.a
   for upcoming games, rest days and deep links), `validation.json`; `known-issues.json`, `update-status.json`.
   All times are seconds since tip-off (OT included); every stint lies in one period.
 - **Generated at build time, never committed** (`scripts/lib/generated.ts` → `dist/data/`, served by the Vite plugin in
-  dev): `<season>/players.json` = `[id, name, teams]` per box-score player, teams by last appearance (latest last), for the
+  dev): `<season>/q4rest.json` (RK-34), `<season>/players.json` = `[id, name, teams]` per box-score player, teams by last appearance (latest last), for the
   search; `<season>/teams/<TEAM>.json` = that team's game files in index order, so `loadTeamGames` (Averages, player
   page, Usual) is ONE request per team-season (~0.2 MB compressed). Single-game screens load `games/<id>.json`.
 - **Counts**: 2025-26 complete (1,230 regular-season games + 6 play-in, 85 playoff, the Cup final); 2026-27 grows daily (174 games through 2026-11-12). A few games fail a
@@ -61,8 +61,7 @@ State lives in the URL as a real path + query (RK-14, `src/app/route.ts`: link c
   Tab titles name the page (`app/title.ts`). `index.html` gets title, description, Open Graph / Twitter tags at build time (`scripts/lib/head.ts`); preview image `public/og.png` (`scripts/make-og-image.ts`).
 - **Name links** (`Links.tsx`: `PlayerLink`, `TeamLink`; `src/app/links.ts`): every player / team name is a real `<a>`
   (his page / its Averages; that season, current filters, with/without only for its own team); a click never reaches the
-  row under it. **Every new name in a table, list or chart must use them.** Not linked: Q4 sentences, tooltips, chips.
-- **Stale banner** (`StaleBanner.tsx`): when the last update failed or the last success is older than 36 h.
+  row under it. **Every new name in a table, list or chart must use them.** Not linked: Q4 sentences, tooltips, chips. **Stale banner** (`StaleBanner.tsx`): when the last update failed or the last success is older than 36 h.
 - **Games** (`/game/<id>?t=ORL&s=2026-27`; `/games?t=ORL` = that team's latest game): left, the game list
   (`GameList.tsx`): every finished game of the team, newest first (RK-18, `app/listOrder.ts`; ↑/↓ follow the rows as drawn, ◀ ▶ stay older / newer), date ("Oct 21", no year) | team | @/vs | opponent | W/L (⚠ on flagged games)
   | 4 tag columns (RK-25): B2B | stretch | TV / Cup / kind | rest (`scheduleTags.ts`), each as wide as its widest tag (2 of a kind side by side; empty slot stays empty); one line per row; opponent filter + "? What do the tags mean" (RK-26, `KeyQ` in `Legend.tsx`: hover / tap pop-up, link to help); collapsible;
@@ -131,6 +130,7 @@ State lives in the URL as a real path + query (RK-14, `src/app/route.ts`: link c
   USG% column / "Rank by USG%" (`sort=usg`; whole games, from `quarters.json`'s usage counts, minutes from stints).
 - **Team cells** (RK-17, `TeamCellLogo` in `Headshot.tsx`): the Team column of By day's leaders, Leaders and Full Q4 = logo (18 px, alt = team name) + the three-letter team link; a logo that fails (cdn.nba.com refuses some networks, e.g. GitHub's runners) = the team's colour as a square in exactly the logo's box, same label, for every logo (`TeamLogo` too), so nothing moves or wraps.
 - **Full Q4** (`/fullq4?s=&th=11&nb=1`, `FullQ4View.tsx`, `domain/fullQ4.ts`): whole regulation 4th on court (12:00; back-to-back stints count; OT never): season leaderboard (full Q4s, GP, %; at 1280 px and wider two columns side by side, ranks continuing, RK-32); "11:00+" (`th=11`); "Exclude blowouts" (`nb=1`). Per date: By day.
+- **4th quarter: rest and return** (RK-34, `/q4rest?s=&lt=&all=1&sort=&flip=1&pl=TEAM-id`, `Q4RestView.tsx`, `domain/restReturn.ts`; third View of Leaders): a player's game counts when he is on court at 12:00 of the regulation 4th, leaves, comes back in it and is on court without a break for the last 2:00 (`RR`), in a close game (Closers' `CLOSE_GAME`); several rests: sits = first exit, back = the stretch that finishes, rest = all time off. Rows per player-team (only "main players" = his team's top 5 by minutes per game in the set; "Everyone" switch): games it happened / his close games, median sit / back clocks and rest; sortable; team picker, season, set. The picked row's games (newest first, → `/q4/<id>`) beside the table at 1280 px+, under it below; phone: last names, team under the name, no Team column. Data: generated `<season>/q4rest.json` (`buildRRFile`); the player page line "Rest and return in the 4th: X of Y close games" uses the same code on the team's games (`playerRR`) and links to his row.
 - **Deep link** `/?game=<NBA gameId>` → that game (address becomes `/game/<id>`); unknown / future / not added → "Rotation data not available…" + the schedule (`DeepLink.tsx`).
 - **Player by name** `/player?name=<full name>[&s=&w=…]` (`PlayerByName.tsx`, `domain/playerByName.ts`; for statmuse-builder): exact name, ignoring case, accents, `.'-`, Jr./Sr./II–IV; same name → latest appearance; team = his latest in `s=` / current / last season with data; then replace → `/player/<TEAM>/<id>`, params kept. None → "No rotation data for '<name>'".
 

@@ -1018,7 +1018,9 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
   .rk-where { height: 54px; gap: 0; }
   .rk-where-tab { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 2px; padding: 0 2px; font-size: 12px; }
   .rk-prow-label { min-width: 0; }
-  .rk-switch { height: 36px; }
+  .rk-switch { height: auto; min-height: 36px; }
+  /* RK-34: a long option ("4th quarter: rest and return") wraps inside its button instead of being cut */
+  .rk-switch-btn { white-space: normal; text-align: center; padding: 4px 10px; flex: 0 1 auto; }
   .rk-chip { height: 34px; }
 }
 
@@ -1203,3 +1205,21 @@ th .help-q { margin-left: 2px; }
 .db-day-btn:hover { border-color: #3a3a3a; }
 .db-day-input { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; color-scheme: dark; }
 @media (max-width: 767px) { .fq-datebar { flex-wrap: wrap; row-gap: 2px; } .fq-datebar .db-note { flex: 1 1 100%; font-size: 13px; } } /* phone: the "No games on …" note on its own line */
+
+/* RK-34 4th quarter: rest and return */
+.rr-layout { display: flex; flex-direction: column; gap: 16px; max-width: 760px; }
+.rr-layout.wide { flex-direction: row; align-items: flex-start; gap: 28px; max-width: 1240px; }
+.rr-layout.wide > .rr-board { flex: 0 1 auto; min-width: 0; }
+.rr-layout.wide > .rr-games { flex: 1 1 360px; min-width: 0; max-width: 520px; position: sticky; top: 104px; }
+.rr-row { cursor: pointer; }
+.rr-row.on td { background: rgba(111, 178, 255, 0.12); }
+.rr-count { white-space: nowrap; color: inherit; }
+.rr-games h3 { font-size: 14px; margin: 4px 0 6px; }
+.rr-games .tbl a { white-space: nowrap; }
+.rr-table td.num, .rr-table th.num { min-width: 56px; }
+.rr-team-under { display: block; font-size: 12px; margin-top: 2px; }
+@media (max-width: 767px) {
+  .rr-table td.num, .rr-table th.num { min-width: 0; padding-left: 6px; padding-right: 6px; }
+  .rr-table .ld-player { align-items: flex-start; gap: 6px; }
+  .rr-table .ld-name { white-space: normal; overflow-wrap: anywhere; }
+}

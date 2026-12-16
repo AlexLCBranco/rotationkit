@@ -6,18 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### RK-34 — New section: stars who rest in the middle of the 4th and come back to close
-**In short:** A page that lists the main players who start the 4th quarter, sit for a few minutes in the middle of it and return to finish, in games that were close.
-**Batch:** I
-From the owner, 2026-12-15: "need a section on hoop rotations with main players that get a start the 4th but get a little rest in the the middle of 4th but come back on competitive games (aka the mitchell minutes)".
-"Mitchell minutes" is his own nickname and stays off the site (his rule, 2026-11-21: no personal nicknames in public). Page name for now: "4th quarter: rest and return". The rules below are Claude's first version; the page states them in one sentence.
-- Counts a player's game when: he is on the court at 12:00 of the 4th, leaves, comes back in the same quarter, is on the court for the last 2:00, and the game is a close game by the rule the Closers table already uses.
-- "Main players": the team's top players by minutes per game that season (start with top 5 per team); a switch shows everyone.
-- League page, next to "Full 4th quarters" in the menu: one row per player: team, games it happened in out of his close games, usual clock he sits at, usual clock he returns at, usual length of the rest. Sort by any column; newest games behind each row as links to that game's 4th quarter view.
-- Team filter and season picker as on the other league pages. Player page: a line "Rest and return in the 4th: 9 of 14 close games" linking here.
-- Desktop uses the width (two columns or the games list beside the table); phone: one column, no sideways scroll, no cut text.
-**Tests:** unit: a 4th quarter with stints [12:00–7:30, 4:10–0:00] counts; on the whole quarter does not; out and never back does not; back in but subbed out before 2:00 does not; a blowout does not. e2e desktop + phone: the page lists rows, a row's game link opens a `/q4/` page, the player page line matches the page's count.
-
 ### RK-35 — "Today" button on the day picker
 **In short:** One click on "Today" next to the day arrows jumps to today's games (or the latest day with games).
 **Batch:** J

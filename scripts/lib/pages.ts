@@ -6,7 +6,7 @@
 //   player/<TEAM>/<playerId>.html → /player/<TEAM>/<playerId>
 //   team/<TEAM>.html              → /team/<TEAM>
 // Every other address the app uses gets a file too, so a direct load or a reload never depends on a host rule:
-//   q4/<gameId>.html, leaders.html, fullq4.html, games.html, help.html, team.html, player.html
+//   q4/<gameId>.html, leaders.html, fullq4.html, q4rest.html, games.html, help.html, team.html, player.html
 //   404.html = the app itself (an address with no file still opens the app, which says what is missing)
 // The host serves "/game/123" from "game/123.html" (Vercel cleanUrls; vite preview does the same).
 
@@ -74,6 +74,7 @@ export const PLACES: PageInfo[] = [
   { path: '/games', title: 'Games by day', description: 'Every NBA game of one day: who closed each game, who played the whole 4th quarter, who sat by coach\'s decision.' },
   { path: '/leaders', title: 'Leaders', description: 'Who plays the most 4th-quarter and second-half minutes in the NBA, and who scores the most in them.' },
   { path: '/fullq4', title: 'Full 4th quarters', description: 'Who played the whole 4th quarter the most times this NBA season.' },
+  { path: '/q4rest', title: '4th quarter: rest and return', description: 'NBA stars who start the 4th quarter, rest in the middle of it and come back to finish close games.' },
   { path: '/help', title: 'How to read this', description: `How to read ${SITE_NAME}: what the bars, colors, tags and numbers mean, in plain words.` },
   { path: '/team', title: 'Averages', description: 'A team\'s usual rotation: who plays when, minutes per game and closers.', unlisted: true },
   { path: '/player', title: 'Player', description: 'A player\'s rotation, game by game.', unlisted: true },

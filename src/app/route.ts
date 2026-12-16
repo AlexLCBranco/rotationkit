@@ -11,6 +11,8 @@
 //   /q4/0022500093?t=ORL…               same game, 4th quarter + OT only
 //   /leaders?s=2025-26&w=10&part=h2&ot=1&sort=pts|usg&lt=ORL&gt=1   Leaders (lt = team filter, gt=1 keeps garbage time)
 //   /fullq4?s=2026-27&th=11&nb=1   Full Q4 (th=11 → 11:00+, nb=1 → exclude blowouts)
+//   /q4rest?s=2026-27&lt=CLE&all=1&sort=sit&flip=1&pl=CLE-1628378   RK-34 rest and return (lt = team filter, all=1 =
+//   everyone, not only main players; sort + flip = the column order; pl = the row whose games are shown)
 //   /help?sec=garbage   "How to read this" (sec = the part to open at)
 //   / → Home, for everyone (RK-20)
 // Old links keep working: `/#/…` (the hash form used until RK-14) and `/?game=<id>` open the same view and the
@@ -18,6 +20,7 @@
 
 import { useEffect, useState } from 'react';
 import type { Filters, Venue, Window } from '../domain/patterns.ts';
+import { RR_SORTS, type RRSort } from '../domain/restReturn.ts';
 import { expect as expectUrl, onUrlChange } from './pageHistory.ts';
 
 export type Route =
@@ -28,6 +31,7 @@ export type Route =
   | { view: 'day'; team: string | null; season: string | null; filters: Filters; day: DayQuery }
   | { view: 'leaders'; team: string | null; season: string | null; filters: Filters; leaders: LeadersQuery }
   | { view: 'fullq4'; team: string | null; season: string | null; filters: Filters; fullq4: FullQ4Query }
+  | { view: 'q4rest'; team: string | null; season: string | null; filters: Filters; q4rest: Q4RestQuery }
   | { view: 'help'; team: string | null; season: string | null; filters: Filters; section: string | null };
 
 /** Games tab, By day. */
@@ -47,6 +51,20 @@ export interface FullQ4Query {
   threshold: 'full' | '11';
   noBlowouts: boolean;
 }
+
+/** RK-34 "4th quarter: rest and return" settings. */
+export interface Q4RestQuery {
+  /** Only this team's players; null = every team. */
+  only: string | null;
+  /** Everyone, not only each team's main players. */
+  all: boolean;
+  sort: RRSort;
+  /** The sort column's other direction. */
+  flip: boolean;
+  /** The row whose games are listed ("CLE-1628378"); null = the first row. */
+  pick: string | null;
+}
+export const DEFAULT_Q4REST: Q4RestQuery = { only: null, all: false, sort: 'hits', flip: false, pick: null };
 
 export const DEFAULT_LEADERS: LeadersQuery = { part: 'q4', ot: false, sort: 'min', only: null, noGarbage: true };
 
@@ -105,6 +123,11 @@ export function parse(url: string): Route {
       leaders: { part: q.get('part') === 'h2' ? 'h2' : 'q4', ot: q.get('ot') === '1', sort: q.get('sort') === 'pts' ? 'pts' : q.get('sort') === 'usg' ? 'usg' : 'min', only: q.get('lt'), noGarbage: q.get('gt') !== '1' },
     };
   if (parts[0] === 'fullq4') return { view: 'fullq4', team: t, season, filters, fullq4: { threshold: q.get('th') === '11' ? '11' : 'full', noBlowouts: q.get('nb') === '1' } };
+  if (parts[0] === 'q4rest') {
+    const sort = RR_SORTS.find((x) => x === q.get('sort')) ?? 'hits';
+    const pl = q.get('pl');
+    return { view: 'q4rest', team: t, season, filters, q4rest: { only: q.get('lt'), all: q.get('all') === '1', sort, flip: q.get('flip') === '1', pick: pl && /^[A-Z]{3}-\d+$/.test(pl) ? pl : null } };
+  }
   if (parts[0] === 'help') return { view: 'help', team: t, season, filters, section: q.get('sec') };
   if (parts[0] === 'team') return { view: 'team', team: parts[1] ?? null, season, filters, vs: q.get('vs') };
   // The bare address (and anything unknown) is Home (RK-20).
@@ -149,6 +172,14 @@ export function format(r: Route): string {
     if (r.fullq4.threshold === '11') q.set('th', '11');
     if (r.fullq4.noBlowouts) q.set('nb', '1');
   }
+  if (r.view === 'q4rest') {
+    if (r.team) q.set('t', r.team);
+    if (r.q4rest.only) q.set('lt', r.q4rest.only);
+    if (r.q4rest.all) q.set('all', '1');
+    if (r.q4rest.sort !== 'hits') q.set('sort', r.q4rest.sort);
+    if (r.q4rest.flip) q.set('flip', '1');
+    if (r.q4rest.pick) q.set('pl', r.q4rest.pick);
+  }
   if (r.view === 'help') {
     if (r.team) q.set('t', r.team);
     if (r.section) q.set('sec', r.section);
@@ -159,6 +190,7 @@ export function format(r: Route): string {
   if (r.view === 'playerName') return `/player${qs}`;
   if (r.view === 'leaders') return `/leaders${qs}`;
   if (r.view === 'fullq4') return `/fullq4${qs}`;
+  if (r.view === 'q4rest') return `/q4rest${qs}`;
   if (r.view === 'day') return `/${qs}`;
   if (r.view === 'game') return `/${r.tab === 'q4' ? 'q4' : 'game'}/${r.game}${qs}`;
   return `/team${r.team ? `/${r.team}` : ''}${qs}`;

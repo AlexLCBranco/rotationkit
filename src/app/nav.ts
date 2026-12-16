@@ -3,7 +3,7 @@
 // siblings; How = how the place is looked at (Games: whole game | 4th quarter; Leaders: minutes & points | full Q4s).
 
 import { longDate, shortDate } from './labels.ts';
-import { DEFAULT_FULLQ4, DEFAULT_LEADERS, type Route } from './route.ts';
+import { DEFAULT_FULLQ4, DEFAULT_LEADERS, DEFAULT_Q4REST, type Route } from './route.ts';
 import { tabRoute } from './tabs.ts';
 import { TEAM_CODES, teamName } from './teams.ts';
 import { seasonOf } from '../domain/season.ts';
@@ -24,7 +24,7 @@ export const WHERE: [Where, string, string][] = [
 export function whereOf(r: Route): Where {
   if (r.view === 'game') return 'games';
   if (r.view === 'day') return 'day';
-  if (r.view === 'leaders' || r.view === 'fullq4') return 'leaders';
+  if (r.view === 'leaders' || r.view === 'fullq4' || r.view === 'q4rest') return 'leaders';
   if (r.view === 'help') return 'help';
   return 'averages';
 }
@@ -67,15 +67,18 @@ export const GAME_HOWS: [GameHow, string, string][] = [
   ['games', 'Whole game', 'Every quarter of the game'],
   ['q4', '4th quarter', 'The 4th quarter and overtime only, with every lineup change in words'],
 ];
-export type LeadersHow = 'leaders' | 'fullq4';
+export type LeadersHow = 'leaders' | 'fullq4' | 'q4rest';
 export const LEADERS_HOWS: [LeadersHow, string, string][] = [
   ['leaders', 'Minutes & points', '4th-quarter or second-half minutes and points per game'],
   ['fullq4', 'Full 4th quarters', 'Who played the whole 4th quarter, season count'],
+  ['q4rest', '4th quarter: rest and return', 'Stars who start the 4th, rest in the middle of it and come back to finish close games'],
 ];
 
-export function leadersHowRoute(r: Extract<Route, { view: 'leaders' | 'fullq4' }>, h: LeadersHow): Route {
+export function leadersHowRoute(r: Extract<Route, { view: 'leaders' | 'fullq4' | 'q4rest' }>, h: LeadersHow): Route {
   const base = { team: r.team, season: r.season, filters: r.filters };
-  return h === 'fullq4' ? { view: 'fullq4', ...base, fullq4: r.view === 'fullq4' ? r.fullq4 : DEFAULT_FULLQ4 } : { view: 'leaders', ...base, leaders: r.view === 'leaders' ? r.leaders : DEFAULT_LEADERS };
+  if (h === 'fullq4') return { view: 'fullq4', ...base, fullq4: r.view === 'fullq4' ? r.fullq4 : DEFAULT_FULLQ4 };
+  if (h === 'q4rest') return { view: 'q4rest', ...base, q4rest: r.view === 'q4rest' ? r.q4rest : DEFAULT_Q4REST };
+  return { view: 'leaders', ...base, leaders: r.view === 'leaders' ? r.leaders : DEFAULT_LEADERS };
 }
 
 // ---------- Same screen, another season / team ----------
@@ -144,7 +147,7 @@ export function crumbs(r: Route, season: string, d: CrumbData): Crumb[] {
     out.push({ label: d.playerName ?? 'Player', items: [] });
   } else if (r.view === 'day') {
     if (r.day.date) out.push({ label: longDate(r.day.date), items: [] });
-  } else if (r.view === 'leaders' || r.view === 'fullq4') {
+  } else if (r.view === 'leaders' || r.view === 'fullq4' || r.view === 'q4rest') {
     const how: LeadersHow = r.view;
     out.push({ label: LEADERS_HOWS.find((h) => h[0] === how)![1], items: LEADERS_HOWS.map(([h, label]) => ({ label, route: leadersHowRoute(r, h), on: h === how })) });
   }
@@ -169,6 +172,7 @@ export function goEntries(c: NavContext): GoEntry[] {
     { label: 'Averages', kind: 'Place', route: whereRoute('averages', c), words: words('averages typical stints usual rotation') },
     { label: 'Leaders', kind: 'Place', route: whereRoute('leaders', c), words: words('leaders 4th quarter q4 second half minutes points') },
     { label: 'Full 4th quarters', kind: 'Place', route: tabRoute('fullq4', c), words: words('full q4 4th quarter whole fourth') },
+    { label: '4th quarter: rest and return', kind: 'Place', route: tabRoute('q4rest', c), words: words('rest and return 4th quarter q4 fourth sit comes back closers close games') },
     { label: 'How to read this', kind: 'Place', route: whereRoute('help', c), words: words('how to read this help guide explain what means') },
   ];
   const teams = TEAM_CODES.flatMap((t): GoEntry[] => [

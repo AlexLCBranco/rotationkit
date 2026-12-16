@@ -8,7 +8,7 @@ import { restForTeam } from '../domain/rest.ts';
 import { useAsync } from '../app/hooks.ts';
 import { formatMin, shortDate, USG_TITLE } from '../app/labels.ts';
 import { formatUsg, usagePart, usageRate } from '../domain/usage.ts';
-import { format, type Route } from '../app/route.ts';
+import { DEFAULT_Q4REST, format, type Route } from '../app/route.ts';
 import { teamName } from '../app/teams.ts';
 import { playerGames, selectGames, type Filters as F } from '../domain/patterns.ts';
 import { periodEnd } from '../domain/time.ts';
@@ -34,6 +34,7 @@ import { TEAM_BY_TRI } from '../data/teams.ts';
 import { SettingsMenu } from './ReadoutMenu.tsx';
 import { loadReadout, saveReadout } from '../app/readoutSettings.ts';
 import { playerFullQ4 } from '../domain/fullQ4.ts';
+import { playerRR } from '../domain/restReturn.ts';
 import { RosterPanel } from './RosterPanel.tsx';
 import { HelpLink } from './HelpLink.tsx';
 import { SitBoxes, SitKey } from './SitCells.tsx';
@@ -83,9 +84,11 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
       .filter((g) => seasonOf(g.id) === season && (g.home.tri === team || g.away.tri === team) && inSet(g.id, route.filters.set ?? 'regular'))
       .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
     const tag = missedTag(teamGames, team, player, idx);
+    // RK-34: the same count as the "4th quarter: rest and return" page (the team's games of the season, this set).
+    const rr = playerRR(teamGames, player, team, route.filters.set ?? 'regular');
     // Games he was out (not in the box score) while with the team: a thin row in his list instead of a gap.
     const outRows = new Map(marks.filter((m) => m.status === 'out').map((m) => [m.game.id, m]));
-    return { ...roster, sel, rows, missed, periods, trend, fullQ4, marks, tag, outRows, sit: sitCells(sitPattern(sel, player)), fullName: anyName ?? String(player) };
+    return { ...roster, sel, rows, missed, periods, trend, fullQ4, rr, marks, tag, outRows, sit: sitCells(sitPattern(sel, player)), fullName: anyName ?? String(player) };
   }, [data, season, team, player, route.filters]);
 
   const total = c ? periodEnd(c.periods) : 2880;
@@ -168,6 +171,25 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
             <span className="muted"> · on court for the whole regulation 4th quarter (12:00) · games of this selection he played</span>
             <HelpLink section="fullq4" />
           </p>
+          {c.rr && (
+            <p className="fq-counter" data-testid="rr-counter" data-hits={c.rr.hits} data-close={c.rr.close}>
+              <strong>Rest and return in the 4th:</strong>{' '}
+              {c.rr.hits ? (
+                <a
+                  className="link"
+                  data-testid="rr-counter-link"
+                  href={format({ view: 'q4rest', team, season, filters: route.filters, q4rest: { ...DEFAULT_Q4REST, only: team, all: !c.rr.main, pick: `${team}-${player}` } })}
+                >
+                  {c.rr.hits} of {c.rr.close} close game{c.rr.close === 1 ? '' : 's'}
+                </a>
+              ) : (
+                <>
+                  0 of {c.rr.close} close game{c.rr.close === 1 ? '' : 's'}
+                </>
+              )}
+              <span className="muted"> · started the 4th, sat down in it, came back and finished it · this season</span>
+            </p>
+          )}
           {c.marks.length > 0 && (
             <div className="pl-squares" data-testid="player-squares">
               <span className="pl-squares-head">

@@ -35,6 +35,7 @@ export const PLACES: [string, string][] = [
   ['player', '/player/ORL/1631094?s=2025-26'],
   ['leaders', '/leaders?s=2025-26'],
   ['full-q4', '/fullq4?s=2025-26'],
+  ['q4rest', '/q4rest?s=2025-26'],
   ['help', '/help'],
 ];
 

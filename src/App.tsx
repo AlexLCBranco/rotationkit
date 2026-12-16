@@ -11,6 +11,7 @@ import { PlayerByName } from './components/PlayerByName.tsx';
 import { StaleBanner } from './components/StaleBanner.tsx';
 import { LeadersView } from './components/LeadersView.tsx';
 import { FullQ4View } from './components/FullQ4View.tsx';
+import { Q4RestView } from './components/Q4RestView.tsx';
 import { DayView } from './components/DayView.tsx';
 import { LinkCtx } from './components/Links.tsx';
 import { TapTips } from './components/TapTips.tsx';
@@ -69,6 +70,7 @@ function Screen() {
     if (route.view === 'day') return <DayView {...common} route={route} rememberedTeam={rememberedTeam} />;
     if (route.view === 'help') return <HelpView route={route} season={current} />;
     if (route.view === 'fullq4') return <FullQ4View {...common} route={route} team={team} />;
+    if (route.view === 'q4rest') return <Q4RestView {...common} route={route} />;
     return <TeamView {...common} route={{ ...route, team }} team={team} />;
   }
 }
