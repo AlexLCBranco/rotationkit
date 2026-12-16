@@ -8,7 +8,7 @@ import { restForTeam } from '../domain/rest.ts';
 import { useAsync, useElementWidth } from '../app/hooks.ts';
 import { usePhone } from '../app/phone.ts';
 import { playerSideWidth } from '../domain/sideColumn.ts';
-import { NextGameBox } from './SideColumn.tsx';
+import { NextGameBox, PlayerGameTable } from './SideColumn.tsx';
 import { formatMin, shortDate, USG_TITLE } from '../app/labels.ts';
 import { formatUsg, usagePart, usageRate } from '../domain/usage.ts';
 import { DEFAULT_Q4REST, format, type Route } from '../app/route.ts';
@@ -31,7 +31,7 @@ import { seasonOf } from '../domain/season.ts';
 import { inSet } from '../domain/gameSet.ts';
 import type { Game } from '../domain/types.ts';
 import { MinutesTrend } from './MinutesTrend.tsx';
-import { oneDecimal, playerAverages, STAT_TITLES } from '../domain/playerLine.ts';
+import { oneDecimal, playerAverages, playerLogRows, STAT_TITLES } from '../domain/playerLine.ts';
 import { dnpLabel, type DnpLabel } from '../app/dnp.ts';
 import { Headshot, TeamLogo } from './Headshot.tsx';
 import { TEAM_BY_TRI } from '../data/teams.ts';
@@ -346,7 +346,8 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
       </div>
     </>
   );
-  // RK-44: the right column on a wide screen (the page keeps its old width; the column uses the room after it).
+  // RK-44 / RK-43: the right column on a wide screen (the page keeps its old width; the column uses the room after it):
+  // "Next game", then his game table.
   return (
     <div className="page player-page" ref={pageRef}>
       {sideW !== null && data.status === 'ok' ? (
@@ -354,6 +355,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
           <div className="pl-body">{body}</div>
           <aside className="side-col" data-testid="side-column">
             <NextGameBox games={data.value.games} schedule={data.value.schedule} played={data.value.played} team={team} season={season} filters={route.filters} nav={nav} />
+            {c && c.marks.length > 0 && <PlayerGameTable rows={playerLogRows(c.marks, player, team)} avg={c.avg} team={team} season={season} filters={route.filters} />}
           </aside>
         </div>
       ) : (

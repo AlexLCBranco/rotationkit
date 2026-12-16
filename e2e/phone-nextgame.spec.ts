@@ -17,6 +17,7 @@ test('team and player page: no next-game box, no sideways scroll; screenshot', a
   await page.getByTestId('player-grid').waitFor();
   await expect(page.getByTestId('next-game')).toHaveCount(0);
   await expect(page.getByTestId('side-column')).toHaveCount(0);
+    await expect(page.getByTestId('player-table')).toHaveCount(0);
   await noSidewaysScroll(page, 'player page');
   await page.screenshot({ path: 'screenshots/phone-rk44-player.png' });
 });

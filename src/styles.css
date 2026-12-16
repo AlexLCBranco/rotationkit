@@ -1304,3 +1304,17 @@ th .help-q { margin-left: 2px; }
 .ng-opp .sched-chips { font-weight: 400; }
 .ng-live { color: #4ade80; }
 .ng-missed { margin-top: 4px; }
+
+/* RK-43: the player page's game table (right column): scrolls in its own box, its head stays. */
+.pl-side-wrap .side-col { max-height: calc(100vh - var(--header-h) - 16px); }
+.pgt { display: flex; flex-direction: column; min-height: 0; }
+.pgt-scroll { overflow-y: auto; min-height: 120px; max-height: calc(100vh - var(--header-h) - 300px); }
+.pgt-tbl { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.pgt-tbl th { position: sticky; top: 0; background: var(--panel, #151a23); color: var(--muted); font-weight: 600; text-align: left; padding: 3px 4px; border-bottom: 1px solid var(--line); z-index: 1; }
+.pgt-tbl tfoot td { position: sticky; bottom: 0; background: var(--panel, #151a23); font-weight: 700; border-top: 1px solid var(--line); }
+.pgt-tbl td { padding: 3px 4px; border-top: 1px solid var(--line); white-space: nowrap; }
+.pgt-tbl .num { text-align: right; }
+.pgt-tbl .wl.w { color: #4ade80; }
+.pgt-tbl .wl.l { color: #f87171; }
+.pgt-missed td { color: var(--muted); opacity: 0.75; }
+.pgt-reason { white-space: normal !important; font-size: 11px; }

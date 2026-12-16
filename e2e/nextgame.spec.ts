@@ -72,5 +72,6 @@ test('1,280 px: no box, no right column on either page', async ({ page }) => {
     await expect(page.getByTestId('game-square').first()).toBeVisible();
     await expect(page.getByTestId('next-game')).toHaveCount(0);
     await expect(page.getByTestId('side-column')).toHaveCount(0);
+    await expect(page.getByTestId('player-table')).toHaveCount(0);
   }
 });

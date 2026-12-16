@@ -1,5 +1,5 @@
 // RK-42: the team page's right column on a wide screen: "Last game" card and one player's "Last 5 games".
-// RK-44: "Next game" box on top (team page and player page).
+// RK-44: "Next game" box on top (team page and player page). RK-43: the player page's game table under it.
 // Layout rule and data: domain/sideColumn.ts. Bars: the player page's StintBars (RK-38's label rules).
 
 import { dayLabel, formatMin, localDay, localTime, shortDate, longDate } from '../app/labels.ts';
@@ -12,6 +12,7 @@ import type { Game, ScheduleEntry, Stint } from '../domain/types.ts';
 import { missedLastGame, MISSED_TITLE, nextGame } from '../domain/nextGame.ts';
 import { easternToday } from '../domain/today.ts';
 import { ScheduleChips } from './ScheduleChips.tsx';
+import { oneDecimal, STAT_TITLES, type LogRow, type PlayerAverages } from '../domain/playerLine.ts';
 import { PlayerLink, TeamLink } from './Links.tsx';
 import { StintBars } from './Stints.tsx';
 
@@ -202,6 +203,82 @@ export function NextGameBox({ schedule, played, ...c }: Common & { schedule: Sch
           <p className="side-note">{MISSED_TITLE}</p>
         </div>
       )}
+    </section>
+  );
+}
+
+/**
+ * RK-43: the player page's game table (right column, under "Next game"): one row per game of the selection, newest
+ * first; a game he missed is a grey row with the reason; his averages (RK-39) are the last row. Scrolls in its own box.
+ */
+export function PlayerGameTable({ rows, avg, team, season, filters }: { rows: LogRow[]; avg: PlayerAverages | null; team: string; season: string; filters: Common['filters'] }) {
+  const href = (id: string) => format({ view: 'game', game: id, team, season, filters });
+  return (
+    <section className="side-box pgt" data-testid="player-table">
+      <h3 className="side-head">His games</h3>
+      <div className="pgt-scroll">
+        <table className="pgt-tbl">
+          <thead>
+            <tr>
+              <th title="Date of the game. Click it to open the game">Date</th>
+              <th title="The other team. vs = at home, @ = away">Opp</th>
+              <th title="W = his team won, L = his team lost">W/L</th>
+              <th className="num" title="Minutes he played">MIN</th>
+              {(['PTS', 'REB', 'AST'] as const).map((k) => (
+                <th key={k} className="num" title={STAT_TITLES[k]}>
+                  {k}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.game.id} className={r.kind === 'missed' ? 'pgt-missed' : undefined} data-testid="player-table-row" data-game={r.game.id} data-kind={r.kind}>
+                <td>
+                  <a className="plain-link" href={href(r.game.id)}>
+                    {shortDate(r.game.date)}
+                  </a>
+                </td>
+                <td>
+                  {r.home ? 'vs' : '@'}{' '}
+                  <TeamLink team={r.opp} season={season}>
+                    {r.opp}
+                  </TeamLink>
+                </td>
+                <td className={`wl ${r.won ? 'w' : 'l'}`}>{r.won ? 'W' : 'L'}</td>
+                {r.kind === 'played' ? (
+                  <>
+                    <td className="num">{formatMin(r.min)}</td>
+                    <td className="num" data-testid="player-table-pts">
+                      {r.pts}
+                    </td>
+                    <td className="num">{r.reb}</td>
+                    <td className="num">{r.ast}</td>
+                  </>
+                ) : (
+                  <td colSpan={4} className="pgt-reason" data-testid="player-table-reason">
+                    {r.reason}
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+          {avg && (
+            <tfoot>
+              <tr data-testid="player-table-avg">
+                <td colSpan={3}>
+                  Average · {avg.games} game{avg.games === 1 ? '' : 's'} played
+                </td>
+                <td className="num">{formatMin(avg.min)}</td>
+                <td className="num">{oneDecimal(avg.pts)}</td>
+                <td className="num">{oneDecimal(avg.reb)}</td>
+                <td className="num">{oneDecimal(avg.ast)}</td>
+              </tr>
+            </tfoot>
+          )}
+        </table>
+      </div>
+      <p className="side-note">The games picked by the filters on the left, newest first. Grey rows: games he did not play.</p>
     </section>
   );
 }

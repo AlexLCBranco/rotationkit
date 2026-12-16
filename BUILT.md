@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- RK-43 — Player page, wide screens: a table of his games beside the page (v0.26.0)
+  On a wide screen a player's page shows, under "Next game", a table of the games picked by the filters: date, opponent, W or L, minutes, points, rebounds, assists, grey rows with the reason for games he missed, and his averages last.
 - RK-44 — Next game, and who missed the last one, on team and player pages (v0.25.0)
   On a wide screen the right side of a team's page and of a player's page shows when the team plays next (day and time in your own time zone, opponent, home or away, B2B mark) and who sat out its last game, with the box score's reason.
 - RK-42 — Team page, wide screens: a "Last game" card and a player's last 5 games on the right (v0.24.0)
