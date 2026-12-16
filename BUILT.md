@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- RK-35 — "Today" button on the day picker (v0.17.0)
+  Home's day picker has a "Today" button after ▶: one click opens today's games, or the latest day with games when there are none today; it lights up when you are already there.
 - RK-34 — New page: stars who rest in the middle of the 4th and come back to close (v0.16.0)
   Leaders › "4th quarter: rest and return" lists the main players who start the 4th, sit for a few minutes and come back to finish close games ("9 of 14 close games", when they usually sit and come back); tap a row for those games, and the player page has the same line.
 - Team logos keep their place while they load (v0.15.2)

@@ -659,6 +659,10 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
 .closers-games .win { color: #86efac; font-weight: 700; }
 .closers-games .loss { color: #fca5a5; font-weight: 700; }
 .fq-datebar { display: flex; align-items: center; gap: 8px; }
+/* RK-35: "Today", same height as the arrows; "on" (accent) when the page already shows that day */
+.db-today { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 6px; height: 32px; padding: 0 10px; cursor: pointer; font-size: 13px; white-space: nowrap; }
+.db-today.on { background: var(--accent); border-color: var(--accent); color: #06121f; font-weight: 600; cursor: default; }
+.db-today:disabled:not(.on) { opacity: 0.35; cursor: default; }
 .fq-datebar input[type='date'] { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; color: var(--text); color-scheme: dark; }
 .fq-player { display: flex; align-items: center; gap: 6px; padding: 2px 0; font-size: 13px; }
 .fq-player .headshot { width: 22px; height: 22px; }
@@ -805,7 +809,7 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
   .gl-phone .gl-table tbody tr.gl-upcoming.last { border-bottom: 1px dashed #3a3a3a; }
   .gl-phone .gl-table tbody tr.gl-upcoming.last td { border-bottom: 0; }
   .gl-phone .gl-collapse { height: 36px; min-width: 36px; }
-  .gl-expand, .gp-arrow { height: 36px; }
+  .gl-expand, .gp-arrow, .db-today { height: 36px; }
   .game-count { min-width: 56px; }
   .day-nav { margin-left: 0; flex-wrap: wrap; }
   .head-tags { flex-wrap: wrap; gap: 6px 16px; }

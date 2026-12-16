@@ -48,12 +48,16 @@ export function DayView({ seasons, season, route, nav, rememberedTeam }: Props) 
     const sched = schedule ?? index;
     const tags = new Map<string, ReturnType<typeof scheduleTags>>();
     const tagsOf = (t: string, id: string) => (tags.get(t) ?? tags.set(t, scheduleTags(sched, t)).get(t)!).get(id);
-    return { dates, date, latest: date === latestFinished, games, tagsOf, leaders: date ? dayQ4Leaders(quarters, date, q.noBlowouts) : [] };
+    const home = latestFinished ?? dates[dates.length - 1] ?? null;
+    return { dates, date, home, latest: date === latestFinished, games, tagsOf, leaders: date ? dayQ4Leaders(quarters, date, q.noBlowouts) : [] };
   }, [meta, q.date, q.noBlowouts]);
 
   const finishedIds = c ? c.games.filter((g) => g.finished).map((g) => g.id) : [];
   const files = useAsync(async () => new Map((await Promise.all(finishedIds.map((id) => loadGame(season, id)))).map((g) => [g.id, g])), [season, finishedIds]);
   const onDate = useCallback((d: string) => set({ date: d }), [set]);
+  // RK-35: "Today" landing on the page's own first day drops the date from the address (no stale ?date=).
+  const home = c?.home ?? null;
+  const onToday = useCallback((d: string) => set({ date: d === home ? null : d }), [set, home]);
   const open = (id: string, t: string) => c?.date && nav(dayGameRoute(id, t, season, c.date, route.filters));
   const gameHref = (id: string, t: string) => (c?.date ? format(dayGameRoute(id, t, season, c.date, route.filters)) : '#');
 
@@ -71,7 +75,7 @@ export function DayView({ seasons, season, route, nav, rememberedTeam }: Props) 
             </Row>
             {c && (
               <Row label="Day">
-                <DateBar dates={c.dates} date={c.date} asked={q.date} onDate={onDate} arrowKeys testPrefix="dv" />
+                <DateBar dates={c.dates} date={c.date} asked={q.date} onDate={onDate} onToday={onToday} arrowKeys testPrefix="dv" />
               </Row>
             )}
           </>
