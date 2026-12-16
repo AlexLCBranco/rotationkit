@@ -1,11 +1,12 @@
 {
   "name": "rotationkit",
   "private": true,
-  "version": "0.21.2",
+  "version": "0.22.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc && vite build && tsx scripts/check-public-bundle.ts",
+    "build:private": "vite build --mode private --outDir dist-private",
     "preview": "vite preview --port 4173 --strictPort",
     "test": "vitest run",
     "e2e": "playwright test",

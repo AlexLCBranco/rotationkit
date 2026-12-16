@@ -5,7 +5,7 @@
 import { useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { helpHref } from '../app/help.ts';
-import { reportUrl, SITE_NAME } from '../app/site.ts';
+import { IS_PRIVATE, reportUrl, SITE_NAME } from '../app/site.ts';
 
 /** RK-11: opens the form in a new tab with the address of the page the visitor is on (read at click time, so it is
  * always the current one). Renders nothing while no form is set. `form` is only passed by tests. */
@@ -50,6 +50,12 @@ export function Footer() {
       <span data-testid="footer-notice">Unofficial fan site. Not affiliated with or endorsed by the NBA. Data, logos and player photos: NBA.com.</span>
       <span className="site-footer-links">
         <span>{SITE_NAME}</span>
+        {/* RK-40: so the owner always knows which copy he is on; the public build shows nothing */}
+        {IS_PRIVATE && (
+          <span className="private-copy" title="This is your own copy of the site. Visitors see the copy for everyone, without your private links." data-testid="private-copy">
+            Private copy
+          </span>
+        )}
         <a href={helpHref()} data-testid="footer-help">
           How to read this
         </a>

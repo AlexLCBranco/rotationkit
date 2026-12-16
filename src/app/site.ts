@@ -5,6 +5,20 @@
 
 export const SITE_NAME = 'Hoop Rotations';
 
+/**
+ * RK-40: the private copy (the owner's own) or the copy for everyone, from ONE build setting. Exactly
+ * `VITE_SITE=private` makes a private build; no setting, a typo or anything else is public, so a mistake can only hide
+ * things, never show them. Everything that is only for the owner asks IS_PRIVATE and nothing else (no hostname checks,
+ * no localStorage). What each copy has: SITES.md.
+ */
+export const isPrivateSite = (setting: unknown): boolean => setting === 'private';
+
+// Vite writes the setting into the build as fixed text (vite.config.ts `define`, as __VITE_SITE__), so the test below is decided at
+// build time and a public build drops the private-only code from its files. Same test as isPrivateSite, written out so
+// the build can see it. The build scripts load this file outside Vite (no __VITE_SITE__ there): public.
+declare const __VITE_SITE__: string | undefined;
+export const IS_PRIVATE: boolean = (typeof __VITE_SITE__ === 'undefined' ? undefined : __VITE_SITE__) === 'private';
+
 /** One plain line saying what the site is. */
 export const SITE_TAGLINE = 'Who was on the court, and when, in every NBA game.';
 

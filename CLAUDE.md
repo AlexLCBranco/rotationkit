@@ -17,6 +17,10 @@ Read PROJECT.md first (what the app is, data pipeline, testing). docs/DECISIONS.
 - Dark mode only. Desktop and phone (RK-4, shipped 2026-11-19): every change must work at 390 px and at 1280 px, and
   the Playwright `phone` project (Pixel 7, 390 × 844, `e2e/phone*.spec.ts`) must pass along with `desktop`. New screens
   and routes get a phone test (no page-level sideways scroll + screenshot). Automate every test that can be automated.
+- **Private and public site** (RK-40): one codebase, two builds. Everything only for the owner asks `IS_PRIVATE` from
+  `src/app/site.ts` and nothing else. `SITES.md` (read by backlogkit) lists what is only on each site: keep it true in
+  the same commit as any change that adds or removes a private-only or public-only thing. Every backlog spec has a
+  `**Sites:** both | private only | public only` line under `**Batch:**` (no word from the owner = private only).
 - Never invent data, ids, endpoints or field names; never patch data to pass a check.
 - Keep PROJECT.md updated with every behavior change (current state only, 150 lines or fewer; history goes to
   docs/DECISIONS.md).

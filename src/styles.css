@@ -1075,6 +1075,8 @@ th .help-q { margin-left: 2px; }
   display: flex; flex-wrap: wrap; gap: 6px 20px; justify-content: space-between; box-sizing: border-box;
 }
 .site-footer-links { display: inline-flex; flex-wrap: wrap; gap: 4px 16px; }
+/* RK-40: the private build's mark, small and quiet like the rest of the footer */
+.private-copy { color: #c9a227; font-size: 11px; letter-spacing: 0.02em; }
 .site-footer a, .report-link { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
 .site-footer a:hover, .report-link:hover { color: var(--text); }
 /* inside the 4th-quarter view's side panel (that screen has no page scroll) */

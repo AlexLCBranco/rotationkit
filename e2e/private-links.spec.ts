@@ -1,8 +1,9 @@
-// Score-line icon link (desktop): calendarkit, in Games and Q4. (RK-15: the hoopsjunkie link is gone.)
+// Score-line icon link (desktop): calendarkit, in Games and Q4. RK-40: private build only (projects private-*);
+// the public build has none (e2e/sites.spec.ts).
 
 import { test, expect } from '@playwright/test';
 
-test('the score line has the calendarkit icon link after the game-type chips, in Games and in Q4; no hoopsjunkie link', async ({ page }) => {
+test('the score line has the calendarkit icon link after the game-type chips, in Games and in Q4', async ({ page }) => {
   for (const path of ['/game/0022600092?t=POR', '/q4/0022600092?t=POR']) {
     await page.goto(path);
     await expect(page.locator('h1')).toContainText('PHX');
@@ -15,7 +16,6 @@ test('the score line has the calendarkit icon link after the game-type chips, in
     await expect(ck.locator('svg')).toHaveCount(1); // an icon…
     await expect(ck).toHaveText(''); // …not text
     expect(await ck.evaluate((el) => getComputedStyle(el).textDecorationLine)).toBe('none');
-    await expect(page.getByTestId('link-hoopsjunkie')).toHaveCount(0);
     // After the Blowout/Competitive (and Garbage time) chips.
     const order = await page.locator('h1').evaluate((h) => {
       const badge = h.querySelector('[data-testid=game-badge]')!;

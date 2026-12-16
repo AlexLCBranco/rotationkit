@@ -1,0 +1,32 @@
+// RK-40: one codebase, two builds. This spec runs on both: the public build (project desktop, :4173) and the private
+// build (project private-desktop, :4174, VITE_SITE=private). Public: no private-only thing on any page. Private: the
+// "Private copy" mark in the footer and the calendarkit link on a game's score line.
+
+import { test, expect } from '@playwright/test';
+import { settle } from './helpers.ts';
+
+const isPrivate = () => test.info().project.name.startsWith('private');
+
+const PAGES: [string, string][] = [
+  ['Home', '/'],
+  ['a game', '/game/0022600092?t=POR'],
+  ['a team', '/team/ORL?s=2025-26'],
+  ['a player', '/player/ORL/1631094?s=2025-26'],
+];
+
+for (const [name, path] of PAGES)
+  test(`${name}: private-only things only on the private build`, async ({ page }) => {
+    await page.goto(path);
+    await settle(page);
+    await expect(page.getByTestId('footer')).toBeVisible();
+    const html = () => page.evaluate(() => document.body.innerHTML);
+    if (isPrivate()) {
+      await expect(page.getByTestId('private-copy')).toHaveText('Private copy');
+      if (name === 'a game') await expect(page.getByTestId('link-calendarkit')).toHaveCount(1);
+    } else {
+      await expect(page.getByTestId('private-copy')).toHaveCount(0);
+      await expect(page.getByTestId('link-calendarkit')).toHaveCount(0);
+      expect(await html()).not.toContain('Private copy');
+      expect(await html()).not.toMatch(/gauntlet-home|calendarkit|hoops\s*junkie/i);
+    }
+  });

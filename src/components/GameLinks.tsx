@@ -1,9 +1,12 @@
-// A small icon link on the score line (Games and Q4): the game in calendarkit (new tab).
+// A small icon link on the score line (Games and Q4): the game in calendarkit (new tab). RK-40: private site only (it
+// opens the owner's own gauntlet site).
 
 import { calendarkitUrl } from '../app/gameLinks.ts';
+import { IS_PRIVATE } from '../app/site.ts';
 import type { Game } from '../domain/types.ts';
 
 export function GameLinks({ g }: { g: Game }) {
+  if (!IS_PRIVATE) return null;
   return (
     <span className="game-links">
       <a className="icon-link" href={calendarkitUrl(g)} target="_blank" rel="noopener noreferrer" title="Open in calendarkit" aria-label="Open in calendarkit" data-testid="link-calendarkit">

@@ -10,6 +10,7 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 **In short:** Nothing changes on screen yet: the site learns to tell "my own copy" from "the copy for everyone", so links that are only for you can come back without ever showing to visitors.
 **Batch:** L
 **Sites:** both
+Blocked: owner must add VITE_SITE=private in the rotationkit Vercel project's Environment Variables, then redeploy? (Everything else shipped in v0.22.0; the Vercel CLI is not logged in on this machine. Until then rotationkit.vercel.app is the public build: no calendarkit link, no "Private copy".)
 From the owner, 2026-12-15: "if this ever goes live we gonna have a separate version without the links just like with calendarkit"; "we gonna have personal versions and private versions of these websites". Same design calendarkit chose that day (calendarkit `GO_PUBLIC.md`, "Private and public versions": one codebase with a switch; read it first and use the same names so the two repos match).
 - One switch read in ONE file (`src/app/site.ts`): `IS_PRIVATE`, true only when the build has the setting `VITE_SITE=private`. No setting, a typo, anything else = public. Public is the default, so a mistake can only hide things, never show them.
 - Everything that is only for the owner asks that one switch. Nothing else in the code decides it (no hostname checks, no localStorage).

@@ -1,8 +1,8 @@
 import { defineConfig } from 'vitest/config';
-import type { Plugin } from 'vite';
+import { loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { cpSync, createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, normalize } from 'node:path';
+import { dirname, isAbsolute, join, normalize } from 'node:path';
 import { generatedFile, generatedFiles, seasonsIn } from './scripts/lib/generated.ts';
 import { withHead } from './scripts/lib/head.ts';
 import { allPages, pageFiles } from './scripts/lib/pages.ts';
@@ -12,6 +12,10 @@ import { allPages, pageFiles } from './scripts/lib/pages.ts';
 // dist/data at build time and generated on request in dev. They are never committed.
 function dataDir(): Plugin {
   const root = join(import.meta.dirname, 'data');
+  // RK-40: the private build for the e2e tests goes to its own folder (--outDir dist-private).
+  let dist = join(import.meta.dirname, 'dist');
+  // Only a real `vite build` writes there: Vitest and the dev server also run closeBundle when they close.
+  let building = false;
   const serve = (url: string | undefined, res: import('node:http').ServerResponse, next: () => void) => {
     if (!url?.startsWith('/data/')) return next();
     const rel = decodeURIComponent(url.slice(6).split('?')[0]!);
@@ -27,9 +31,14 @@ function dataDir(): Plugin {
   };
   return {
     name: 'rotationkit-data',
+    configResolved: (c) => {
+      building = c.command === 'build' && !process.env.VITEST;
+      dist = isAbsolute(c.build.outDir) ? c.build.outDir : join(c.root, c.build.outDir);
+    },
     configureServer: (s) => void s.middlewares.use((req, res, next) => serve(req.url, res, next)),
     closeBundle: () => {
-      const out = join(import.meta.dirname, 'dist', 'data');
+      if (!building) return;
+      const out = join(dist, 'data');
       cpSync(root, out, { recursive: true });
       for (const season of seasonsIn(root))
         for (const [path, content] of Object.entries(generatedFiles(root, season))) {
@@ -37,7 +46,6 @@ function dataDir(): Plugin {
           writeFileSync(join(out, path), JSON.stringify(content));
         }
       // RK-14: one real page per game, player and team (its own title and preview tags), sitemap.xml, robots.txt.
-      const dist = join(import.meta.dirname, 'dist');
       const files = pageFiles(readFileSync(join(dist, 'index.html'), 'utf8'), allPages(root));
       let bytes = 0;
       for (const [path, text] of Object.entries(files)) {
@@ -53,7 +61,9 @@ function dataDir(): Plugin {
 // RK-9 / RK-16: index.html gets its title, description and link-preview tags at build time, from src/app/site.ts.
 const siteHead = (): Plugin => ({ name: 'rotationkit-head', transformIndexHtml: (html) => withHead(html, {}) });
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // RK-40: the site setting as fixed text ("" when unset), so src/app/site.ts's IS_PRIVATE is decided at build time.
+  define: { __VITE_SITE__: JSON.stringify(loadEnv(mode, import.meta.dirname, 'VITE_').VITE_SITE ?? '') },
   plugins: [react(), dataDir(), siteHead()],
   test: { include: ['tests/**/*.test.ts', 'src/**/*.test.ts'] },
-});
+}));
