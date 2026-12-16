@@ -67,7 +67,7 @@ button, select, input { font: inherit; color: inherit; }
 /* Rows grid: header cells and .row children share the columns. */
 .grid { display: grid; column-gap: 10px; row-gap: 3px; align-items: center; }
 .team-grid { grid-template-columns: minmax(90px, 170px) minmax(0, 1fr) 44px 56px; }
-.player-grid { grid-template-columns: minmax(150px, max-content) minmax(0, 1fr) 52px; }
+.player-grid { grid-template-columns: minmax(150px, max-content) minmax(0, 1fr) 52px repeat(3, 34px); }
 .game-grid { grid-template-columns: minmax(110px, 180px) minmax(0, 1fr) repeat(6, 40px); }
 .row { display: contents; }
 .row.clickable > * { cursor: pointer; }
@@ -1256,3 +1256,10 @@ th .help-q { margin-left: 2px; }
 .bar-out { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; z-index: 2; pointer-events: none; white-space: nowrap; color: var(--text); font: 600 12px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .bar-out.above { top: -12px; bottom: auto; height: 11px; font-size: 10px; color: #cfcfcf; }
 .track.has-above { margin-top: 12px; }
+/* RK-39: PTS / REB / AST after MIN on the player page; a phone folds them into one line under the row */
+.player-grid .pv-statline { display: none; }
+.pv-averages { margin: 10px 0 4px; font-variant-numeric: tabular-nums; }
+@media (max-width: 767px) {
+  .player-grid .pv-stat { display: none; }
+  .player-grid .pv-statline { display: block; grid-column: 1 / -1; font-size: 12px; margin: -2px 0 4px; }
+}

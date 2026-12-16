@@ -28,6 +28,7 @@ import { seasonOf } from '../domain/season.ts';
 import { inSet } from '../domain/gameSet.ts';
 import type { Game } from '../domain/types.ts';
 import { MinutesTrend } from './MinutesTrend.tsx';
+import { oneDecimal, playerAverages, STAT_TITLES } from '../domain/playerLine.ts';
 import { dnpLabel, type DnpLabel } from '../app/dnp.ts';
 import { Headshot, TeamLogo } from './Headshot.tsx';
 import { TEAM_BY_TRI } from '../data/teams.ts';
@@ -90,7 +91,9 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
     const rr = playerRR(teamGames, player, team, route.filters.set ?? 'regular');
     // Games he was out (not in the box score) while with the team: a thin row in his list instead of a gap.
     const outRows = new Map(marks.filter((m) => m.status === 'out').map((m) => [m.game.id, m]));
-    return { ...roster, sel, rows, missed, periods, trend, fullQ4, rr, marks, tag, outRows, sit: sitCells(sitPattern(sel, player)), fullName: anyName ?? String(player) };
+    // RK-39: his averages over the selection's games he played (follows every filter).
+    const avg = playerAverages(sel.games, player, team);
+    return { ...roster, sel, rows, missed, periods, trend, avg, fullQ4, rr, marks, tag, outRows, sit: sitCells(sitPattern(sel, player)), fullName: anyName ?? String(player) };
   }, [data, season, team, player, route.filters]);
 
   const total = c ? periodEnd(c.periods) : 2880;
@@ -234,6 +237,12 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
                 <AxisLabels periods={c.periods} />
               </div>
               <div className="gh num">MIN</div>
+              {/* RK-39: his box-score line for each game */}
+              {(['PTS', 'REB', 'AST'] as const).map((k) => (
+                <div key={k} className="gh num pv-stat" title={STAT_TITLES[k]}>
+                  {k}
+                </div>
+              ))}
               {listRows(c.sel.games, c.rows).map((r) => 'out' in r ? (
                 <OutRow key={r.out.game.id} m={r.out} team={team} season={season} filters={route.filters} nav={nav} opp={opp} />
               ) : (
@@ -287,9 +296,21 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
                     )}
                   </div>
                   <div className="num">{r.played ? formatMin(r.min) : '—'}</div>
+                  <div className="num pv-stat" data-testid="pv-pts">{r.played ? r.pts : '—'}</div>
+                  <div className="num pv-stat" data-testid="pv-reb">{r.played ? r.reb : '—'}</div>
+                  <div className="num pv-stat" data-testid="pv-ast">{r.played ? r.ast : '—'}</div>
+                  {/* phone: the three numbers fold into one line under the row */}
+                  {r.played && <div className="pv-statline muted" data-testid="pv-statline">{r.pts} pts · {r.reb} reb · {r.ast} ast</div>}
                 </div>
               ))}
             </div>
+          )}
+          {c.avg && (
+            <p className="pv-averages" data-testid="player-averages" data-games={c.avg.games}>
+              <strong>Averages over {c.avg.games} game{c.avg.games === 1 ? '' : 's'} played:</strong> <span title="Minutes per game he played">{formatMin(c.avg.min)} min</span> ·{' '}
+              <span title="Points per game" data-testid="avg-pts">{oneDecimal(c.avg.pts)} pts</span> · <span title="Rebounds per game (missed shots he caught)">{oneDecimal(c.avg.reb)} reb</span> ·{' '}
+              <span title="Assists per game (passes that led straight to a basket)">{oneDecimal(c.avg.ast)} ast</span>
+            </p>
           )}
           <MinutesTrend {...c.trend} />
           {c.rows.some((r) => r.played) && <GameLog sel={c.sel} player={player} team={team} opp={opp} onOpen={(id) => nav({ view: 'game', game: id, team, season, filters: route.filters })} />}
@@ -441,6 +462,9 @@ function OutRow({ m, team, season, filters, nav, opp }: { m: GameMark; team: str
         </span>
       </div>
       <div className="num">—</div>
+      <div className="num pv-stat">—</div>
+      <div className="num pv-stat">—</div>
+      <div className="num pv-stat">—</div>
     </div>
   );
 }

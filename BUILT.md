@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- RK-39 — Player page: his line for each game, and his averages for the games shown (v0.21.0)
+  Every game in a player's list now shows his points, rebounds and assists next to his minutes, and the line under the list gives his averages over exactly the games you picked ("Averages over 4 games played: 36:40 min · 22.0 pts · 6.5 reb · 10.0 ast").
 - RK-38 — Short stints show their time too (v0.20.0)
   On a player's page a stint too short to hold its minutes now shows them right next to its bar (or just above it when both sides are taken), like the 1:12 in Stephon Castle's Nov 23 game at Sacramento.
 - RK-37 — Pages start at the left, and the games squares get their own place (v0.19.0)

@@ -6,17 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### RK-39 — Player page: his line for each game, and his averages for the games shown
-**In short:** In a player's Game by game list every game shows his points, rebounds and assists next to his minutes, and the line under the list gives his averages over exactly the games you picked.
-**Batch:** K
-**Sites:** both
-From the owner, 2026-12-15 (screenshot: Stephon Castle, 2026-27, Without Fox and Harper, 3 games; rows end in MIN 39:52 / 34:19 / 36:43 and the last line reads "Minutes per game · average 36:57 over 3 games played"): "can i get the players main stats for the game here and the average for the stretch".
-- Each game row: after MIN, the columns PTS, REB, AST from that game's box score (`PlayerGame.pts`, `.reb`, `.ast`; the fields exist today). A game he did not play shows a dash in each.
-- The line under the list becomes his averages over the games of the selection he played: minutes, points, rebounds, assists, one decimal for the three stats ("Averages over 3 games played: 36:57 min · 14.3 pts · 5.0 reb · 6.7 ast" is the shape; the numbers come from the data). It follows every filter on the page (Last 5 / Last 10 / Season, Home / Away, rest, With… / Without…).
-- No other stats: the data has no steals, blocks or shooting splits for every game; never show a stat that is not in the data.
-- Column heads have tooltips in plain words ("PTS: points he scored in this game"). Phone: the three columns stay if the row fits at 390 px; if not, they fold into one line under the row ("16 pts · 5 reb · 7 ast").
-**Tests:** unit: the averages for a fixed set of games with one game not played (it is left out of the count). e2e desktop: Castle's page with Without Fox and Harper shows three rows whose PTS equal the box score's and an averages line whose points equal their mean. e2e phone: no sideways scroll.
-
 ### RK-40 — A private site and a public site from the same code
 **In short:** Nothing changes on screen yet: the site learns to tell "my own copy" from "the copy for everyone", so links that are only for you can come back without ever showing to visitors.
 **Batch:** L

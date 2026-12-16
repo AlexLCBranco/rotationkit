@@ -22,7 +22,7 @@ export function MinutesTrend({ points, avg }: { points: TrendPoint[]; avg: numbe
     <figure className="trend" data-testid="minutes-trend">
       <figcaption>
         <strong>Minutes per game</strong>
-        {avg !== null && <span className="muted"> · average {formatMin(avg)} over {played.length} game{played.length === 1 ? '' : 's'} played</span>}
+        {/* RK-39: the averages line sits under the game list (PlayerView); the dashed line is the same minutes average */}
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Minutes per game">
         {[0, 12, 24, 36, 48].map((m) => (
