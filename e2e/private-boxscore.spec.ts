@@ -9,7 +9,7 @@ test('a game page: "Box score ↗" next to the calendarkit icon, the game\'s ET 
   await page.goto(GAME);
   await settle(page);
   const b = page.locator('h1').getByTestId('box-score');
-  await checkButton(page, b, GAME_URL);
+  await checkButton(b, GAME_URL);
   await expect(b).toHaveText('Box score ↗');
   await expect(b).toBeVisible();
   // in the score line's links, beside the calendarkit icon
@@ -27,7 +27,7 @@ test('the team\'s games list: every played row has the button; clicking it does 
   await expect(page.getByTestId('list-row').getByTestId('box-score')).toHaveCount(n);
   const second = rows.nth(1);
   const id = (await second.getAttribute('data-id'))!;
-  await checkButton(page, second.getByTestId('box-score'), expectedUrl(id));
+  await checkButton(second.getByTestId('box-score'), expectedUrl(id));
   await expect(page.getByTestId('upcoming-row').getByTestId('box-score')).toHaveCount(0); // not played yet: none
   const [popup] = await Promise.all([context.waitForEvent('page'), second.getByTestId('box-score').click()]);
   await popup.waitForURL(/hoopsjunkie\.io/);
@@ -47,20 +47,20 @@ test('Home\'s game cards, the closers and rest-and-return lists, and the schedul
   const cards = page.locator('[data-testid=dv-game][data-finished="1"]');
   await expect(cards.first()).toBeVisible();
   const card = cards.first();
-  await checkButton(page, card.getByTestId('box-score'), expectedUrl((await card.getAttribute('data-game'))!));
+  await checkButton(card.getByTestId('box-score'), expectedUrl((await card.getAttribute('data-game'))!));
   await expect(page.locator('[data-testid=dv-game][data-finished="0"]').getByTestId('box-score')).toHaveCount(0);
 
   await page.goto('/q4rest?s=2025-26');
   await settle(page);
   const rr = page.getByTestId('rr-game').first();
   await expect(rr).toBeVisible();
-  await checkButton(page, rr.getByTestId('box-score'), expectedUrl((await rr.getAttribute('data-game'))!));
+  await checkButton(rr.getByTestId('box-score'), expectedUrl((await rr.getAttribute('data-game'))!));
 
   await page.goto('/team/ORL?s=2025-26');
   await settle(page);
   const cl = page.getByTestId('closers-game').first();
   await expect(cl).toBeVisible();
-  await checkButton(page, cl.getByTestId('box-score'), expectedUrl((await cl.getAttribute('data-game'))!));
+  await checkButton(cl.getByTestId('box-score'), expectedUrl((await cl.getAttribute('data-game'))!));
 
   await page.goto(GAME);
   await settle(page);

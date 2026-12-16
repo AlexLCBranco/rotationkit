@@ -9,7 +9,7 @@ test('phone: a game page has "Box score ↗"; no sideways scroll', async ({ page
   await page.goto(GAME);
   await settle(page);
   const b = page.locator('h1').getByTestId('box-score');
-  await checkButton(page, b, GAME_URL);
+  await checkButton(b, GAME_URL);
   await expect(b).toBeVisible();
   await noSidewaysScroll(page, 'game page');
   await page.screenshot({ path: 'screenshots/phone-private-boxscore-game.png' });

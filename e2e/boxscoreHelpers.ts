@@ -15,7 +15,7 @@ export function expectedUrl(id: string) {
   return `https://hoopsjunkie.io/games/${e.date}/${e.away.toLowerCase()}-vs-${e.home.toLowerCase()}`;
 }
 
-export async function checkButton(page: Page, b: ReturnType<Page['getByTestId']>, href: string) {
+export async function checkButton(b: ReturnType<Page["getByTestId"]>, href: string) {
   await expect(b).toHaveAttribute('href', href);
   await expect(b).toHaveAttribute('target', '_blank');
   await expect(b).toHaveAttribute('rel', /noopener/);
@@ -30,7 +30,7 @@ export async function checkPlayerRows(page: Page) {
   for (let i = 0; i < Math.min(n, 5); i++) {
     const row = rows.nth(i);
     const id = (await row.locator('.pv-when a.link').getAttribute('href'))!.match(/\/game\/(\d+)/)![1]!;
-    await checkButton(page, row.getByTestId('box-score'), expectedUrl(id));
+    await checkButton(row.getByTestId('box-score'), expectedUrl(id));
   }
   const first = rows.first();
   const id = (await first.locator('.pv-when a.link').getAttribute('href'))!.match(/\/game\/(\d+)/)![1]!;
