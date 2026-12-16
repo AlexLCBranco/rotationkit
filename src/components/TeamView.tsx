@@ -292,7 +292,7 @@ function TeamBlock({
   // RK-37: Heat map columns on a computer: the strips keep the chart's width, the squares sit beside them after a gap.
   const [heatRef, heatW] = useElementWidth<HTMLDivElement>();
   const heatName = Math.max(230, nameW - 52);
-  const heat = chartLayout(heatW, heatName + 56 + 2 * 10, computed?.tp.games ?? 0, phone);
+  const heat = chartLayout(heatW, heatName + 56 + 2 * 10, computed?.tp.games ?? 0, phone, true);
   const heatStyle = (
     phone
       ? { '--gp-w': `${squaresWidth(computed?.tp.games ?? 0, true)}px` }

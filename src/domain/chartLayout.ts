@@ -32,15 +32,18 @@ export interface ChartLayout {
 
 /**
  * `boxW`: the chart box's width; `left`: everything left of the timeline (names, MIN); `games`: squares per player.
+ * `fit`: the timeline may go under its label minimum to keep chart + squares inside the box (the heat map, which
+ * has no labels); without it a narrow box scrolls sideways instead.
  */
-export function chartLayout(boxW: number, left: number, games: number, phone: boolean): ChartLayout {
+export function chartLayout(boxW: number, left: number, games: number, phone: boolean, fit = false): ChartLayout {
   if (phone) {
     const gpWidth = squaresWidth(games, true);
     return { W: timelineWidth(4, Math.max(0, boxW - left - gpWidth)), perLine: squaresPerLine(games, true), gpWidth, gap: 0 };
   }
-  const W = timelineWidth(4, Math.max(0, Math.min(boxW, CHART_BOX_MAX) - left - squaresWidth(games, false) - SQ_GAP));
+  const room = Math.max(0, Math.min(boxW, CHART_BOX_MAX) - left - squaresWidth(games, false) - SQ_GAP);
+  const W = fit && boxW > 0 ? Math.min(timelineWidth(4, room), Math.max(0, boxW - left - squaresWidth(games, false) - SQ_GAP)) : timelineWidth(4, room);
   const free = boxW - left - W - SQ_GAP;
-  const fit = Math.floor((free - 6) / SQ_PITCH);
-  const perLine = Math.max(squaresPerLine(games, false), Math.min(games, fit));
+  const perFit = Math.floor((free - 6) / SQ_PITCH);
+  const perLine = Math.max(squaresPerLine(games, false), Math.min(games, perFit));
   return { W, perLine, gpWidth: squaresColWidth(perLine, false), gap: SQ_GAP };
 }

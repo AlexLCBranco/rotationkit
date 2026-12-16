@@ -26,6 +26,12 @@ describe('chartLayout (RK-37)', () => {
     expect(l.perLine).toBeLessThan(82);
     expect(left + l.W + l.gap + l.gpWidth).toBeLessThanOrEqual(1888);
   });
+  it('heat map (fit): with a long name column at 1,280 px the strips shrink so strips + squares stay in the box', () => {
+    const l = chartLayout(1248, 330, 27, false, true);
+    expect(330 + l.W + l.gap + l.gpWidth).toBeLessThanOrEqual(1248);
+    // without fit the bars keep their 864 px label minimum (the box scrolls instead)
+    expect(chartLayout(1248, 330, 27, false).W).toBe(864);
+  });
   it('phone keeps the old layout: no gap, 5 per line', () => {
     const l = chartLayout(358, 108, 25, true);
     expect(l).toMatchObject({ gap: 0, perLine: 5 });

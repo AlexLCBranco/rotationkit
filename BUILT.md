@@ -21,6 +21,7 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
   A team logo that is still loading, or never loads, now always takes the same small square, so the game's title line never jumps.
 
 ### Internal
+- Heat map: with a long name column at 1,280 px the strips get a little narrower so strips and squares still fit (v0.21.2)
 - Team page rows no longer jump once the chart has measured itself; two tests follow the new layout (v0.21.1)
 - The workflow check in the unit tests also passes on a Windows checkout (CRLF line endings) (v0.21.0)
 - GitHub Checks use the same default font (Inter) as the sessions that write the tests (v0.15.2)
