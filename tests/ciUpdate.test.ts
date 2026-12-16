@@ -291,7 +291,8 @@ describe('RK-12: hourly runs and the 11:00 re-fetch', () => {
     expect(modifiedGameIds(out)).toEqual(['0022600101', '0022600102']);
   });
   it('the workflow: 11:00 UTC kept, hourly 01:00–08:00 UTC added, one concurrency group, hourly runs flagged', () => {
-    const yml = readFileSync('.github/workflows/data-update.yml', 'utf8');
+    // Windows checkouts (core.autocrlf) give CRLF; compare as LF.
+    const yml = readFileSync('.github/workflows/data-update.yml', 'utf8').replace(/\r\n/g, '\n');
     expect(yml).toContain("- cron: '0 11 * * *'");
     expect(yml).toContain("- cron: '0 1-8 * * *'");
     expect(yml).toMatch(/^name: Data update$/m);

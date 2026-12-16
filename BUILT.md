@@ -21,6 +21,7 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
   A team logo that is still loading, or never loads, now always takes the same small square, so the game's title line never jumps.
 
 ### Internal
+- The workflow check in the unit tests also passes on a Windows checkout (CRLF line endings) (v0.21.0)
 - GitHub Checks use the same default font (Inter) as the sessions that write the tests (v0.15.2)
 
 ## 2026-12-15
