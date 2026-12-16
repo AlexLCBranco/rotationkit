@@ -72,3 +72,8 @@ export const dayLabel = (iso: string) => `${WEEKDAYS[new Date(`${iso.slice(0, 10
 /** Hover text of every USG% column. */
 export const USG_TITLE =
   'Usage rate: share of his team\'s plays he finishes while on court, 100 × (FGA + 0.44×FTA + TOV) × (team MIN / 5) / (MIN × team (FGA + 0.44×FTA + TOV)). Whole games (box score); over several games weighted by minutes.';
+
+/** RK-44: a tip-off (UTC ISO) in the visitor's own time zone: the day as `dayLabel` ("Thu · Dec 17, 2026"). */
+export const localDay = (tipUtc: string, timeZone?: string) => dayLabel(new Date(tipUtc).toLocaleDateString('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }));
+/** RK-44: a tip-off's clock time in the visitor's own time zone: "7:30 PM". */
+export const localTime = (tipUtc: string, timeZone?: string) => new Date(tipUtc).toLocaleTimeString('en-US', { timeZone, hour: 'numeric', minute: '2-digit' });

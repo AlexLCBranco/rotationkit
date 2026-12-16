@@ -863,7 +863,8 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
 .bar-label { max-width: 100%; overflow: hidden; white-space: nowrap; }
 
 /* RK-6: team roster beside the player page (desktop: a narrow column on the left; phone: a "Roster" toggle on top) */
-.page.player-page { max-width: 1380px; }
+.page.player-page { max-width: none; }
+.pl-body { max-width: 1348px; min-width: 0; } /* RK-44: the content keeps the old 1,380 px page; the right column uses the room after it */
 .pl-layout { display: grid; grid-template-columns: 156px minmax(0, 1fr); gap: 16px; align-items: start; }
 .pl-main { min-width: 0; }
 .pl-roster { position: sticky; top: calc(var(--header-h) + 8px); max-height: calc(100vh - var(--header-h) - 16px); overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 6px 6px; font-size: 13px; }
@@ -1296,3 +1297,10 @@ th .help-q { margin-left: 2px; }
 .l5-when { font-size: 12px; white-space: nowrap; }
 .l5-min { text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; }
 .l5-row .track { height: 18px; }
+
+/* RK-44: "Next game" box (top of the right column, team page and player page). */
+.ng-when, .ng-opp { margin: 0; }
+.ng-opp { margin-top: 2px; font-weight: 600; }
+.ng-opp .sched-chips { font-weight: 400; }
+.ng-live { color: #4ade80; }
+.ng-missed { margin-top: 4px; }

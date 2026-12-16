@@ -1,13 +1,17 @@
 // RK-42: the team page's right column on a wide screen: "Last game" card and one player's "Last 5 games".
+// RK-44: "Next game" box on top (team page and player page).
 // Layout rule and data: domain/sideColumn.ts. Bars: the player page's StintBars (RK-38's label rules).
 
-import { formatMin, shortDate, longDate } from '../app/labels.ts';
+import { dayLabel, formatMin, localDay, localTime, shortDate, longDate } from '../app/labels.ts';
 import { format, type Route } from '../app/route.ts';
 import { teamName } from '../app/teams.ts';
 import type { Filters } from '../domain/patterns.ts';
 import { lastGameCard, lastPlayedGames, SIDE } from '../domain/sideColumn.ts';
 import { gameLength } from '../domain/time.ts';
-import type { Game, Stint } from '../domain/types.ts';
+import type { Game, ScheduleEntry, Stint } from '../domain/types.ts';
+import { missedLastGame, MISSED_TITLE, nextGame } from '../domain/nextGame.ts';
+import { easternToday } from '../domain/today.ts';
+import { ScheduleChips } from './ScheduleChips.tsx';
 import { PlayerLink, TeamLink } from './Links.tsx';
 import { StintBars } from './Stints.tsx';
 
@@ -123,6 +127,80 @@ export function LastFiveGames({ player, name, pinned, ...c }: Common & { player:
             );
           })}
         </>
+      )}
+    </section>
+  );
+}
+
+/**
+ * RK-44: "Next game" (from the schedule) and who missed the team's last game (its box score). Top of the right column
+ * on the team page and the player page.
+ */
+export function NextGameBox({ schedule, played, ...c }: Common & { schedule: ScheduleEntry[]; played: ReadonlySet<string> }) {
+  const next = nextGame(schedule, c.team, played, easternToday());
+  const last = missedLastGame(c.games, c.team, c.season);
+  return (
+    <section className="side-box next-game" data-testid="next-game" data-game={next?.id ?? ''}>
+      <h3 className="side-head">Next game</h3>
+      {next ? (
+        <>
+          <p className="ng-when" data-testid="next-game-when">
+            {next.tip ? (
+              <>
+                {localDay(next.tip)} · {localTime(next.tip)} <span className="muted">(your time)</span>
+              </>
+            ) : (
+              <>
+                {dayLabel(next.date)} · <span className="muted">time not set yet</span>
+              </>
+            )}
+            {next.live && <span className="ng-live"> · playing now</span>}
+          </p>
+          <p className="ng-opp" data-testid="next-game-opp" data-opp={next.opp}>
+            {next.home ? 'Home, vs ' : 'Away, @ '}
+            {next.opp ? (
+              <TeamLink team={next.opp} season={c.season}>
+                {teamName(next.opp)}
+              </TeamLink>
+            ) : (
+              <span className="muted">opponent not decided yet</span>
+            )}{' '}
+            <ScheduleChips tags={next.tags} stretch={false} rest={false} />
+          </p>
+        </>
+      ) : (
+        <p className="muted" data-testid="next-game-none">
+          No next game in the schedule yet.
+        </p>
+      )}
+      {last && (
+        <div className="ng-missed" data-testid="missed-last" data-game={last.game.id} title={MISSED_TITLE}>
+          <p className="side-sub">
+            Missed the last game{' '}
+            <a href={format(gameRoute(last.game.id, c))} className="plain-link">
+              ({shortDate(last.game.date)} {last.home ? 'vs' : '@'} {last.opp})
+            </a>
+            :
+          </p>
+          {last.out.length ? (
+            <ul className="lg-list" data-testid="missed-last-list">
+              {last.out.map((p) => (
+                <li key={p.id} data-player={p.id}>
+                  <PlayerLink id={p.id} team={c.team} season={c.season}>
+                    {p.name}
+                  </PlayerLink>{' '}
+                  <span className="muted">
+                    · {p.tag}
+                    {p.detail ? `: ${p.detail}` : ''}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted lg-none">Everyone played.</p>
+          )}
+          <p className="side-note">{MISSED_TITLE}</p>
+        </div>
       )}
     </section>
   );

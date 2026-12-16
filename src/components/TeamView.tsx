@@ -36,7 +36,7 @@ import { inSet } from '../domain/gameSet.ts';
 import { chartLayout, squaresWidth } from '../domain/chartLayout.ts';
 import { usePhone, useWide } from '../app/phone.ts';
 import { sideColumnWidth } from '../domain/sideColumn.ts';
-import { LastFiveGames, LastGameCard } from './SideColumn.tsx';
+import { LastFiveGames, LastGameCard, NextGameBox } from './SideColumn.tsx';
 
 type PlayerAvail = { marks: GameMark[]; tag: MissedTag | null };
 
@@ -260,7 +260,7 @@ function TeamBlock({
     const [games, schedule] = await Promise.all([loadTeamGames(season, team), loadSchedule(season).catch(() => [])]);
     // RK-21: every view shows which games each player missed, so the appearance index is always loaded.
     const idx = await appearanceIndex(season, games);
-    return { games, idx, rest: restForTeam(schedule, team) };
+    return { games, idx, rest: restForTeam(schedule, team), schedule, played: new Set(games.map((g) => g.id)) };
   }, [season, team]);
   const [hover, setHover] = useState<{ player: number; bucket: number; x: number; y: number } | null>(null);
   const [view, setView] = useState<'typical' | 'heat' | 'games'>('typical');
@@ -439,6 +439,7 @@ function TeamBlock({
           side={
             data.status === 'ok' && (
               <>
+                <NextGameBox games={data.value.games} schedule={data.value.schedule} played={data.value.played} team={team} season={season} filters={filters} nav={nav} />
                 <LastGameCard games={data.value.games} team={team} season={season} filters={filters} nav={nav} />
                 <LastFiveGames games={data.value.games} team={team} season={season} filters={filters} nav={nav} player={picked} name={pickedName} pinned={pinned !== null} />
               </>

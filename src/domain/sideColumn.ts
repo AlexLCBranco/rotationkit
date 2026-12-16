@@ -36,6 +36,22 @@ export function sideColumnWidth(blockW: number, left: number, games: number, pho
   return Math.min(cfg.maxWidth, free - cfg.gap);
 }
 
+/** RK-44: the player page's content keeps its old width (1,380 px page less its 16 px sides). */
+export const PLAYER_MAIN = 1348;
+/** RK-44: page side padding (16 px each side). */
+const PAGE_PAD = 32;
+
+/**
+ * RK-44: width of the player page's right column (px), or null when it is not drawn. `pageW`: the page's outer width.
+ * The page's content keeps PLAYER_MAIN; the column needs SIDE.minFree px after it. Never on a phone.
+ */
+export function playerSideWidth(pageW: number, phone: boolean, cfg = SIDE): number | null {
+  if (phone || pageW <= 0) return null;
+  const free = pageW - PAGE_PAD - PLAYER_MAIN;
+  if (free < cfg.minFree) return null;
+  return Math.min(cfg.maxWidth, free - cfg.gap);
+}
+
 export interface NotPlayed {
   id: number;
   name: string;

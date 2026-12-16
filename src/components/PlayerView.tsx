@@ -5,7 +5,10 @@ import { rememberPlayer } from '../app/recent.ts';
 import { teamsOf } from '../domain/players.ts';
 import { TeamLink, useLinkContext } from './Links.tsx';
 import { restForTeam } from '../domain/rest.ts';
-import { useAsync } from '../app/hooks.ts';
+import { useAsync, useElementWidth } from '../app/hooks.ts';
+import { usePhone } from '../app/phone.ts';
+import { playerSideWidth } from '../domain/sideColumn.ts';
+import { NextGameBox } from './SideColumn.tsx';
 import { formatMin, shortDate, USG_TITLE } from '../app/labels.ts';
 import { formatUsg, usagePart, usageRate } from '../domain/usage.ts';
 import { DEFAULT_Q4REST, format, type Route } from '../app/route.ts';
@@ -55,11 +58,14 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
   const data = useAsync(async () => {
     const [games, schedule] = await Promise.all([loadTeamGames(season, team), loadSchedule(season).catch(() => [])]);
     // RK-21: missed games are shown (squares, thin rows), so the appearance index is always loaded.
-    return { games, idx: await appearanceIndex(season, games), rest: restForTeam(schedule, team), sched: new Map(schedule.map((e) => [e.id, e])) };
+    return { games, idx: await appearanceIndex(season, games), rest: restForTeam(schedule, team), sched: new Map(schedule.map((e) => [e.id, e])), schedule, played: new Set(games.map((g) => g.id)) };
   }, [season, team]);
   // His teams this season (season-wide appearances, as the with/without rule uses): a traded player gets a switch.
   const teams = useAsync(async () => teamsOf(await loadSeasonAppearances(season), player), [season, player]);
   const links = useLinkContext();
+  const phone = usePhone();
+  const [pageRef, pageW] = useElementWidth<HTMLDivElement>();
+  const sideW = playerSideWidth(pageW, phone);
   const [hover, setHover] = useState<{ game: string; stint: Stint; pts: number | null } | null>(null);
   const [readout, setReadout] = useState(loadReadout);
   const go = (patch: { season?: string; filters?: F }) => nav({ ...route, season: patch.season ?? season, filters: patch.filters ?? route.filters });
@@ -147,8 +153,8 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
       </div>
     </header>
   );
-  return (
-    <div className="page player-page">
+  const body = (
+    <>
       {head}
       <PageRows
         line={
@@ -338,6 +344,21 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
       )}
       </div>
       </div>
+    </>
+  );
+  // RK-44: the right column on a wide screen (the page keeps its old width; the column uses the room after it).
+  return (
+    <div className="page player-page" ref={pageRef}>
+      {sideW !== null && data.status === 'ok' ? (
+        <div className="side-wrap pl-side-wrap" style={{ '--side-w': `${sideW}px` } as React.CSSProperties}>
+          <div className="pl-body">{body}</div>
+          <aside className="side-col" data-testid="side-column">
+            <NextGameBox games={data.value.games} schedule={data.value.schedule} played={data.value.played} team={team} season={season} filters={route.filters} nav={nav} />
+          </aside>
+        </div>
+      ) : (
+        <div className="pl-body">{body}</div>
+      )}
     </div>
   );
 }

@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- RK-44 — Next game, and who missed the last one, on team and player pages (v0.25.0)
+  On a wide screen the right side of a team's page and of a player's page shows when the team plays next (day and time in your own time zone, opponent, home or away, B2B mark) and who sat out its last game, with the box score's reason.
 - RK-42 — Team page, wide screens: a "Last game" card and a player's last 5 games on the right (v0.24.0)
   On a wide screen the right side of a team's page shows its last game (score, who finished the 4th, who did not play and why), and pointing at a player shows his last 5 games as small rotation rows; click his row to keep him there.
 - RK-40 — A private site and a public site from the same code (v0.23.1)
