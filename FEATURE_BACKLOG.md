@@ -6,18 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### RK-37 — Pages start at the left, and the games squares get their own place
-**In short:** On a wide screen every page starts at the left edge instead of sitting in the middle, and on a team's page the little games-played squares no longer sit on top of the 4th quarter.
-**Batch:** K
-**Sites:** both
-From the owner, 2026-12-15 (screenshot: Atlanta Hawks, Typical stints, 1,913 px wide window; the GAMES squares of RK-21 start at the chart's right end and cover the last 4th-quarter bars, e.g. Jalen Johnson's 8:20): "start the pages on the left side of the screen instead of centering stuff and with the extra space fix the 4th quarter collumn there cause it got fucked with the new games played and missed feature figure out a new design where the two things aint over eachother cause there is more space on the screen dont cover everything up".
-- Left: today `.page` is `max-width: 1200px; margin: 0 auto` (styles.css; wider variants `.wide`, `.main-screen`, `.player-page`, `.fq-layout`). Every page starts at the same left padding as the header's first item; nothing is centred any more. The header and footer line up with the same left edge. Phone: nothing changes.
-- The chart keeps its width (a quarter is not stretched just because the window is wide); what is freed is one piece of empty space on the right, which later items fill (RK-42).
-- Squares: in `TeamView.tsx` (Typical stints, Heat map) the GAMES column (`GameSquares`, `squaresPerLine`, `squaresWidth`) sits to the right of the chart with a clear gap, never over it: the chart's last pixel and the squares' first pixel are at least 12 px apart at every window width from 1,280 px up. On a window too narrow for chart + squares side by side, the squares wrap under the player's bars or the page scrolls sideways inside the chart box as it does today; they never cover a bar.
-- With room (about 1,500 px and up) each player's squares are ONE line, newest game first, so a row is one line high and rows get shorter; below that, as many lines as needed, as today.
-- Check the same overlap on the player page and Game by game; fix it wherever the squares or the MIN column touch the last quarter.
-**Tests:** e2e desktop at 1,280, 1,536 and 1,920 px on a team with 25+ games: no square's box overlaps any bar's box (compare bounding boxes for every row); the page's first content pixel is within 24 px of the left edge at 1,920; at 1,920 every player's squares are on one line. e2e phone: screenshot unchanged, no sideways page scroll.
-
 ### RK-38 — Short stints show their time too
 **In short:** A stint too short to hold its minutes inside the bar (under about 2 minutes) now shows the time right next to the bar, so no bar is left without a number.
 **Batch:** K

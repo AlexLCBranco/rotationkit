@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- RK-37 — Pages start at the left, and the games squares get their own place (v0.19.0)
+  On a computer every page now starts at the left edge, and on a team's page the little games squares sit in their own space right of the chart (one line each on a wide screen), never on top of the 4th quarter.
 - RK-36 — Copy as image, for the whiteboard (v0.18.0)
   A small copy button at the top right of a game's chart (both teams, and each team), the 4th quarter chart, a player's chart and each Home game card puts a sharp picture with its title line on the clipboard, ready to paste on the gauntlet.
 - RK-35 — "Today" button on the day picker (v0.17.0)

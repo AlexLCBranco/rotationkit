@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { useTapOutside } from '../app/phone.ts';
 import type { Route } from '../app/route.ts';
 import type { Filters } from '../domain/patterns.ts';
+import { SQ_PITCH } from '../domain/chartLayout.ts';
 import { markTitle, STATUS_WORDS, type GameMark, type MissedTag } from '../domain/missedGames.ts';
 
 interface Props {
@@ -88,15 +89,7 @@ export function GameSquares({ marks, team, season, filters, nav, perLine }: Prop
   );
 }
 
-/** Square size + gap (px), kept in step with `.sq` in styles.css. */
-export const SQ_PITCH = 10;
-/**
- * Squares per line: up to 6 (desktop: the chart keeps its 864 px minimum at 1280 px) or 5 (phone); longer samples
- * wrap onto more lines.
- */
-export const squaresPerLine = (games: number, phone: boolean) => Math.max(1, Math.min(games, phone ? 5 : 6));
-/** Width of the squares column: the squares of one line, and room for its "Games" heading. */
-export const squaresWidth = (games: number, phone: boolean) => Math.max(phone ? 40 : 52, squaresPerLine(games, phone) * SQ_PITCH + 6);
+export { SQ_PITCH, squaresPerLine, squaresWidth } from '../domain/chartLayout.ts';
 
 /** "out last 2" / "back 1 game" next to a player's name; nothing when he played them all. */
 export function MissedBadge({ tag }: { tag: MissedTag | null }) {

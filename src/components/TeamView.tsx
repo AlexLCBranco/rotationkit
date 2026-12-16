@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { NAME_COL_MIN, nameColWidth } from '../app/nameWidth.ts';
 import { appearanceIndex, loadSchedule, loadTeamGames } from '../app/data.ts';
 import { restForTeam } from '../domain/rest.ts';
-import { useAsync } from '../app/hooks.ts';
+import { useAsync, useElementWidth } from '../app/hooks.ts';
 import { andList, basedOn, describeSelection, formatMin, shortDate, USG_TITLE } from '../app/labels.ts';
 import { formatUsg } from '../domain/usage.ts';
 import { shortNames } from '../app/names.ts';
@@ -28,10 +28,11 @@ import { CLOSE_GAME } from '../domain/config.ts';
 import type { Game as G } from '../domain/types.ts';
 import { SitKey, SitTds } from './SitCells.tsx';
 import { HelpLink } from './HelpLink.tsx';
-import { GameSquares, MissedBadge, SquaresLegend, squaresPerLine, squaresWidth } from './GameSquares.tsx';
+import { GameSquares, MissedBadge, SquaresLegend } from './GameSquares.tsx';
 import { gameMarks, missedTag, type GameMark, type MissedTag } from '../domain/missedGames.ts';
 import { seasonOf } from '../domain/season.ts';
 import { inSet } from '../domain/gameSet.ts';
+import { chartLayout, squaresWidth } from '../domain/chartLayout.ts';
 import { usePhone, useWide } from '../app/phone.ts';
 
 type PlayerAvail = { marks: GameMark[]; tag: MissedTag | null };
@@ -169,7 +170,7 @@ export function TeamView({ seasons, season, team, route, nav }: Props) {
   const onNameW = useCallback((t: string, w: number) => setNameWs((m) => (m[t] === w ? m : { ...m, [t]: w })), []);
   const nameW = Math.max(NAME_COL_MIN, ...[team, vs].map((t) => (t && nameWs[t]) || 0));
   return (
-    <div className="page" style={{ '--name-w': `${nameW}px` } as React.CSSProperties}>
+    <div className="page team-page" style={{ '--name-w': `${nameW}px` } as React.CSSProperties}>
       <HeatDefs />
       <PageRows
         line={
@@ -285,9 +286,18 @@ function TeamBlock({
       return v;
     };
   }, [computed, tags, data, team]);
-  const squares = (id: number) =>
-    avail && <GameSquares marks={avail(id).marks} team={team} season={season} filters={filters} nav={nav} perLine={squaresPerLine(computed!.tp.games, phone)} />;
+  const squares = (id: number, perLine: number) =>
+    avail && <GameSquares marks={avail(id).marks} team={team} season={season} filters={filters} nav={nav} perLine={perLine} />;
   const badge = (id: number) => avail && <MissedBadge tag={avail(id).tag} />;
+  // RK-37: Heat map columns on a computer: the strips keep the chart's width, the squares sit beside them after a gap.
+  const [heatRef, heatW] = useElementWidth<HTMLDivElement>();
+  const heatName = Math.max(230, nameW - 52);
+  const heat = chartLayout(heatW, heatName + 56 + 2 * 10, computed?.tp.games ?? 0, phone);
+  const heatStyle = (
+    phone
+      ? { '--gp-w': `${squaresWidth(computed?.tp.games ?? 0, true)}px` }
+      : { '--tp-cols': `${heatName}px 56px ${heat.W}px ${heat.gpWidth}px`, '--gp-gap': `${heat.gap - 10}px` }
+  ) as unknown as React.CSSProperties;
 
   const hp = hover && computed?.tp.players.find((p) => p.id === hover.player);
   // Team id (for the logo) from the team's own games.
@@ -323,7 +333,7 @@ function TeamBlock({
         }}
       />
       <span className="tp-gp" data-testid="gp" data-played={p.gamesPlayed}>
-        {squares(p.id)}
+        {squares(p.id, heat.perLine)}
       </span>
     </div>
   );
@@ -401,7 +411,6 @@ function TeamBlock({
               nav={nav}
               squares={squares}
               badge={badge}
-              gpWidth={squaresWidth(computed.tp.games, phone)}
               nameW={nameW}
             />
           ) : view === 'typical' ? (
@@ -413,12 +422,11 @@ function TeamBlock({
               onToggleRare={() => setShowRare(!showRare)}
               squares={squares}
               badge={badge}
-              gpWidth={squaresWidth(computed.tp.games, phone)}
               nameW={nameW}
             />
           ) : (
             <>
-              <div className="tp-grid" data-testid="team-grid" style={{ '--gp-w': `${squaresWidth(computed.tp.games, phone)}px` } as React.CSSProperties} onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(null)}>
+              <div className="tp-grid" data-testid="team-grid" ref={heatRef} style={heatStyle} onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(null)}>
                 <div className="tp-row tp-head">
                   <span className="tp-player">Player</span>
                   <span className="tp-min">MIN</span>

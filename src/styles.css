@@ -27,7 +27,8 @@ html, body { margin: 0; background: var(--bg); color: var(--text); }
 html { scroll-padding-top: calc(var(--header-h) + 8px); }
 body { font: 15px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
 button, select, input { font: inherit; color: inherit; }
-.page { max-width: 1200px; margin: 0 auto; padding: 0 16px 40px; min-height: calc(100vh - var(--header-h)); }
+/* RK-37: every page starts at the left (same 16 px as the header's first item), never centred */
+.page { max-width: 1200px; margin: 0; padding: 0 16px 40px; min-height: calc(100vh - var(--header-h)); }
 .muted { color: var(--muted); }
 .error { color: #ff8a8a; }
 
@@ -308,7 +309,7 @@ svg .cursor { fill: none; stroke: #fff; stroke-width: 2; vector-effect: non-scal
 /* ---------- team pattern view (same look as the single-game chart) ---------- */
 .block-head { font-size: 21px; margin: 6px 0 4px; display: flex; gap: 10px; align-items: center; }
 .tp-grid { position: relative; margin-top: 6px; }
-.tp-row { display: grid; grid-template-columns: max(230px, calc(var(--name-w, 230px) - 52px)) 56px minmax(0, 1fr) var(--gp-w, 56px); align-items: center; column-gap: 10px; min-height: 36px; border-bottom: 1px solid #262626; }
+.tp-row { display: grid; grid-template-columns: var(--tp-cols, max(230px, calc(var(--name-w, 230px) - 52px)) 56px minmax(0, 1fr) var(--gp-w, 56px)); align-items: center; column-gap: 10px; min-height: 36px; border-bottom: 1px solid #262626; }
 .tp-head { height: 30px; border-bottom-color: #2e2e2e; font: 600 12px/1 system-ui, sans-serif; color: #7b7b7b; text-transform: uppercase; letter-spacing: 0.04em; }
 .tp-head .tp-min, .tp-head .tp-gp { font: inherit; color: inherit; }
 .tp-player { display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: 4px; }
@@ -1070,7 +1071,7 @@ th .help-q { margin-left: 2px; }
 .help-part .sched-legend { margin: 0 0 10px; }
 
 .site-footer {
-  max-width: 1200px; margin: 28px auto 0; padding: 12px 16px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px;
+  max-width: 1200px; margin: 28px 0 0; padding: 12px 16px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px;
   display: flex; flex-wrap: wrap; gap: 6px 20px; justify-content: space-between; box-sizing: border-box;
 }
 .site-footer-links { display: inline-flex; flex-wrap: wrap; gap: 4px 16px; }
@@ -1241,3 +1242,13 @@ th .help-q { margin-left: 2px; }
 /* the copy's title line (only while copied) */
 .copy-title { font-size: 18px; font-weight: 700; color: var(--text); padding: 6px 10px 8px; white-space: nowrap; }
 .rk-capturing a { text-decoration: none; }
+
+/* RK-37: the team page uses the whole window width; its chart keeps its own width (chartLayout) and the squares get
+   their own column beside it. Everything else on the page keeps the old 1,168 px. On a computer the squares column
+   is not pinned to the right edge, so it can never sit over the 4th quarter; it starts right after the gap. */
+.page.team-page { max-width: none; }
+.team-page > :not(.team-block), .team-block > :not(.gc-box):not(.tp-grid) { max-width: 1168px; }
+@media (min-width: 768px) {
+  .team-block .gc-gp.gc-sticky-r { position: static; justify-content: flex-start; }
+  .team-block .tp-row > .tp-gp { margin-left: var(--gp-gap, 0px); justify-content: flex-start; padding-right: 0; }
+}

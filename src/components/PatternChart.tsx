@@ -7,7 +7,8 @@ import { usePhone } from '../app/phone.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatMin } from '../app/labels.ts';
 import { CHART } from '../domain/config.ts';
-import { axisTicks, clockLabel, layoutRow, periodName, timelineWidth } from '../domain/gameChart.ts';
+import { chartLayout } from '../domain/chartLayout.ts';
+import { axisTicks, clockLabel, layoutRow, periodName } from '../domain/gameChart.ts';
 import { blowoutIntervals, teamPatternRows, type Selection, type TeamPattern } from '../domain/patterns.ts';
 import { TEAM_PATTERN } from '../domain/config.ts';
 import { periodEnd, periodStart, REGULATION_LEN } from '../domain/time.ts';
@@ -38,19 +39,20 @@ interface Props {
   showRare: boolean;
   onToggleRare: () => void;
   /** RK-21: the player's game squares (right column) and his "out last N" / "back N" tag (under the name). */
-  squares: (id: number) => React.ReactNode;
+  squares: (id: number, perLine: number) => React.ReactNode;
   badge: (id: number) => React.ReactNode;
-  gpWidth: number;
   /** RK-28: desktop name column width for the page. */
   nameW: number;
 }
 
-export function PatternChart({ sel, tp, names, showRare, onToggleRare, squares, badge, gpWidth, nameW }: Props) {
+export function PatternChart({ sel, tp, names, showRare, onToggleRare, squares, badge, nameW }: Props) {
   const phone = usePhone();
   // RK-28: on a computer the name column is as wide as the page's longest name (`nameW`).
-  const cols = { left: phone ? COLS.phone.left : nameW, pf: gpWidth };
+  const left = phone ? COLS.phone.left : nameW;
   const [boxRef, boxW] = useWidth<HTMLDivElement>();
-  const W = timelineWidth(4, Math.max(0, boxW - cols.left - cols.pf));
+  // RK-37: the squares get their own column after a gap, never over the chart.
+  const { W, perLine, gpWidth, gap } = chartLayout(boxW, left, tp.games, phone);
+  const cols = { left, pf: gap + gpWidth };
   const k = W / REGULATION_LEN;
   const ticks = useMemo(() => axisTicks(4), []);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -205,8 +207,8 @@ export function PatternChart({ sel, tp, names, showRare, onToggleRare, squares, 
                   </span>
                 ))}
               </div>
-              <div className="gc-pf gc-gp gc-sticky-r" data-testid="gp" data-played={p.gamesPlayed} style={{ width: gpWidth }}>
-                {squares(p.id)}
+              <div className="gc-pf gc-gp gc-sticky-r" data-testid="gp" data-played={p.gamesPlayed} style={{ width: gpWidth, marginLeft: gap }}>
+                {squares(p.id, perLine)}
               </div>
             </div>
     );
@@ -244,7 +246,7 @@ export function PatternChart({ sel, tp, names, showRare, onToggleRare, squares, 
               </span>
             ))}
           </div>
-          <div className="gc-pf gc-gp gc-sticky-r gc-colhead" title="One square per game of this selection, newest first" style={{ width: gpWidth }}>
+          <div className="gc-pf gc-gp gc-sticky-r gc-colhead" title="One square per game of this selection, newest first" style={{ width: gpWidth, marginLeft: gap }}>
             Games
           </div>
         </div>

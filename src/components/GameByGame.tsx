@@ -5,7 +5,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatMin, shortDate } from '../app/labels.ts';
 import { format, type Route } from '../app/route.ts';
-import { axisTicks, periodName, timelineWidth } from '../domain/gameChart.ts';
+import { chartLayout } from '../domain/chartLayout.ts';
+import { axisTicks, periodName } from '../domain/gameChart.ts';
 import { lastGames, playerStrips, GAME_BY_GAME } from '../domain/gameByGame.ts';
 import type { AppearanceIndex } from '../domain/availability.ts';
 import { teamPatternRows, type Selection, type TeamPattern } from '../domain/patterns.ts';
@@ -39,19 +40,20 @@ interface Props {
   onToggleRare: () => void;
   nav: (r: Route) => void;
   /** RK-21: the player's game squares and his "out last N" / "back N" tag. */
-  squares: (id: number) => React.ReactNode;
+  squares: (id: number, perLine: number) => React.ReactNode;
   badge: (id: number) => React.ReactNode;
-  gpWidth: number;
   /** RK-28: desktop name column width for the page. */
   nameW: number;
 }
 
-export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, nav, squares, badge, gpWidth, nameW }: Props) {
+export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, nav, squares, badge, nameW }: Props) {
   const phone = usePhone();
   const [boxRef, boxW] = useWidth<HTMLDivElement>();
   // RK-28: on a computer the name column is as wide as the page's longest name (`nameW`).
-  const cols = { left: phone ? COLS.phone.left : nameW, pf: gpWidth };
-  const W = timelineWidth(4, Math.max(0, boxW - cols.left - cols.pf));
+  const left = phone ? COLS.phone.left : nameW;
+  // RK-37: the squares get their own column after a gap, never over the chart.
+  const { W, perLine, gpWidth, gap } = chartLayout(boxW, left, tp.games, phone);
+  const cols = { left, pf: gap + gpWidth };
   const k = W / REGULATION_LEN;
   const ticks = useMemo(() => axisTicks(4), []);
   const games = useMemo(() => lastGames(sel.games), [sel.games]);
@@ -88,8 +90,8 @@ export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, nav, s
             <span className="gc-min">{formatMin(p.avgMin)}</span>
           </div>
           <div className="gc-track" style={{ width: W }} />
-          <div className="gc-pf gc-gp gc-sticky-r" data-testid="gp" data-played={p.gamesPlayed} style={{ width: gpWidth }}>
-            {squares(p.id)}
+          <div className="gc-pf gc-gp gc-sticky-r" data-testid="gp" data-played={p.gamesPlayed} style={{ width: gpWidth, marginLeft: gap }}>
+            {squares(p.id, perLine)}
           </div>
         </div>
         {strips.map((s) => (
@@ -131,7 +133,7 @@ export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, nav, s
                 </span>
               )}
             </div>
-            <div className="gc-pf gc-gp gc-sticky-r gbg-min" data-testid="gbg-min" style={{ width: gpWidth }}>
+            <div className="gc-pf gc-gp gc-sticky-r gbg-min" data-testid="gbg-min" style={{ width: gpWidth, marginLeft: gap }}>
               {s.played ? formatMin(s.stints.reduce((x, [a, b]) => x + b - a, 0) + s.otSeconds) : '—'}
             </div>
           </div>
@@ -160,7 +162,7 @@ export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, nav, s
               </span>
             ))}
           </div>
-          <div className="gc-pf gc-gp gc-sticky-r gc-colhead" title="One square per game of this selection, newest first (player line); minutes that game" style={{ width: gpWidth }}>
+          <div className="gc-pf gc-gp gc-sticky-r gc-colhead" title="One square per game of this selection, newest first (player line); minutes that game" style={{ width: gpWidth, marginLeft: gap }}>
             Games
           </div>
         </div>

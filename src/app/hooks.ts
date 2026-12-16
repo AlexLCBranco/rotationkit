@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export type Async<T> = { status: 'loading' } | { status: 'error'; error: string } | { status: 'ok'; value: T };
 
@@ -27,4 +27,18 @@ export function remember(key: string, value?: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** Width of an element that may mount later (a callback ref, so a view switched on after the first render is measured too). */
+export function useElementWidth<T extends HTMLElement>() {
+  const [w, setW] = useState(0);
+  const ro = useRef<ResizeObserver | null>(null);
+  const ref = useCallback((el: T | null) => {
+    ro.current?.disconnect();
+    ro.current = null;
+    if (!el) return;
+    ro.current = new ResizeObserver(([e]) => setW(e!.contentRect.width));
+    ro.current.observe(el);
+  }, []);
+  return [ref, w] as const;
 }
