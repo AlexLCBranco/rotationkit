@@ -4,7 +4,7 @@
 // Hover/tap anywhere on a row: "on court in 7 of 10 games" at that moment.
 
 import { usePhone } from '../app/phone.ts';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { formatMin } from '../app/labels.ts';
 import { CHART } from '../domain/config.ts';
 import { chartLayout } from '../domain/chartLayout.ts';
@@ -20,8 +20,10 @@ import { PlayerLink } from './Links.tsx';
 function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [w, setW] = useState(0);
-  useEffect(() => {
+  // RK-37: measured before the first paint, so the squares never re-wrap (and the rows never jump) after it.
+  useLayoutEffect(() => {
     if (!ref.current) return;
+    setW(ref.current.getBoundingClientRect().width);
     const ro = new ResizeObserver(([e]) => setW(e!.contentRect.width));
     ro.observe(ref.current);
     return () => ro.disconnect();

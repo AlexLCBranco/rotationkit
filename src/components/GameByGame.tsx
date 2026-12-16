@@ -2,7 +2,7 @@
 // game of his actual stints in the selection's last 5 games, newest on top, on the shared quarter axis (Q1–Q4).
 // A game he missed shows an empty strip with the reason. Clicking a strip opens that game.
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { formatMin, shortDate } from '../app/labels.ts';
 import { format, type Route } from '../app/route.ts';
 import { chartLayout } from '../domain/chartLayout.ts';
@@ -22,8 +22,10 @@ const STRIP_PX = 10;
 function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [w, setW] = useState(0);
-  useEffect(() => {
+  // RK-37: measured before the first paint, so the squares never re-wrap (and the rows never jump) after it.
+  useLayoutEffect(() => {
     if (!ref.current) return;
+    setW(ref.current.getBoundingClientRect().width);
     const ro = new ResizeObserver(([e]) => setW(e!.contentRect.width));
     ro.observe(ref.current);
     return () => ro.disconnect();

@@ -27,7 +27,13 @@ test('player page: the Q2→Q3 stint is one bar with a notch, per-quarter labels
   await expect(bar).toHaveCount(1);
   await expect(bar.getByTestId('pl-stint-notch')).toHaveCount(1);
   await expect(bar.getByTestId('pl-stint-part')).toHaveCount(2);
-  await expect(bar.getByTestId('pl-stint-label')).toHaveText(['3:17', '7:50']);
+  // Each quarter's part has its own minutes: inside the part, or (RK-38) beside the bar when the part is too narrow
+  // (RK-39's PTS / REB / AST columns made the chart narrower at 1,280 px).
+  const labels = async () => [
+    ...(await bar.getByTestId('pl-stint-label').allTextContents()),
+    ...(await row.locator('[data-testid=pl-stint-out][data-start="1243"]').allTextContents()),
+  ];
+  await expect.poll(async () => (await labels()).sort()).toEqual(['3:17', '7:50']);
   // The two parts are shaded differently.
   const shades = await bar.getByTestId('pl-stint-part').evaluateAll((els) => els.map((e) => getComputedStyle(e).backgroundColor));
   expect(shades[0]).not.toBe(shades[1]);

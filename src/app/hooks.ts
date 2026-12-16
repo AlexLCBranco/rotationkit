@@ -37,6 +37,7 @@ export function useElementWidth<T extends HTMLElement>() {
     ro.current?.disconnect();
     ro.current = null;
     if (!el) return;
+    setW(el.getBoundingClientRect().width);
     ro.current = new ResizeObserver(([e]) => setW(e!.contentRect.width));
     ro.current.observe(el);
   }, []);

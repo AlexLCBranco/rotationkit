@@ -82,7 +82,8 @@ test('typing narrows the teams, Enter picks the first, Esc and a click outside c
   // a click outside closes
   await btn.click();
   await expect(panel).toBeVisible();
-  await page.mouse.click(1200, 880);
+  // (an empty spot: the page's left margin; RK-37 put the games squares near the right side of a 1,280 px window)
+  await page.mouse.click(4, 880);
   await expect(panel).toHaveCount(0);
   // arrows: from the search box Down goes to the chosen team, Down again to the next one, Enter picks it
   await btn.click();
