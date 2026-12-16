@@ -6,24 +6,11 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### RK-42 — Team page, wide screens: a "Last game" card and a player's last 5 games on the right
-**In short:** On a wide screen the empty right side of a team's page shows the team's last game, and when you point at a player it shows his last 5 games as small rotation rows.
-**Batch:** M
-**Sites:** both
-**Answered (2026-12-15):** Which of these do you want on the right side: (a) team page "Last game" card; (b) team page, a player's last 5 games; (c) player page game log table; (d) every page, the next game and who is listed out? → "ok to all ur suggestions man": all four. (a) and (b) are this item, (c) is RK-43, (d) is RK-44.
-Blocked: waits for rotationkit RK-37
-The owner, 2026-12-15: "i think that there should be more stuff on that right side im open to suggestions". The right side is the space RK-37 frees. One right column, shown only when the window has at least 360 px free beside the chart and its squares; below that width, and on a phone, the column is not drawn at all (nothing moves under the chart).
-- (a) "Last game" card, at the top of the column: date, opponent, home or away, final score with W or L, who did not play and why (the reasons the box score gives, as RK-21 shows them), and the five who were on the court at the end of the 4th quarter. The card opens that game's rotation page. It follows the page's season, not its other filters, and says so in small type.
-- (b) Under it, "Last 5 games" for one player: point at (or click) a player's row and the column shows his last 5 games he played as small rotation rows (date, opponent, the four quarters' bars, MIN), newest first. Click pins him; click again or Esc unpins. With nobody picked it shows the row's hint: "Point at a player to see his last 5 games". Each small row opens that game.
-- Reuse the existing bar component (`Stints.tsx`) and RK-38's label rules; no second chart code.
-- The column never covers the chart, the squares or a tooltip; the chart's own hover text still works.
-**Tests:** unit: the closing five and the not-played list for one fixed game read from the data; last 5 played games skip games he missed. e2e desktop at 1,920 px: the card shows the latest game's score; hovering a row fills "Last 5 games" with 5 rows, clicking pins, Esc unpins; no box overlaps the chart. e2e at 1,280 px and phone: no right column, screenshots unchanged.
-
 ### RK-43 — Player page, wide screens: his game log beside the charts
 **In short:** On a wide screen a player's page shows a table of his games on the right: date, opponent, minutes, points, rebounds, assists.
 **Batch:** M
 **Sites:** both
-Blocked: waits for rotationkit RK-37
+**Unblocked (2026-12-16):** rotationkit RK-37 shipped (v0.19.0)
 From RK-42's answer, suggestion (c), owner's "ok to all", 2026-12-15.
 - A table in the right column of the player page: one row per game of the page's selection (it follows every filter, like RK-39's averages), newest first: date (opens the game's rotation page), opponent with @ or vs, W or L, MIN, PTS, REB, AST. A game he missed is a grey row with the reason. The averages line of RK-39 is the table's last row.
 - Shown on the views that have no per-game rows (the charts). On Game by game, where RK-39 already puts these numbers on every row, the table is not drawn twice.
@@ -35,7 +22,7 @@ From RK-42's answer, suggestion (c), owner's "ok to all", 2026-12-15.
 **In short:** Team and player pages say when the team plays next and against whom, and who sat out its last game.
 **Batch:** M
 **Sites:** both
-Blocked: waits for rotationkit RK-37
+**Unblocked (2026-12-16):** rotationkit RK-37 shipped (v0.19.0)
 From RK-42's answer, suggestion (d), owner's "ok to all", 2026-12-15.
 - A small "Next game" box at the top of the right column (above RK-42's card on the team page, above RK-43's table on the player page): day, time in the visitor's own time zone, opponent, home or away, and the back-to-back mark the schedule pop-up already uses. Read it from the schedule data the site already has (`ScheduleChips.tsx`); no new source.
 - Under it: "Missed the last game:" and the names with the box score's reason. The site has NO injury report for games not played yet, so it never says a player "is out" for the next game: the line is about the last game only, and its tooltip says "From the last game's box score. This is not an injury report."

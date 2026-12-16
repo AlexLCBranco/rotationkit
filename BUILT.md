@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- RK-42 — Team page, wide screens: a "Last game" card and a player's last 5 games on the right (v0.24.0)
+  On a wide screen the right side of a team's page shows its last game (score, who finished the 4th, who did not play and why), and pointing at a player shows his last 5 games as small rotation rows; click his row to keep him there.
 - RK-40 — A private site and a public site from the same code (v0.23.1)
   rotationkit.vercel.app is now your own copy: it says "Private copy" at the bottom and has the calendarkit and box score links; the copy for everyone is not live yet.
 - RK-41 — Box score buttons (Hoops Junkie), on the private site only (v0.23.0)

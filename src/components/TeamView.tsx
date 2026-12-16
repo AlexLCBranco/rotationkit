@@ -35,6 +35,8 @@ import { seasonOf } from '../domain/season.ts';
 import { inSet } from '../domain/gameSet.ts';
 import { chartLayout, squaresWidth } from '../domain/chartLayout.ts';
 import { usePhone, useWide } from '../app/phone.ts';
+import { sideColumnWidth } from '../domain/sideColumn.ts';
+import { LastFiveGames, LastGameCard } from './SideColumn.tsx';
 
 type PlayerAvail = { marks: GameMark[]; tag: MissedTag | null };
 
@@ -189,7 +191,7 @@ export function TeamView({ seasons, season, team, route, nav }: Props) {
         }
       />
       <Filters filters={route.filters} {...(roster.status === 'ok' ? { teammates: roster.value.teammates } : {})} onFilters={(f) => go({ filters: f })} />
-      <TeamBlock seasons={seasons} season={season} team={team} filters={route.filters} nav={nav} go={go} nameW={nameW} onNameW={onNameW} />
+      <TeamBlock seasons={seasons} season={season} team={team} filters={route.filters} nav={nav} go={go} nameW={nameW} onNameW={onNameW} side />
       {vs && (
         <TeamBlock
           seasons={seasons}
@@ -203,6 +205,21 @@ export function TeamView({ seasons, season, team, route, nav }: Props) {
           onNameW={onNameW}
         />
       )}
+    </div>
+  );
+}
+
+/** RK-42: the block's content, with the right column beside it when `width` is set (else the content alone, as before). */
+function SideWrap({ width, events, side, children }: { width: number | null; events: React.HTMLAttributes<HTMLDivElement>; side: React.ReactNode; children: React.ReactNode }) {
+  if (width === null) return <>{children}</>;
+  return (
+    <div className="side-wrap" style={{ '--side-w': `${width}px` } as React.CSSProperties}>
+      <div className="side-main" {...events}>
+        {children}
+      </div>
+      <aside className="side-col" data-testid="side-column">
+        {side}
+      </aside>
     </div>
   );
 }
@@ -225,7 +242,10 @@ function TeamBlock({
   wwNote,
   nameW,
   onNameW,
+  side = false,
 }: {
+  /** RK-42: this block may draw the right column (the page's own team; not the matchup's second team). */
+  side?: boolean;
   seasons: string[];
   season: string;
   team: string;
@@ -300,6 +320,41 @@ function TeamBlock({
       : { '--tp-cols': `${heatName}px 56px ${heat.W}px ${heat.gpWidth}px`, '--gp-gap': `${heat.gap - 10}px` }
   ) as unknown as React.CSSProperties;
 
+  // RK-42: the right column, when the block has room for it beside the chart and its squares (never on a phone).
+  const [blockRef, blockW] = useElementWidth<HTMLElement>();
+  const sideW = side && computed ? sideColumnWidth(blockW, Math.max(nameW, heatName + 56 + 2 * 10), computed.tp.games, phone) : null;
+  // Pointed row and pinned row are kept apart: letting go (click again, Esc) shows the row under the pointer.
+  const [pointed, setPointed] = useState<number | null>(null);
+  const [pinned, setPinned] = useState<number | null>(null);
+  useEffect(() => (setPointed(null), setPinned(null)), [team, season]);
+  useEffect(() => {
+    if (pinned === null) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setPinned(null);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [pinned]);
+  const rowOf = (e: React.SyntheticEvent) => {
+    const row = (e.target as Element).closest?.('[data-testid="player-row"]');
+    const id = Number(row?.getAttribute('data-player'));
+    return row && Number.isFinite(id) && id > 0 ? id : null;
+  };
+  const sideEvents = sideW
+    ? {
+        onPointerOver: (e: React.PointerEvent) => {
+          const id = rowOf(e);
+          if (id !== null) setPointed(id);
+        },
+        onClick: (e: React.MouseEvent) => {
+          const id = rowOf(e);
+          if (id === null || (e.target as Element).closest('a')) return;
+          setPointed(id);
+          setPinned((p) => (p === id ? null : id));
+        },
+      }
+    : {};
+  const picked = pinned ?? pointed;
+  const pickedName = picked !== null ? (computed?.tp.players.find((p) => p.id === picked)?.name ?? null) : null;
+
   const hp = hover && computed?.tp.players.find((p) => p.id === hover.player);
   // Team id (for the logo) from the team's own games.
   const g0 = data.status === 'ok' ? data.value.games[0] : undefined;
@@ -368,7 +423,7 @@ function TeamBlock({
       </>
     );
   return (
-    <section className="team-block" data-testid="team-block" data-team={team}>
+    <section className="team-block" data-testid="team-block" data-team={team} ref={blockRef}>
       <h2 className="block-head">
         <TeamLogo teamId={teamId} tri={team} />
         <TeamLink team={team} season={season}>
@@ -378,7 +433,18 @@ function TeamBlock({
       {data.status === 'loading' && <p className="muted">Loading {teamName(team)} {season}…</p>}
       {data.status === 'error' && <p className="error">Could not load games: {data.error}</p>}
       {computed && (
-        <>
+        <SideWrap
+          width={sideW}
+          events={sideEvents}
+          side={
+            data.status === 'ok' && (
+              <>
+                <LastGameCard games={data.value.games} team={team} season={season} filters={filters} nav={nav} />
+                <LastFiveGames games={data.value.games} team={team} season={season} filters={filters} nav={nav} player={picked} name={pickedName} pinned={pinned !== null} />
+              </>
+            )
+          }
+        >
           <SelectionSummary sel={computed.sel} names={computed.names} seasons={seasons} onSwitchSeason={(s) => go({ season: s })} onClearWW={() => go({ filters: withoutWW(filters) })} />
           {wwNote && <p className="muted">{wwNote}</p>}
           {computed.tp.players.length > 0 && (
@@ -458,7 +524,7 @@ function TeamBlock({
           {computed.tp.players.length > 0 && <LegendLine testId="view-legend">{legends(false)}</LegendLine>}
           {computed.qa.length > 0 && <AveragesTable qa={computed.qa} sel={computed.sel} names={computed.names} />}
           {computed.sel.games.length > 0 && <ClosersTable games={computed.sel.games} sel={computed.sel} names={computed.names} />}
-        </>
+        </SideWrap>
       )}
     </section>
   );

@@ -1257,7 +1257,7 @@ th .help-q { margin-left: 2px; }
    their own column beside it. Everything else on the page keeps the old 1,168 px. On a computer the squares column
    is not pinned to the right edge, so it can never sit over the 4th quarter; it starts right after the gap. */
 .page.team-page { max-width: none; }
-.team-page > :not(.team-block), .team-block > :not(.gc-box):not(.tp-grid) { max-width: 1168px; }
+.team-page > :not(.team-block), .team-block > :not(.gc-box):not(.tp-grid):not(.side-wrap), .side-main > :not(.gc-box):not(.tp-grid) { max-width: 1168px; }
 @media (min-width: 768px) {
   .team-block .gc-gp.gc-sticky-r { position: static; justify-content: flex-start; }
   .team-block .tp-row > .tp-gp { margin-left: var(--gp-gap, 0px); justify-content: flex-start; padding-right: 0; }
@@ -1273,3 +1273,26 @@ th .help-q { margin-left: 2px; }
   .player-grid .pv-stat { display: none; }
   .player-grid .pv-statline { display: block; grid-column: 1 / -1; font-size: 12px; margin: -2px 0 4px; }
 }
+
+/* RK-42: the team page's right column on a wide screen (domain/sideColumn.ts decides when). */
+.side-wrap { display: grid; grid-template-columns: minmax(0, 1fr) var(--side-w); column-gap: 24px; align-items: start; }
+.side-main { min-width: 0; }
+.side-col { position: sticky; top: calc(var(--header-h) + 8px); display: flex; flex-direction: column; gap: 12px; z-index: 0; }
+.side-box { background: var(--panel, #151a23); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+.side-head { margin: 0 0 6px; font-size: 14px; font-weight: 700; }
+.side-sub { margin: 8px 0 2px; color: var(--muted); font-size: 12px; }
+.side-note { margin: 8px 0 0; color: var(--muted); font-size: 11px; }
+.last-five .side-note { margin: 0 0 6px; }
+.last-game, .l5-row { cursor: pointer; }
+.last-game:hover, .l5-row:hover { border-color: var(--accent, #5b8def); }
+.lg-line, .lg-score { margin: 0; }
+.lg-score { font-size: 18px; font-weight: 700; margin-top: 2px; }
+.lg-score .wl.w { color: #4ade80; }
+.lg-score .wl.l { color: #f87171; }
+.lg-list { margin: 0; padding-left: 16px; }
+.lg-none { margin: 0; }
+.l5-row { display: grid; grid-template-columns: 82px minmax(0, 1fr) 44px; align-items: center; gap: 6px; padding: 3px 0; border-top: 1px solid var(--line); }
+.l5-row:hover { background: rgba(255, 255, 255, 0.03); }
+.l5-when { font-size: 12px; white-space: nowrap; }
+.l5-min { text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; }
+.l5-row .track { height: 18px; }
