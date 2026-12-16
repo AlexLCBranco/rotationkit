@@ -139,7 +139,7 @@ test('sitemap.xml lists every generated page; robots.txt points to it', async ({
   expect(locs).toContain(`${SITE_URL}/`);
   expect(locs).toContain(`${SITE_URL}/game/${index('2026-27').at(-1)!.id}`);
   // every address in it is a file of the build
-  const files = new Set(['game', 'player', 'team'].flatMap((d) => walk(join('dist', d))).map((f) => f.slice('dist'.length).replace(/\.html$/, '')));
+  const files = new Set(['game', 'player', 'team'].flatMap((d) => walk(join('dist', d))).map((f) => f.slice('dist'.length).replace(/\\/g, '/').replace(/\.html$/, '')));
   for (const l of locs.filter((x) => /\/(game|player|team)\//.test(x))) expect(files.has(l.slice(SITE_URL.length)), l).toBe(true);
   expect(locs).toContain(`${SITE_URL}/help`);
   expect(locs.some((l) => l.includes('/q4/'))).toBe(false);
