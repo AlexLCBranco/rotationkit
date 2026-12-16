@@ -1252,3 +1252,7 @@ th .help-q { margin-left: 2px; }
   .team-block .gc-gp.gc-sticky-r { position: static; justify-content: flex-start; }
   .team-block .tp-row > .tp-gp { margin-left: var(--gp-gap, 0px); justify-content: flex-start; padding-right: 0; }
 }
+/* RK-38: a short bar's time outside it (row text colour), or just above it in small type (the row grows a little) */
+.bar-out { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; z-index: 2; pointer-events: none; white-space: nowrap; color: var(--text); font: 600 12px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.bar-out.above { top: -12px; bottom: auto; height: 11px; font-size: 10px; color: #cfcfcf; }
+.track.has-above { margin-top: 12px; }

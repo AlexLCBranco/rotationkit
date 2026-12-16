@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- RK-38 — Short stints show their time too (v0.20.0)
+  On a player's page a stint too short to hold its minutes now shows them right next to its bar (or just above it when both sides are taken), like the 1:12 in Stephon Castle's Nov 23 game at Sacramento.
 - RK-37 — Pages start at the left, and the games squares get their own place (v0.19.0)
   On a computer every page now starts at the left edge, and on a team's page the little games squares sit in their own space right of the chart (one line each on a wide screen), never on top of the 4th quarter.
 - RK-36 — Copy as image, for the whiteboard (v0.18.0)

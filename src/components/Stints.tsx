@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatClock, periodAt, periodEnd, periodStart, REG_PERIODS } from '../domain/time.ts';
 import type { Stint } from '../domain/types.ts';
-import { barLabels, mergeContinuousPts, ptsText, stintSplitText } from '../domain/stints.ts';
+import { barLabels, mergeContinuousPts, outsideLabels, ptsText, unlabelled, stintSplitText } from '../domain/stints.ts';
 import { periodLabel } from './Axis.tsx';
 import { signed } from '../app/labels.ts';
 
@@ -70,22 +70,37 @@ const textPx = (text: string) => {
   measureCtx.font = BAR_FONT;
   return Math.ceil(measureCtx.measureText(text).width) + 10;
 };
+/** RK-38: a label outside a bar (the row's text, same font, 2 px each side) and the small type above a bar (10 px). */
+const outPx = (text: string) => textPx(text) - 6;
+const smallPx = (text: string) => Math.ceil(((textPx(text) - 10) * 10) / 12) + 4;
 
 export function StintBars({ stints: raw, total, periods, blowout = [], labels = false, pts: rawPts = null, barPoints = false, onHover, active }: Props) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const { stints, pts } = useMemo(() => mergeContinuousPts(raw, rawPts), [raw, rawPts]);
   const pct = (t: number) => `${(t / total) * 100}%`;
+  const k = total > 0 ? width / total : 0;
+  // RK-5: a stint across a quarter break stays one bar, cut by a notch at each break, each quarter's part in its
+  // own shade with its own minutes; the total only when no part has room.
+  const shownPts = stints.map((_, i) => (barPoints && pts ? pts[i]! : null));
+  const labs = stints.map((s, i) => barLabels(s, k, shownPts[i]!, textPx, LABEL_PX));
+  // RK-38: a bar (or a quarter's part of one) with no room inside gets its time right of it, left of it, or just
+  // above it, never overlapping.
+  const outside = labels && width > 0 ? outsideLabels(unlabelled(stints, labs, shownPts), stints, k, outPx, smallPx, width) : [];
+  const hasAbove = outside.some((o) => o.side === 'above');
   return (
-    <div className="track" ref={ref}>
+    <div className={`track${hasAbove ? ' has-above' : ''}`} ref={ref}>
       {blowout.map(([a, b]) => (
         <i key={`b${a}`} className="blowout" style={{ left: pct(a), width: pct(b - a) }} title="Blowout time" />
       ))}
       <TrackGrid periods={periods} total={total} />
+      {outside.map((o) => (
+        <span key={`o${o.a}`} className={`bar-out ${o.side}`} style={{ left: o.x, width: o.w }} data-testid="pl-stint-out" data-side={o.side} data-start={o.a}>
+          {o.text}
+        </span>
+      ))}
       {stints.map((s, i) => {
         const p = pts ? pts[i]! : null;
-        // RK-5: a stint across a quarter break stays one bar, cut by a notch at each break, each quarter's part in its
-        // own shade with its own minutes; the total only when no part has room.
-        const lab = barLabels(s, total > 0 ? width / total : 0, barPoints ? p : null, textPx, LABEL_PX);
+        const lab = labs[i]!;
         const dur = s[1] - s[0] || 1;
         const rel = (t: number) => `${((t - s[0]) / dur) * 100}%`;
         const split = lab.parts.length > 1;

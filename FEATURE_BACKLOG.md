@@ -6,18 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### RK-38 — Short stints show their time too
-**In short:** A stint too short to hold its minutes inside the bar (under about 2 minutes) now shows the time right next to the bar, so no bar is left without a number.
-**Batch:** K
-**Sites:** both
-From the owner, 2026-12-15 (screenshot: Stephon Castle, Game by game, Nov 23 @ SAC; the thin bar at the start of the 2nd quarter, 1:12 long, has no label while its neighbour reads "7:21 · 4p"): "gotta find a way to display the smaller times man cause the less than 2ish minutes aint showing here really".
-Today `barLabels` (domain/stints.ts) draws a label only when it fits inside the bar, and Typical stints already writes a short bar's time outside it, to its right ("1:04" in the Hawks screenshot). Do the same everywhere bars are drawn (`Stints.tsx`: game chart, Game by game, player page, 4th quarter views):
-- Order of tries for each bar: (1) minutes and points inside; (2) minutes inside; (3) minutes outside, right of the bar, in the row's text colour, when the gap to the next bar holds it; (4) outside, left of the bar, when that gap holds it; (5) neither gap holds it: the time sits just above the bar in small type, and the row gets the few extra pixels it needs. Labels never overlap each other or a bar.
-- Every stint of 20 seconds or more has a visible time on desktop without hovering. Under 20 seconds: hover / tap only, as today.
-- Points are added to an outside label only when they still fit; the hover text is unchanged.
-- Phone: same rules; if (5) makes a row too tall on 390 px, short stints keep tap-to-read there and the report says so.
-**Tests:** unit on the label placing: a 1:12 bar with a free gap on the right → outside right; gaps taken on both sides → above; 0:15 → no label; no two labels overlap in a row built from Castle's Nov 23 @ SAC stints (ids and times read from the data, never typed in). e2e desktop: that game row shows the text "1:12". e2e phone: no sideways scroll.
-
 ### RK-39 — Player page: his line for each game, and his averages for the games shown
 **In short:** In a player's Game by game list every game shows his points, rebounds and assists next to his minutes, and the line under the list gives his averages over exactly the games you picked.
 **Batch:** K

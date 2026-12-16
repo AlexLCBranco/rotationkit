@@ -104,3 +104,95 @@ export function barLabels(st: Stint, pxPerSec: number, pts: number | null, textP
   const total = px < Math.max(minPx, textPx(min)) ? null : long && px >= textPx(long) ? long : min;
   return { parts: parts.map((p) => ({ ...p, text: null })), total };
 }
+
+// ---------- RK-38: a short bar's time outside it ----------
+
+/** Shortest stint that gets a visible time without hovering; shorter ones: hover / tap only. */
+export const OUTSIDE_MIN_SECONDS = 20;
+/** Free pixels between a bar and a label outside it, and between two labels. */
+const OUT_GAP = 3;
+
+/** A bar, or one quarter's part of a bar, with no time inside it. */
+export interface Unlabelled {
+  /** Index of its bar in the row. */
+  bar: number;
+  a: number;
+  b: number;
+  /** Points to add when they fit (null = none). */
+  pts: number | null;
+}
+
+/** The pieces of each bar that have no time inside (`labs[i]` = barLabels of `stints[i]`, points as passed to it). */
+export function unlabelled(stints: Stint[], labs: BarLabels[], pts: (number | null)[]): Unlabelled[] {
+  return stints.flatMap((st, bar) => {
+    const lab = labs[bar]!;
+    if (lab.total !== null) return [];
+    if (lab.parts.every((p) => p.text === null)) return [{ bar, a: st[0], b: st[1], pts: pts[bar] ?? null }];
+    return lab.parts.flatMap((p, j) => (p.text === null ? [{ bar, a: p.a, b: p.b, pts: j === lab.parts.length - 1 ? (pts[bar] ?? null) : null }] : []));
+  });
+}
+
+export interface OutLabel {
+  /** Index of its bar in the row, and the start of the piece it labels. */
+  bar: number;
+  a: number;
+  text: string;
+  /** Right of the piece, left of it, or above it in small type. */
+  side: 'right' | 'left' | 'above';
+  x: number;
+  w: number;
+}
+
+/**
+ * Labels for the pieces with no time inside (`items`, see `unlabelled`), in the order of tries: right of the piece
+ * when the gap to the next bar holds it, else left of it, else just above it (`smallPx` measures the small type).
+ * `stints` = every bar of the row (what labels must not cover). Points are added only when they still fit. Pieces
+ * under OUTSIDE_MIN_SECONDS get none. Labels never overlap a bar or each other; one with no room anywhere is left
+ * out (the hover / tap text still has it).
+ */
+export function outsideLabels(
+  items: Unlabelled[],
+  stints: Stint[],
+  pxPerSec: number,
+  textPx: (t: string) => number,
+  smallPx: (t: string) => number,
+  width: number,
+): OutLabel[] {
+  const row: [number, number][] = stints.map(([a, b]) => [a * pxPerSec, a * pxPerSec + Math.max(3, (b - a) * pxPerSec)]);
+  const above: [number, number][] = [];
+  const free = (x: number, w: number, occ: [number, number][]) => x >= 0 && x + w <= width && occ.every(([a, b]) => x + w + OUT_GAP <= a || x >= b + OUT_GAP);
+  const out: OutLabel[] = [];
+  for (const it of items) {
+    const dur = it.b - it.a;
+    if (dur < OUTSIDE_MIN_SECONDS) continue;
+    const min = formatDuration(dur);
+    const texts = it.pts === null ? [min] : [`${min} · ${it.pts}p`, min];
+    const x0 = it.a * pxPerSec;
+    const w0 = Math.max(3, dur * pxPerSec);
+    const place = (side: OutLabel['side'], text: string, x: number, w: number, occ: [number, number][]) => {
+      occ.push([x, x + w]);
+      out.push({ bar: it.bar, a: it.a, text, side, x, w });
+    };
+    const tryRow = () => {
+      for (const side of ['right', 'left'] as const)
+        for (const text of texts) {
+          const w = textPx(text);
+          const x = side === 'right' ? x0 + w0 + OUT_GAP : x0 - OUT_GAP - w;
+          if (free(x, w, row)) return place(side, text, x, w, row), true;
+        }
+      return false;
+    };
+    if (tryRow()) continue;
+    for (const text of texts) {
+      const w = smallPx(text);
+      const centre = Math.max(0, Math.min(width - w, x0 + w0 / 2 - w / 2));
+      // Centred over the piece, else moved sideways (at most its own width) past a label already up there.
+      const cands = [centre, ...above.flatMap(([a, b]) => [b + OUT_GAP, a - OUT_GAP - w])].filter((x) => Math.abs(x - centre) <= w && free(x, w, above));
+      if (cands.length) {
+        place('above', text, cands.reduce((best, x) => (Math.abs(x - centre) < Math.abs(best - centre) ? x : best)), w, above);
+        break;
+      }
+    }
+  }
+  return out;
+}
