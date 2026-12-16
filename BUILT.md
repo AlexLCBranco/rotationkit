@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- RK-41 — Box score buttons (Hoops Junkie), on the private site only (v0.23.0)
+  On your own copy, every played game has a small "Box score ↗" button (just "↗" in lists on a phone) that opens its Hoops Junkie box score in a new tab; the blue dates still open the rotation page.
 - A private copy and a copy for everyone, from the same code (v0.22.0)
   Nothing new on screen yet for visitors: your own copy says "Private copy" at the bottom and keeps the calendarkit link on a game; the copy for everyone has neither (RK-40 waits for one Vercel setting).
 - RK-39 — Player page: his line for each game, and his averages for the games shown (v0.21.0)

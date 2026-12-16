@@ -3,9 +3,27 @@
 
 /** calendarkit's league list view on that game's day, with the game selected (calendarkit honors date/game once its
  *  own change lands; until then the link opens on today). */
+import { IS_PRIVATE } from './site.ts';
+
 export const CALENDARKIT_BASE_URL = 'https://gauntlet-home.vercel.app';
 
 export function calendarkitUrl(g: { id: string; date: string }, base = CALENDARKIT_BASE_URL): string {
   const q = new URLSearchParams({ view: 'league', layout: 'list', date: g.date, game: g.id });
   return `${base.replace(/\/+$/, '')}/calendar?${q}`;
+}
+
+/** RK-41: Hoops Junkie's game pages (box score), private site only: the public build has no address at all (empty
+ *  here, so the text is not in its files). */
+export const BOX_SCORE_BASE_URL: string = IS_PRIVATE ? 'https://hoopsjunkie.io' : '';
+
+/**
+ * RK-41: a game's box score page: /games/<US-Eastern game date>/<away>-vs-<home>, lowercase tricodes (docs/DECISIONS.md,
+ * 2026-11-05; calendarkit's gameLinkUrl, src/slate/links.ts, the same rule, verified there on 2026-10-29: the ET date
+ * also for games that end after midnight UTC). calendarkit has no tricode exceptions, so there are none here. The
+ * date is the game's ET date (Game.date, the index's and the schedule's `date`). Undefined on the public site or
+ * without both teams.
+ */
+export function boxScoreUrl(g: { date: string; away: string; home: string }, base: string = BOX_SCORE_BASE_URL): string | undefined {
+  if (!base || !g.date || !g.away || !g.home) return undefined;
+  return `${base.replace(/\/+$/, '')}/games/${g.date}/${g.away.toLowerCase()}-vs-${g.home.toLowerCase()}`;
 }

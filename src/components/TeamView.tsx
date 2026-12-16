@@ -12,6 +12,7 @@ import { isRarelyUsed, sitCells, quarterAverages, selectGames, sitPattern, teamP
 import { formatClock, periodAt, periodEnd } from '../domain/time.ts';
 import type { Game } from '../domain/types.ts';
 import { Filters, wwNames } from './Filters.tsx';
+import { BoxScoreButton } from './GameLinks.tsx';
 import { HeatDefs, HeatStrip } from './HeatStrip.tsx';
 import { Headshot, TeamLogo } from './Headshot.tsx';
 import { PatternChart, RareToggle, TypicalLegend } from './PatternChart.tsx';
@@ -635,7 +636,8 @@ function CloseGames({ close, sel }: { close: G[]; sel: Selection }) {
                   </a>
                 </td>
                 <td>
-                  {home ? 'vs' : '@'} <TeamLink team={them.tri}>{them.tri}</TeamLink>
+                  {home ? 'vs' : '@'} <TeamLink team={them.tri}>{them.tri}</TeamLink>{' '}
+                  <BoxScoreButton inList date={g.date} away={g.away.tri} home={g.home.tri} />
                 </td>
                 <td className="num">
                   <a className="link" href={href}>

@@ -13,6 +13,7 @@ import { helpHref } from '../app/help.ts';
 import { BroadcastTags } from './GameBadge.tsx';
 import type { CupRound } from '../domain/types.ts';
 import { TeamLink } from './Links.tsx';
+import { BoxScoreButton } from './GameLinks.tsx';
 import { navigate } from '../app/route.ts';
 import { shortDate } from '../app/labels.ts';
 import { gameKind, KIND_TAG } from '../domain/gameSet.ts';
@@ -403,6 +404,8 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
                         ⚠
                       </span>
                     )}
+                    {/* RK-41 (private site) */}
+                    <BoxScoreButton inList date={g.date} away={g.home ? g.opp : g.team} home={g.home ? g.team : g.opp} />
                   </td>
                   {tagCells(g)}
                 </tr>

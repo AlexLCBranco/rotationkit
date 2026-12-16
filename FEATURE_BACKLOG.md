@@ -22,19 +22,6 @@ From the owner, 2026-12-15: "if this ever goes live we gonna have a separate ver
 - From now on every spec in this backlog has a `**Sites:** both | private only | public only` line under `**Batch:**` (calendarkit's rule; no word from the owner = private only).
 **Tests:** unit: `IS_PRIVATE` for the setting absent / "private" / "public" / "Private " (only the exact word is private). e2e runs twice, once per build: the public build has no calendarkit link and no "Private copy" anywhere on the Home, a game, a team and a player page; the private build has both. A check script fails the build when the public bundle's files contain the text "hoopsjunkie".
 
-### RK-41 — Box score buttons (Hoops Junkie), on the private site only
-**In short:** Next to a game, a small "Box score" button opens that game's box score on Hoops Junkie in a new tab; clicking a blue date still opens the game's rotation page here.
-**Batch:** L
-**Sites:** private only
-From the owner, 2026-12-15: "add links to the hoops junkie box scores for games again on rotationkit"; "wherever a box score direction link fits add it but as a new clickable button just like the gauntlet i think that directly clicking the blue dates should keep directing me to that games rotation page". Claude chat agreed: the date stays the way into the rotation page, the box score is its own button. The links were removed in RK-15 (v0.6.0) for the public; they come back behind RK-40's switch.
-- The address: `https://hoopsjunkie.io/games/<US-Eastern date>/<away>-vs-<home>`, lowercase tricodes (docs/DECISIONS.md, 2026-11-05; the same rule calendarkit uses: read calendarkit's link builder and copy its tricode exceptions, do not guess them). One function in `app/gameLinks.ts`, used everywhere.
-- The button: the same small button on every page (one component), label "Box score ↗", tooltip "Open this game's box score on Hoops Junkie (new tab)". Look at how the gauntlet's Slate draws its Hoops Junkie button and match it.
-- Where: every place that shows one played game: a game's score line (next to the calendarkit icon), each row of every games list (Home's latest games, a team's games, a player's Game by game list, the 4th-quarter pages, the closers page), and the schedule pop-up's played games. A game not played yet has no button.
-- The blue dates and the game cards keep opening the rotation page. The button never takes over a row's click.
-- Phone: in lists the button is the "↗" alone with the same tooltip on long-press, so rows stay one line.
-- Public build: no button, no address, no "hoopsjunkie" text in the files (RK-40's check). Add the line to `SITES.md` under "Only on the private site".
-**Tests:** unit: the address for a normal game, a game that ended after midnight UTC, and each tricode exception. e2e private build, desktop + phone: a game page and a player's games list each have the button with the right address and `target="_blank"`; clicking the date still lands on `?game=`. e2e public build: zero such buttons on the same pages.
-
 ### RK-42 — Team page, wide screens: a "Last game" card and a player's last 5 games on the right
 **In short:** On a wide screen the empty right side of a team's page shows the team's last game, and when you point at a player it shows his last 5 games as small rotation rows.
 **Batch:** M

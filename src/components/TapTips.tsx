@@ -23,8 +23,21 @@ export function TapTips() {
       if (!el || el.closest('a, button, label, summary, [role=button], [role=separator]')) return;
       if (text) setTip((cur) => (cur?.el === el ? null : { text, el }));
     };
+    // RK-41: a link tagged data-longpress-tip shows its hover text on a long press (touch) instead of the phone's menu.
+    const onMenu = (e: MouseEvent) => {
+      if ((e as PointerEvent).pointerType === 'mouse') return;
+      const el = (e.target as Element | null)?.closest?.('[data-longpress-tip]');
+      const text = el?.getAttribute('title')?.trim();
+      if (!el || !text) return;
+      e.preventDefault();
+      setTip({ text, el });
+    };
     document.addEventListener('pointerup', onUp);
-    return () => document.removeEventListener('pointerup', onUp);
+    document.addEventListener('contextmenu', onMenu);
+    return () => {
+      document.removeEventListener('pointerup', onUp);
+      document.removeEventListener('contextmenu', onMenu);
+    };
   }, []);
   useEffect(() => {
     if (!tip) return;

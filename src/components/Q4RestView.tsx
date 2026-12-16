@@ -15,6 +15,7 @@ import { shortDate } from '../app/labels.ts';
 import { LEADERS_HOWS, leadersHowRoute } from '../app/nav.ts';
 import { usePhone, useWide } from '../app/phone.ts';
 import { PageRows, Row, SeasonChips, SetChips, Switch } from './PageRows.tsx';
+import { BoxScoreButton } from './GameLinks.tsx';
 import { TeamPicker } from './TeamPicker.tsx';
 import { Headshot, TeamCellLogo } from './Headshot.tsx';
 import { PlayerLink, TeamLink } from './Links.tsx';
@@ -202,7 +203,8 @@ function PlayerGames({ row, season, filters }: { row: RRRow; season: string; fil
                   </a>
                 </td>
                 <td>
-                  {g.home ? 'vs' : '@'} <TeamLink team={g.opp}>{g.opp}</TeamLink>
+                  {g.home ? 'vs' : '@'} <TeamLink team={g.opp}>{g.opp}</TeamLink>{' '}
+                  <BoxScoreButton inList date={g.date} away={g.home ? g.opp : row.team} home={g.home ? row.team : g.opp} />
                 </td>
                 <td className="num">{mins(g.sit)}</td>
                 <td className="num">{mins(g.back)}</td>

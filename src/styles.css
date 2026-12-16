@@ -538,6 +538,14 @@ a.tif-sq:hover { background: #7c4dcc; }
 .game-links { display: inline-flex; gap: 6px; margin-left: 4px; vertical-align: middle; }
 .icon-link { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 6px; color: #9a9a9a; border: 1px solid var(--line); background: var(--panel); text-decoration: none; }
 .icon-link:hover, .icon-link:focus-visible { color: var(--text); border-color: #4a4a4a; outline: none; }
+/* RK-41: "Box score ↗" (private site): small and muted like the gauntlet Slate's Hoops Junkie "↗", as a button */
+.box-score { display: inline-block; box-sizing: border-box; height: 22px; line-height: 20px; padding: 0 7px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: #9a9a9a; font-size: 12px; font-weight: 400; white-space: nowrap; text-decoration: none; vertical-align: middle; -webkit-touch-callout: none; }
+.box-score:hover, .box-score:focus-visible { color: var(--text); border-color: #4a4a4a; outline: none; text-decoration: none; }
+.game-links .box-score { height: 26px; line-height: 24px; }
+/* the schedule pop-up: under a played game's day number */
+.box-score.icon-only { height: 18px; line-height: 16px; padding: 0 4px; font-size: 11px; }
+.box-score.icon-only .bs-label { display: none; }
+@media (max-width: 767px) { .box-score.in-list { padding: 0 6px; } .box-score.in-list .bs-label { display: none; } }
 
 /* Q4 paragraph: every lineup change in words, beside the chart */
 .q4-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; align-items: start; }

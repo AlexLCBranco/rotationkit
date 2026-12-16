@@ -41,6 +41,7 @@ import { HelpLink } from './HelpLink.tsx';
 import { CopyButton } from './CopyButton.tsx';
 import { playerCopyTitle } from '../domain/copyTitle.ts';
 import { SitBoxes, SitKey } from './SitCells.tsx';
+import { BoxScoreButton } from './GameLinks.tsx';
 
 interface Props {
   seasons: string[];
@@ -258,6 +259,11 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
                         {shortDate(r.date)} {r.home ? 'vs' : '@'}
                       </a>{' '}
                       {opp(r.opponent)}
+                      {(() => {
+                        // RK-41 (private site): the game's box score
+                        const g = c.sel.games.find((x) => x.id === r.gameId);
+                        return g ? <> <BoxScoreButton inList date={g.date} away={g.away.tri} home={g.home.tri} /></> : null;
+                      })()}
                     </span>
                     {/* RK-28: every tag shown whole; the column widens on a computer, a phone puts them on a second line */}
                     <span className="pv-tags" data-testid="pv-tags">
@@ -454,7 +460,7 @@ function OutRow({ m, team, season, filters, nav, opp }: { m: GameMark; team: str
         <a className="link" href={format(to)} onClick={(e) => e.stopPropagation()}>
           {shortDate(m.game.date)} {m.home ? 'vs' : '@'}
         </a>{' '}
-        {opp(m.opp)}
+        {opp(m.opp)} <BoxScoreButton inList date={m.game.date} away={m.game.away.tri} home={m.game.home.tri} />
       </span>
       <div className="strip out-strip">
         <span className="out-text">

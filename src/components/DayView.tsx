@@ -14,6 +14,7 @@ import { cardSide, dayQ4Leaders, slateDates, slateDay, tipLabel, type SlateGame 
 import { REG_PERIODS } from '../domain/time.ts';
 import type { Game } from '../domain/types.ts';
 import { DateBar, NoBlowoutsToggle } from './DateBar.tsx';
+import { BoxScoreButton } from './GameLinks.tsx';
 import { BroadcastTags } from './GameBadge.tsx';
 import { Headshot, TeamCellLogo, TeamLogo } from './Headshot.tsx';
 import { PlayerLink, TeamLink } from './Links.tsx';
@@ -279,6 +280,8 @@ function GameCard({ sg, g, tagsOf, open }: { sg: SlateGame; g: Game | undefined;
           </span>
         )}
         <BroadcastTags tv={sg.tv} cup={sg.cup} id={sg.id} label={sg.label} />
+        {/* RK-41 (private site): a played game's box score */}
+        {(sg.finished || sg.status === 'final') && <> <BoxScoreButton inList date={sg.date} away={sg.away} home={sg.home} /></>}
       </header>
       <div className="dv-sides">
         {side('away')}

@@ -6,6 +6,7 @@ import { teamName } from '../app/teams.ts';
 import { DEFAULT_FILTERS } from '../domain/patterns.ts';
 import { seasonOf } from '../domain/season.ts';
 import { HelpLink } from './HelpLink.tsx';
+import { BoxScoreButton } from './GameLinks.tsx';
 import { useLinkContext } from './Links.tsx';
 import { TEAM_BY_TRI } from '../data/teams.ts';
 import { mergedChip, mergedDays, mergedLabel, mergedTip, restLabel, type MergedThreeInFour, type ScheduleTags } from '../domain/scheduleTags.ts';
@@ -181,6 +182,8 @@ function StretchChip({ m, sets }: { m: MergedThreeInFour; sets: number }) {
                       <i className="tif-sq" aria-label="rest day" />
                     )}
                     <span className="tif-num">{i === 0 || day === 1 ? shortDate(date) : day}</span>
+                    {/* RK-41 (private site): a played game's box score */}
+                    {game && inData.has(game.id) && <BoxScoreButton iconOnly date={game.date} away={game.away} home={game.home} />}
                   </span>
                 );
               })}

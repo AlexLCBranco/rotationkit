@@ -1,7 +1,7 @@
 // A small icon link on the score line (Games and Q4): the game in calendarkit (new tab). RK-40: private site only (it
 // opens the owner's own gauntlet site).
 
-import { calendarkitUrl } from '../app/gameLinks.ts';
+import { boxScoreUrl, calendarkitUrl } from '../app/gameLinks.ts';
 import { IS_PRIVATE } from '../app/site.ts';
 import type { Game } from '../domain/types.ts';
 
@@ -9,6 +9,7 @@ export function GameLinks({ g }: { g: Game }) {
   if (!IS_PRIVATE) return null;
   return (
     <span className="game-links">
+      <BoxScoreButton date={g.date} away={g.away.tri} home={g.home.tri} />
       <a className="icon-link" href={calendarkitUrl(g)} target="_blank" rel="noopener noreferrer" title="Open in calendarkit" aria-label="Open in calendarkit" data-testid="link-calendarkit">
         {/* calendar */}
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -18,5 +19,36 @@ export function GameLinks({ g }: { g: Game }) {
         </svg>
       </a>
     </span>
+  );
+}
+
+/**
+ * RK-41: the "Box score ↗" button of one played game (private site only): its box score on Hoops Junkie, new tab. The
+ * same button everywhere a played game is shown; it never takes over its row's click (the date and the row keep
+ * opening the rotation page here). `inList`: on a phone only the "↗" shows (rows stay one line); a long press shows
+ * the tooltip (TapTips). `iconOnly`: the "↗" alone everywhere (the schedule pop-up's small squares). Left out of
+ * copied pictures.
+ */
+export function BoxScoreButton({ date, away, home, inList = false, iconOnly = false }: { date: string; away: string; home: string; inList?: boolean; iconOnly?: boolean }) {
+  if (!IS_PRIVATE) return null;
+  const url = boxScoreUrl({ date, away, home });
+  if (!url) return null;
+  const tip = "Open this game's box score on Hoops Junkie (new tab)";
+  return (
+    <a
+      className={`box-score${inList ? ' in-list' : ''}${iconOnly ? ' icon-only' : ''}`}
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={tip}
+      aria-label={tip}
+      data-testid="box-score"
+      data-longpress-tip=""
+      data-capture-exclude="true"
+      draggable={false}
+      onClick={(e) => e.stopPropagation()}
+    >
+      <span className="bs-label">Box score </span>↗
+    </a>
   );
 }
