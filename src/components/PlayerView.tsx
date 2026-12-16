@@ -37,6 +37,8 @@ import { playerFullQ4 } from '../domain/fullQ4.ts';
 import { playerRR } from '../domain/restReturn.ts';
 import { RosterPanel } from './RosterPanel.tsx';
 import { HelpLink } from './HelpLink.tsx';
+import { CopyButton } from './CopyButton.tsx';
+import { playerCopyTitle } from '../domain/copyTitle.ts';
 import { SitBoxes, SitKey } from './SitCells.tsx';
 
 interface Props {
@@ -211,6 +213,17 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
                 saveReadout(r);
               }}
             />
+            {/* RK-36: copy his chart (the game rows below) */}
+            {c.rows.length + c.outRows.size > 0 && (
+              <CopyButton
+                className="copy-inline"
+                label="Copy his chart as a picture"
+                of={(b) => b.closest<HTMLElement>('.page')?.querySelector<HTMLElement>('[data-testid=player-grid]') ?? null}
+                title={playerCopyTitle(c.fullName, teamName(team), season, c.sel.games.map((x) => x.date))}
+                day={c.sel.games.map((x) => x.date).sort().at(-1)}
+                testId="copy-player"
+              />
+            )}
           </div>
           {c.rows.length === 0 && c.outRows.size === 0 ? (
             <p className="muted">He has no games in this selection.</p>

@@ -70,7 +70,7 @@ State lives in the URL as a real path + query (RK-14, `src/app/route.ts`: link c
   7a1c7f7): chained overlapping sets, "4in6 · 2nd"; hover pop-up: one square per day, a game in our data links to its page here (that team first) and is green / red for this team's win / loss (RK-19, as calendarkit CK-78), others are plain;
   ↑/↓ moves; above the latest game the next 3 scheduled games (furthest first), dimmed: ↑/↓ and ◀ ▶ skip them; a click opens Averages in matchup mode
   (this team `vs=` that opponent, last 10, other filters kept); the opponent's name is still its team link. ◀ ▶ in the rows. Right: game header (score; both logos in one square box, `TeamCellLogo`, 30 px / phone 18 px; a wrapped date line drops its leading "·" (RK-27); game-type badge, TV / CUP tags (also in the list and player rows),
-  garbage-time chip, calendarkit icon link, both teams' schedule chips) and the **game chart**
+  garbage-time chip, calendarkit icon link, both teams' schedule chips) and the **game chart** (RK-36 copy buttons, `CopyButton.tsx` + calendarkit's `copyAsImage.ts`: chart, each team, Q4 chart, player chart, Home cards; PNG ×4 on `--bg` with a title line, scroll boxes opened, the game day in calendarkit's `x-gauntlet-day` format; hidden when the browser can't copy pictures)
   (`GameChart.tsx`, layout in `src/domain/gameChart.ts`):
   - team order: the selected team (`t=`, else the remembered team, when it played) first, home or away; none →
     away first and no `t=` in the URL. Each team header has a HOME / AWAY tag and the score (Q4 view: same order/tags);

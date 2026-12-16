@@ -1,7 +1,7 @@
 {
   "name": "rotationkit",
   "private": true,
-  "version": "0.17.0",
+  "version": "0.18.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -32,6 +32,7 @@
     "vitest": "^3.2.7"
   },
   "dependencies": {
+    "html-to-image": "^1.11.13",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }

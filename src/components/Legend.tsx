@@ -24,7 +24,7 @@ export function LegendQ({ testId, label, children }: { testId?: string; label: s
   useTapOutside(open, () => [box.current], () => setOpen(false));
   if (!phone) return null;
   return (
-    <span className="legend-q-wrap" ref={box}>
+    <span className="legend-q-wrap" ref={box} data-capture-exclude="true">
       <button type="button" className="help-q legend-q" aria-expanded={open} aria-label={label} title={label} onClick={(e) => (e.stopPropagation(), setOpen(!open))} data-testid="legend-q">
         ?
       </button>

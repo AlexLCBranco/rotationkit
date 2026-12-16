@@ -26,6 +26,8 @@ import { usualAt, usualLine, usualStintAt, type Usual } from '../domain/usual.ts
 import { seasonOf } from '../domain/season.ts';
 import { mergeContinuous, ptsText, stintSplitText } from '../domain/stints.ts';
 import { HelpLink } from './HelpLink.tsx';
+import { CopyButton } from './CopyButton.tsx';
+import { gameCopyTitle } from '../domain/copyTitle.ts';
 import { nameColWidth } from '../app/nameWidth.ts';
 
 export interface Cursor {
@@ -222,6 +224,8 @@ export function GameChart({ g, trouble, cursor, setCursor, names, segments, read
       data-compact={compact}
       style={{ '--gc-left': `${cols.left}px` } as React.CSSProperties}
     >
+      {/* RK-36: copy both teams' chart (top right of the chart) */}
+      <CopyButton className="copy-corner" label="Copy this game's chart, both teams, as a picture" of=".gc-box" title={gameCopyTitle(g, 'Rotation')} day={g.date} testId="copy-game" />
       <div
         className="gc-content"
         ref={contentRef}
@@ -282,7 +286,7 @@ export function GameChart({ g, trouble, cursor, setCursor, names, segments, read
           />
         ))}
         {cursor && (
-          <div className="gc-cursor" style={{ left: cols.left + cursor.t * k }} data-testid="cursor-line">
+          <div className="gc-cursor" style={{ left: cols.left + cursor.t * k }} data-testid="cursor-line" data-capture-exclude="true">
             <span
               className="gc-cursor-handle"
               onPointerDown={(e) => {
@@ -302,6 +306,7 @@ export function GameChart({ g, trouble, cursor, setCursor, names, segments, read
           <div
             className={`gc-tip at-viewport${tip.content.kind === 'player' ? ' rd' : ''}`}
             ref={tipRef}
+            data-capture-exclude="true"
             data-testid="chart-tip"
             data-t={tip.content.kind === 'player' ? tip.content.t : undefined}
             data-player={tip.content.kind === 'player' ? tip.content.id : undefined}
@@ -418,6 +423,8 @@ function TeamRows({
           </span>
           <span className="gc-team-score">{team.score}</span>
         </div>
+        {/* RK-36: copy this team's chart */}
+        <CopyButton className="copy-team" label={`Copy the ${teamName(team.tri)} chart as a picture`} of=".gc-team" title={gameCopyTitle(g, `${teamName(team.tri)} rotation`)} day={g.date} testId="copy-team" />
       </div>
       {axis && <div className="gc-row gc-axis">
         <div className="gc-left gc-sticky gc-colhead">

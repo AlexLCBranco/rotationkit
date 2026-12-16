@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-16
+- RK-36 — Copy as image, for the whiteboard (v0.18.0)
+  A small copy button at the top right of a game's chart (both teams, and each team), the 4th quarter chart, a player's chart and each Home game card puts a sharp picture with its title line on the clipboard, ready to paste on the gauntlet.
 - RK-35 — "Today" button on the day picker (v0.17.0)
   Home's day picker has a "Today" button after ▶: one click opens today's games, or the latest day with games when there are none today; it lights up when you are already there.
 - RK-34 — New page: stars who rest in the middle of the 4th and come back to close (v0.16.0)

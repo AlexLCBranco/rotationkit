@@ -18,6 +18,8 @@ import { PlayerLink, TeamLink } from './Links.tsx';
 import { Q4_MARGIN_STRIP_PX, MarginLabel, MarginSvg } from './MarginStrip.tsx';
 import { seasonOf } from '../domain/season.ts';
 import { HelpLink } from './HelpLink.tsx';
+import { CopyButton } from './CopyButton.tsx';
+import { gameCopyTitle } from '../domain/copyTitle.ts';
 import { setFooterSlot } from './Footer.tsx';
 
 /** Left columns: player | Q4 MIN | fouls entering Q4 | fouls in Q4/OT. */
@@ -115,6 +117,8 @@ export function Q4View({ g, trouble, setTrouble, first = null }: { g: Game; trou
         data-fits={fit.fits}
         style={{ ['--q4-top' as string]: `${geo.top}px`, ['--q4-bar' as string]: `${geo.bar}px` }}
       >
+        {/* RK-36 */}
+        <CopyButton className="copy-corner" label="Copy this 4th quarter chart as a picture" of=".q4-box" title={gameCopyTitle(g, '4th quarter')} day={g.date} testId="copy-q4" />
         <div
           className="q4-content"
           ref={contentRef}
@@ -183,7 +187,7 @@ export function Q4View({ g, trouble, setTrouble, first = null }: { g: Game; trou
             </section>
           ))}
           {cursor && (
-            <div className="q4-cursor" style={{ left: LEFT + x(cursor.t), top: 0 }} data-testid="q4-cursor-line" data-t={cursor.t}>
+            <div className="q4-cursor" style={{ left: LEFT + x(cursor.t), top: 0 }} data-testid="q4-cursor-line" data-t={cursor.t} data-capture-exclude="true">
               <span className="gc-cursor-handle">{clockLabel(cursor.t, cursor.t < end)}</span>
             </div>
           )}
@@ -335,7 +339,7 @@ function LineupCard({ g, t, pinned, lineX, y, names, onClose }: { g: Game; t: nu
   });
   const p = periodAt(c.t + 0.05);
   return (
-    <div className="gc-tip at-viewport rd q4-card" ref={ref} data-testid="q4-cursor-card" data-t={c.t} style={{ visibility: 'hidden', pointerEvents: pinned ? 'auto' : 'none' }}>
+    <div className="gc-tip at-viewport rd q4-card" ref={ref} data-capture-exclude="true" data-testid="q4-cursor-card" data-t={c.t} style={{ visibility: 'hidden', pointerEvents: pinned ? 'auto' : 'none' }}>
       <div className="rd-head">
         {c.clock} ·{' '}
         <TeamLink team={g.away.tri} season={seasonOf(g.id)}>

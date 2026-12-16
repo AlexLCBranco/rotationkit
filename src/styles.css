@@ -1227,3 +1227,17 @@ th .help-q { margin-left: 2px; }
   .rr-table .ld-player { align-items: flex-start; gap: 6px; }
   .rr-table .ld-name { white-space: normal; overflow-wrap: anywhere; }
 }
+
+/* RK-36: copy-as-picture buttons (CopyButton.tsx): the same small icon, top right of what it copies; never in a picture */
+.copy-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 26px; height: 26px; padding: 0 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--muted, #aaa); cursor: pointer; font-size: 12px; white-space: nowrap; z-index: 9; }
+.copy-btn:hover, .copy-btn:focus-visible { color: var(--text); border-color: var(--accent); }
+.copy-btn[data-state='copied'] { color: #06121f; background: var(--accent); border-color: var(--accent); font-weight: 600; }
+.copy-btn[data-state='error'] { color: #ff8a80; }
+.copy-corner { position: absolute; top: 4px; right: 4px; }
+.copy-team { position: sticky; right: 4px; margin-left: auto; flex: none; }
+.copy-inline { align-self: center; flex: none; }
+.dv-game { position: relative; }
+.dv-game header { padding-right: 30px; }
+/* the copy's title line (only while copied) */
+.copy-title { font-size: 18px; font-weight: 700; color: var(--text); padding: 6px 10px 8px; white-space: nowrap; }
+.rk-capturing a { text-decoration: none; }

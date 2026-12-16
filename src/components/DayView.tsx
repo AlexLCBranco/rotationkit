@@ -22,6 +22,8 @@ import { PageRows, Row, SeasonChips } from './PageRows.tsx';
 import { HelpLink } from './HelpLink.tsx';
 import { HomeTop } from './HomeTop.tsx';
 import { KeyQ } from './Legend.tsx';
+import { CopyButton } from './CopyButton.tsx';
+import { gameCopyTitle } from '../domain/copyTitle.ts';
 
 interface Props {
   seasons: string[];
@@ -253,6 +255,17 @@ function GameCard({ sg, g, tagsOf, open }: { sg: SlateGame; g: Game | undefined;
   };
   return (
     <article className={`dv-game${sg.finished ? '' : ' upcoming'}`} data-testid="dv-game" data-game={sg.id} data-finished={sg.finished ? '1' : '0'}>
+      {/* RK-36: copy this game's card */}
+      {sg.finished && e && (
+        <CopyButton
+          className="copy-corner"
+          label="Copy this game's card as a picture"
+          of=".dv-game"
+          title={gameCopyTitle({ date: sg.date, periods: e.periods, away: { tri: sg.away, score: e.as }, home: { tri: sg.home, score: e.hs } })}
+          day={sg.date}
+          testId="copy-card"
+        />
+      )}
       <header>
         <span className="dv-tip" data-testid="dv-tip">
           {sg.finished ? (sg.tip ? tipLabel(sg.tip) : 'Final') : tipLabel(sg.tip)}
