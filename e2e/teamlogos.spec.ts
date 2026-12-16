@@ -18,7 +18,7 @@ test('a logo that cannot load falls back to the colour block, still labelled', a
   await page.goto(TEAM_TABLES[1]![1]);
   await expect(page.getByTestId('leaders-row').first()).toBeVisible();
   await expect(page.locator('.team-cell-fallback').first()).toBeVisible();
-  await expect(page.locator('img.team-cell-logo')).toHaveCount(0);
+  await expect(page.locator('.team-cell-logo img')).toHaveCount(0);
   await checkTeamCells(page, 'leaders-row', ROW_HEIGHT_BEFORE_RK17.desktop);
 });
 

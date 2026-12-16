@@ -501,3 +501,9 @@ Scripts route through `HTTPS_PROXY` automatically when it is set (cloud session)
   - Two tests assumed Inter's text widths: listresize expected all 4 tag columns at the default width (with DejaVu
     they need more than 600 px, so the rest-days column hides, as RK-25 says), and marginusual rounded the strip's
     0.01 px edges again to 0.1 px (ties at some widths). Both now check the rule, not one font's numbers.
+- Second push (v0.15.2): `gametitle` then saw both title logos 0 × 0 on GitHub (an `<img alt="">` that is broken or
+  not loaded yet can be drawn as nothing); `TeamCellLogo` is now a fixed-size box with the picture inside, so its size
+  never depends on the picture. `phone-chartfirst` (Averages' first row by 400 px) failed once logos kept their box:
+  with DejaVu Sans the TEAM row and the view switch wrap (+61 px). DejaVu is far wider than the phones' fonts (Roboto,
+  San Francisco), so CI now installs `fonts-inter` and makes it the default font (`.github/fonts/56-prefer-inter.conf`),
+  as in the sessions where the tests are written; the layout tests then measure the same text everywhere.

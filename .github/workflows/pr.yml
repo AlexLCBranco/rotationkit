@@ -33,6 +33,12 @@ jobs:
       - run: npm run build
       - name: Install Playwright's Chromium
         run: npx playwright install --with-deps chromium
+      - name: Default font Inter, as in the sessions that write the tests
+        run: |
+          sudo apt-get install -y fonts-inter
+          sudo cp .github/fonts/56-prefer-inter.conf /etc/fonts/conf.d/
+          fc-cache -f
+          fc-match system-ui
       - run: npm run e2e
       - name: Upload screenshots on failure
         if: failure()

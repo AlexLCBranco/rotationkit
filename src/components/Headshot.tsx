@@ -37,24 +37,20 @@ export function TeamLogo({ teamId, tri }: { teamId: number; tri: string }) {
 /**
  * RK-17: a team's logo in a table's Team cell, the same size as the games list's (18 px). Labelled with the team's
  * name. If the picture cannot load (or the team is unknown) it falls back to the team's colour block, same label.
+ * The box is a span of fixed size with the picture inside (2026-12-16): an <img alt=""> that is broken or not yet
+ * loaded can be drawn 0 × 0 by Chrome, which moved the game title on GitHub's runners; the box never changes size.
  */
 export function TeamCellLogo({ tri, decorative = false }: { tri: string; decorative?: boolean }) {
   const [failed, setFailed] = useState(false);
   const team = TEAM_BY_TRI.get(tri);
-  const name = teamName(tri);
-  if (failed || !team)
-    return decorative ? (
-      <span className="team-cell-logo team-cell-fallback" aria-hidden="true" style={fallbackStyle(tri)} />
-    ) : (
-      <span className="team-cell-logo team-cell-fallback" role="img" aria-label={name} style={fallbackStyle(tri)} />
-    );
+  const show = !failed && !!team;
   return (
-    <img
-      className="team-cell-logo"
-      src={`https://cdn.nba.com/logos/nba/${team.id}/global/L/logo.svg`}
-      alt={decorative ? '' : name}
-      loading="lazy"
-      onError={() => setFailed(true)}
-    />
+    <span
+      className={`team-cell-logo${show ? '' : ' team-cell-fallback'}`}
+      {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': teamName(tri) })}
+      style={show ? undefined : fallbackStyle(tri)}
+    >
+      {show && <img src={`https://cdn.nba.com/logos/nba/${team.id}/global/L/logo.svg`} alt="" loading="lazy" onError={() => setFailed(true)} />}
+    </span>
   );
 }
