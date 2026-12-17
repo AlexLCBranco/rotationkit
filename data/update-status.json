@@ -1,9 +1,9 @@
 {
-  "lastRun": "2026-12-16T20:07:31.232Z",
-  "result": "ok",
-  "failingStep": null,
-  "error": null,
+  "lastRun": "2026-12-17T06:47:21.214Z",
+  "result": "failed",
+  "failingStep": "npm test",
+  "error": "exit code 1",
   "lastSuccess": "2026-12-16T20:07:31.232Z",
-  "failingSince": null,
-  "runId": "49892831374"
+  "failingSince": "2026-12-17T06:47:21.214Z",
+  "runId": "49994884360"
 }
