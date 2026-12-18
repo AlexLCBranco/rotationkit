@@ -1,4 +1,4 @@
-// RK-44: the "Next game" box: the team's next game from the committed 2026-27 schedule, and who missed its last game.
+// RK-44: the "Next game" box: the team's next game from a frozen copy of the 2026-27 schedule, and who missed its last game.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,7 +9,9 @@ import { localDay, localTime } from '../src/app/labels.ts';
 import type { Game, ScheduleEntry } from '../src/domain/types.ts';
 
 const root = join(import.meta.dirname, '..', 'data', '2026-27');
-const schedule = JSON.parse(readFileSync(join(root, 'schedule.json'), 'utf8')) as ScheduleEntry[];
+// A frozen copy of ORL's schedule as it was on Dec 16, 2026 (before ORL–CLE): the live schedule.json marks games
+// final as they are played, so these 'next game' cases would stop being true the night after they were written.
+const schedule = JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures', 'schedule-2026-27-ORL.json'), 'utf8')) as ScheduleEntry[];
 const game = (id: string) => JSON.parse(readFileSync(join(root, 'games', `${id}.json`), 'utf8')) as Game;
 const played = new Set(['0022600357']);
 

@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-18
+### Internal
+- Data update unblocked: the "Next game" test reads a frozen copy of the schedule, so it no longer fails once the game it names has been played (v0.26.1)
+
 ## 2026-12-16
 - RK-43 — Player page, wide screens: a table of his games beside the page (v0.26.0)
   On a wide screen a player's page shows, under "Next game", a table of the games picked by the filters: date, opponent, W or L, minutes, points, rebounds, assists, grey rows with the reason for games he missed, and his averages last.
