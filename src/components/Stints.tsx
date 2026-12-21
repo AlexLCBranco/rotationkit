@@ -57,24 +57,32 @@ interface Props {
   barPoints?: boolean;
   onHover?: (s: Stint | null, pts: number | null) => void;
   active?: Stint | null;
+  /** RK-45: 14 px labels, inside and outside the bars (the row's height comes from `.big-bars` in styles.css). */
+  big?: boolean;
 }
 
 const LABEL_PX = 40;
 /** The bars' label font (styles.css, `.bar`): measured, so a label is drawn only when it really fits inside its bar. */
-const BAR_FONT = '700 12px system-ui, sans-serif';
+const barFont = (px: number) => `700 ${px}px system-ui, sans-serif`;
 let measureCtx: CanvasRenderingContext2D | null | undefined;
 /** Width of a bar label plus padding (RK-30: measured with the bars' own font; a safe estimate when no canvas). */
-const textPx = (text: string) => {
+const measure = (text: string, px: number) => {
   if (measureCtx === undefined) measureCtx = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
-  if (!measureCtx) return text.length * 7.5 + 10;
-  measureCtx.font = BAR_FONT;
+  if (!measureCtx) return (text.length * 7.5 * px) / 12 + 10;
+  measureCtx.font = barFont(px);
   return Math.ceil(measureCtx.measureText(text).width) + 10;
 };
 /** RK-38: a label outside a bar (the row's text, same font, 2 px each side) and the small type above a bar (10 px). */
-const outPx = (text: string) => textPx(text) - 6;
-const smallPx = (text: string) => Math.ceil(((textPx(text) - 10) * 10) / 12) + 4;
+const labelSizes = (px: number, small: number) => {
+  const textPx = (text: string) => measure(text, px);
+  return { textPx, outPx: (text: string) => textPx(text) - 6, smallPx: (text: string) => Math.ceil(((textPx(text) - 10) * small) / px) + 4 };
+};
+const NORMAL = labelSizes(12, 10);
+/** RK-45: big bars have one text size everywhere, above the bars too. */
+const BIG = labelSizes(14, 14);
 
-export function StintBars({ stints: raw, total, periods, blowout = [], labels = false, pts: rawPts = null, barPoints = false, onHover, active }: Props) {
+export function StintBars({ stints: raw, total, periods, blowout = [], labels = false, pts: rawPts = null, barPoints = false, onHover, active, big = false }: Props) {
+  const { textPx, outPx, smallPx } = big ? BIG : NORMAL;
   const [ref, width] = useWidth<HTMLDivElement>();
   const { stints, pts } = useMemo(() => mergeContinuousPts(raw, rawPts), [raw, rawPts]);
   const pct = (t: number) => `${(t / total) * 100}%`;
@@ -88,7 +96,7 @@ export function StintBars({ stints: raw, total, periods, blowout = [], labels = 
   const outside = labels && width > 0 ? outsideLabels(unlabelled(stints, labs, shownPts), stints, k, outPx, smallPx, width) : [];
   const hasAbove = outside.some((o) => o.side === 'above');
   return (
-    <div className={`track${hasAbove ? ' has-above' : ''}`} ref={ref}>
+    <div className={`track${hasAbove ? ' has-above' : ''}${big ? ' big' : ''}`} ref={ref}>
       {blowout.map(([a, b]) => (
         <i key={`b${a}`} className="blowout" style={{ left: pct(a), width: pct(b - a) }} title="Blowout time" />
       ))}

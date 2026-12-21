@@ -507,3 +507,6 @@ Scripts route through `HTTPS_PROXY` automatically when it is set (cloud session)
   with DejaVu Sans the TEAM row and the view switch wrap (+61 px). DejaVu is far wider than the phones' fonts (Roboto,
   San Francisco), so CI now installs `fonts-inter` and makes it the default font (`.github/fonts/56-prefer-inter.conf`),
   as in the sessions where the tests are written; the layout tests then measure the same text everywhere.
+- 2026-12-21 (RK-45): the player page's big bars are on the private site only (the item's Sites line), so the public
+  build keeps RK-43's table and RK-44's right column, and their tests. On a phone the bars are taller but the text on
+  them stays 12 px: at 14 px fewer minutes would fit inside the narrow bars.

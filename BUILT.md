@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-21
+- RK-45 — Player page: the rotation bars are the page (v0.27.0)
+  On your own copy, a player's rotation bars are twice as tall and fill the whole width with bigger minutes, the "His games" table is gone, his averages sit right above the bars, and "Next game" is beside his name.
+
 ## 2026-12-18
 ### Internal
 - Data update unblocked: the "Next game" test reads a frozen copy of the schedule, so it no longer fails once the game it names has been played (v0.26.1)

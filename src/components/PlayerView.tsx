@@ -45,6 +45,7 @@ import { CopyButton } from './CopyButton.tsx';
 import { playerCopyTitle } from '../domain/copyTitle.ts';
 import { SitBoxes, SitKey } from './SitCells.tsx';
 import { BoxScoreButton } from './GameLinks.tsx';
+import { IS_PRIVATE } from '../app/site.ts';
 
 interface Props {
   seasons: string[];
@@ -153,17 +154,36 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
       </div>
     </header>
   );
+  const seasonRow = (
+    <PageRows
+      line={
+        <Row label="Season">
+          <SeasonChips seasons={seasons} season={season} onChange={(s) => go({ season: s })} />
+          <SetChips season={season} value={route.filters.set ?? 'regular'} onChange={(s) => go({ filters: withSet(route.filters, s) })} />
+        </Row>
+      }
+    />
+  );
+  const nextBox = sideW !== null && data.status === 'ok' && (
+    <NextGameBox wide={IS_PRIVATE} games={data.value.games} schedule={data.value.schedule} played={data.value.played} team={team} season={season} filters={route.filters} nav={nav} />
+  );
   const body = (
     <>
-      {head}
-      <PageRows
-        line={
-          <Row label="Season">
-            <SeasonChips seasons={seasons} season={season} onChange={(s) => go({ season: s })} />
-            <SetChips season={season} value={route.filters.set ?? 'regular'} onChange={(s) => go({ filters: withSet(route.filters, s) })} />
-          </Row>
-        }
-      />
+      {/* RK-45 (private site): "Next game" lies beside the name; the page has no right column */}
+      {IS_PRIVATE && nextBox ? (
+        <div className="pl-top">
+          <div>
+            {head}
+            {seasonRow}
+          </div>
+          {nextBox}
+        </div>
+      ) : (
+        <>
+          {head}
+          {seasonRow}
+        </>
+      )}
       <div className="pl-layout">
       <RosterPanel season={season} team={team} player={player} />
       <div className="pl-main">
@@ -238,7 +258,17 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
           {c.rows.length === 0 && c.outRows.size === 0 ? (
             <p className="muted">He has no games in this selection.</p>
           ) : (
-            <div className="grid player-grid" data-testid="player-grid">
+            <>
+            {/* RK-45 (private site): the old "His games" table's last line, right above the bars */}
+            {IS_PRIVATE && !phone && c.avg && (
+              <p className="pl-avg-top" data-testid="player-avg-top">
+                <strong>
+                  Average · {c.avg.games} game{c.avg.games === 1 ? '' : 's'} played:
+                </strong>{' '}
+                {formatMin(c.avg.min)} min · {oneDecimal(c.avg.pts)} pts · {oneDecimal(c.avg.reb)} reb · {oneDecimal(c.avg.ast)} ast
+              </p>
+            )}
+            <div className={`grid player-grid${IS_PRIVATE ? ' big-bars' : ''}`} data-testid="player-grid">
               <div className="gh name">Game</div>
               <div className="gh strip">
                 <AxisLabels periods={c.periods} />
@@ -298,6 +328,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
                         total={total}
                         periods={c.periods}
                         labels
+                        big={IS_PRIVATE && !phone}
                         pts={c.sel.games.find((x) => x.id === r.gameId)?.stintPts ? (r.ptsS ?? r.stints.map(() => 0)) : null}
                         barPoints={readout.barPoints}
                         active={hover?.game === r.gameId ? hover.stint : null}
@@ -316,6 +347,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
                 </div>
               ))}
             </div>
+            </>
           )}
           {c.avg && (
             <p className="pv-averages" data-testid="player-averages" data-games={c.avg.games}>
@@ -346,15 +378,18 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
       </div>
     </>
   );
-  // RK-44 / RK-43: the right column on a wide screen (the page keeps its old width; the column uses the room after it):
+  // RK-45: on the private site the content (the bars) takes the whole width.
+  // Public site, RK-44 / RK-43: the right column on a wide screen (the page keeps its old width; the column uses the room after it):
   // "Next game", then his game table.
   return (
     <div className="page player-page" ref={pageRef}>
-      {sideW !== null && data.status === 'ok' ? (
+      {IS_PRIVATE ? (
+        body
+      ) : sideW !== null && data.status === 'ok' ? (
         <div className="side-wrap pl-side-wrap" style={{ '--side-w': `${sideW}px` } as React.CSSProperties}>
           <div className="pl-body">{body}</div>
           <aside className="side-col" data-testid="side-column">
-            <NextGameBox games={data.value.games} schedule={data.value.schedule} played={data.value.played} team={team} season={season} filters={route.filters} nav={nav} />
+            {nextBox}
             {c && c.marks.length > 0 && <PlayerGameTable rows={playerLogRows(c.marks, player, team)} avg={c.avg} team={team} season={season} filters={route.filters} />}
           </aside>
         </div>

@@ -5,6 +5,7 @@ Public: not live yet
 - "Private copy" in small type at the bottom of every page
 - On a game's score line, the calendar icon that opens the game in the gauntlet (calendarkit)
 - "Box score ↗" buttons that open a played game's box score on Hoops Junkie: on a game's score line, Home's game cards, a team's games list, a player's games list, the closers and rest-and-return game lists, and the schedule pop-up
+- On a player's page, the big rotation bars: twice as tall and as wide as the page, with "Next game" beside his name and his averages right above the bars
 
 ## Only on the public site
-- nothing
+- On a wide screen, a player's page has a right column with "Next game" and the "His games" table

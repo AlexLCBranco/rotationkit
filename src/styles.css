@@ -1318,3 +1318,24 @@ th .help-q { margin-left: 2px; }
 .pgt-tbl .wl.l { color: #f87171; }
 .pgt-missed td { color: var(--muted); opacity: 0.75; }
 .pgt-reason { white-space: normal !important; font-size: 11px; }
+
+/* RK-45 (private site): the player page's rotation bars are the page: rows twice as tall, 14 px text (a computer) */
+.player-grid.big-bars { row-gap: 5px; }
+.big-bars .track { height: 46px; }
+.big-bars .track .foul { height: 14px; }
+.big-bars .track.big .bar, .big-bars .track.big .bar-out { font-size: 14px; }
+.big-bars .track.big.has-above { margin-top: 16px; }
+.big-bars .track.big .bar-out.above { top: -16px; height: 15px; color: var(--text); }
+.pl-avg-top { margin: 10px 0 8px; font-size: 15px; font-variant-numeric: tabular-nums; }
+@media (min-width: 768px) {
+  .big-bars .pv-game { white-space: nowrap; }
+}
+/* "Next game" lying down in the empty space right of the player's name */
+.pl-top { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 40px; align-items: start; }
+.next-game.ng-wide { justify-self: start; display: flex; gap: 28px; margin: 4px 0 8px; padding: 8px 12px; }
+.ng-wide > div:first-child { flex: none; }
+.ng-wide .ng-missed { margin: 0; min-width: 0; }
+.ng-wide .side-sub { margin-top: 0; }
+.ng-wide .side-note { margin-top: 2px; }
+.ng-wide .lg-list { columns: var(--ng-cols); column-gap: 28px; }
+.ng-wide .lg-list li { break-inside: avoid; }
