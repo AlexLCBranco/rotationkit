@@ -7,6 +7,8 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 ## 2026-12-21
 - RK-45 — Player page: the rotation bars are the page (v0.27.0)
   On your own copy, a player's rotation bars are twice as tall and fill the whole width with bigger minutes, the "His games" table is gone, his averages sit right above the bars, and "Next game" is beside his name.
+### Internal
+- Checks green again: the missed-games tests pick a player who fits from the data, and the "Last 5 games" test pins the player before clicking (v0.27.0)
 
 ## 2026-12-18
 ### Internal

@@ -69,7 +69,11 @@ test(`1,920 px: ${TEAM}'s last game, a player's last 5 games; hover, pin, Esc`, 
     expect(await overlaps(page), tab).toBe(0);
   }
 
-  // A small row opens its game.
+  // A small row opens its game (pinned first: the box can lie below the window, and scrolling to it moves other rows
+  // under the pointer).
+  await b.click({ position: { x: 600, y: 8 } });
+  await expect(five).toHaveAttribute('data-player', idB!);
+  await expect(five).toHaveAttribute('data-pinned', 'true');
   const first = col.getByTestId('last-five-row').first();
   const game = await first.getAttribute('data-game');
   await first.locator('.track').click({ position: { x: 2, y: 2 } });
