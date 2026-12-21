@@ -9,6 +9,7 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 ### RK-45 — Player page: the rotation bars are the page
 **In short:** On a player's page the rotation bars are much taller and wider and easy to read, and the small "His games" table on the right is gone.
 **Batch:** A
+**Sites:** private only
 **Why (owner, 2026-12-21, with a picture of Trae Young's page):** "the main feature here is the fucking rotation bars i have to be able to read them better and way more clearly so make them bigger this right side little table doesnt mean much use that size".
 **What:** on the player page (PlayerView.tsx, `.pl-side-wrap`):
 - The "His games" box goes: every game's MIN, PTS, REB and AST are already at the right end of its bar row. Its last line ("Average · 28 games played 34:02 17.3 2.6 8.9") moves to a line right above the bars' header.
