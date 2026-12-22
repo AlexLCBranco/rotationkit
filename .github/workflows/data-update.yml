@@ -1,5 +1,5 @@
 # Data update: fetch new finished games from cdn.nba.com (Path B, no stats.nba.com), normalize,
-# validate, test, and commit the new data to main (Vercel then redeploys production).
+# validate, test, and commit the new data to main (the last step then starts one production deployment).
 # RK-12: hourly from 01:00 to 08:00 UTC (US game nights), so a game shows up about an hour after it ends, plus the
 # 11:00 UTC run. An hourly run that finds nothing new stops early and commits nothing (no deploy). The 11:00 run (and
 # a manual run) always does every step, downloads again the games added since the previous 11:00 run (late
@@ -66,3 +66,15 @@ jobs:
           GIT_COMMITTER_NAME: ${{ vars.DATA_COMMIT_NAME || 'github-actions[bot]' }}
           GIT_COMMITTER_EMAIL: ${{ vars.DATA_COMMIT_EMAIL || '41898282+github-actions[bot]@users.noreply.github.com' }}
         run: node --experimental-strip-types scripts/record-failure.ts
+      # backlogkit BL-74: a push made with GITHUB_TOKEN starts no other workflow and Vercel's own deployments are off for
+      # main, so this job asks for the deployment itself, once, when its commit is on main.
+      - name: Deploy the pushed data
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          BEFORE: ${{ github.sha }}
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ "$(git rev-parse HEAD)" = "$BEFORE" ]; then echo "Nothing was committed: no deployment."; exit 0; fi
+          git fetch -q origin main
+          if ! git merge-base --is-ancestor HEAD FETCH_HEAD; then echo "The commit is not on main: no deployment."; exit 0; fi
+          node scripts/deploy.mjs

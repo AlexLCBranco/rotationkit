@@ -55,6 +55,18 @@ jobs:
           git commit -m "data: play-in, playoff and Cup final games (backfill)"
           for i in 1 2 3 4; do git push && exit 0; git pull --no-rebase --no-edit origin main || exit 1; sleep $((i * 5)); done
           exit 1
+      # backlogkit BL-74: a push made with GITHUB_TOKEN starts no other workflow and Vercel's own deployments are off for
+      # main, so this job asks for the deployment itself, once, when its commit is on main.
+      - name: Deploy the pushed data
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          BEFORE: ${{ github.sha }}
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ "$(git rev-parse HEAD)" = "$BEFORE" ]; then echo "Nothing was committed: no deployment."; exit 0; fi
+          git fetch -q origin main
+          if ! git merge-base --is-ancestor HEAD FETCH_HEAD; then echo "The commit is not on main: no deployment."; exit 0; fi
+          node scripts/deploy.mjs
       - name: Summary
         if: always()
         run: |

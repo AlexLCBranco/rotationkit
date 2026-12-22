@@ -8,7 +8,7 @@ Read PROJECT.md first (what the app is, data pipeline, testing). docs/DECISIONS.
   push run `npm test`, `npm run build` and `npm run e2e`; push only when all pass. If the push is rejected (the
   data update commits to `main`, hourly on game nights), `git pull --no-rebase origin main`, rerun the checks, push again. The same
   checks run on GitHub after each push (`.github/workflows/pr.yml`, "Checks"); if they go red, fix `main` at once.
-  `main` deploys to production on every push.
+  `main` deploys to production on every push that changes more than list files ("Deploying" at the end).
 - **Vercel requests are a budget** (owner's rule, 2026-11-24). Vercel's free plan gives 1M CDN requests per rolling
   30 days, shared by all the owner's projects; going over pauses all of them. The full suite (`npm test`,
   `npm run build`, `npm run e2e`) runs locally, never against the live site unless the owner asks. After a push the
@@ -133,3 +133,13 @@ Everything the app shows must be easy for a 5-year-old to understand in one read
 help, empty states and errors. Short sentences, everyday words, no jargon or abbreviations left unexplained, one idea
 per line, and a worked example with real data where it helps. If the owner has to look something up outside the app,
 or ask what something on screen means, the feature is not done. Applies to every feature.
+
+## Deploying (backlogkit BL-74, 2026-12-22)
+
+Vercel allows 100 deployments a day for all the owner's projects together, so its automatic deployments are off for `main`
+(`vercel.json`). The `deploy` workflow (`scripts/deploy.mjs`) starts one per push through a Deploy Hook (secret
+`VERCEL_DEPLOY_HOOK`), unless the push only changed list files (`FEATURE_BACKLOG.md`, `BUILT.md`, `IDEAS.md`, `REPORTS.md`, `SITES.md`).
+- A push of only list files puts nothing live, so there is no new deployment or commit to wait for after it.
+- A red `deploy` check means that push is not live. By hand: GitHub → Actions → deploy → Run workflow.
+- Never write `[skip ci]` in a commit that changes the app: it skips the `deploy` workflow too.
+- A workflow that pushes to `main` itself (`GITHUB_TOKEN`) starts no other workflow: it must run `scripts/deploy.mjs`.
