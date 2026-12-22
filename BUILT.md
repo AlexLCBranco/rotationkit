@@ -4,6 +4,12 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-22
+
+### Internal
+- Saving the backlog, ideas and reports no longer uses up one of Vercel's 100 deployments a day (backlogkit BL-74)
+  Checked live: the push with this change made exactly one deployment; this line was then saved in a push of its own, to check that it makes none.
+
 ## 2026-12-21
 - RK-45 — Player page: the rotation bars are the page (v0.27.0)
   On your own copy, a player's rotation bars are twice as tall and fill the whole width with bigger minutes, the "His games" table is gone, his averages sit right above the bars, and "Next game" is beside his name.
