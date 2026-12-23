@@ -10,6 +10,7 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 ### Internal
 - Full checks that wait stand in line, first come first served; a session the build runner started goes first (`scripts/full-check.mjs`, backlogkit BL-77)
+- Phone games-list test: its swipe now ends with a resting finger, so the browser no longer swallows the tap after it (v0.28.0)
 - Only one full check runs on the PC at a time: a second one waits its turn (`scripts/full-check.mjs`, backlogkit BL-76)
 
 ## 2026-12-22

@@ -99,6 +99,10 @@ test('phone: the games list has no scroll box of its own; a swipe over it scroll
   const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', y: number) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
   await touch('touchStart', 700);
   for (let i = 1; i <= 10; i++) await touch('touchMove', 700 - i * 40);
+  // The finger rests before it lifts: after a flick the browser uses the next tap only to stop the page's coasting.
+  await page.waitForTimeout(300);
+  await touch('touchMove', 299);
+  await page.waitForTimeout(100);
   await touch('touchEnd', 0);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before + 100);
   // Pick another game: it opens and the list folds away again.
