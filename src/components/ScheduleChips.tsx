@@ -9,27 +9,28 @@ import { HelpLink } from './HelpLink.tsx';
 import { BoxScoreButton } from './GameLinks.tsx';
 import { useLinkContext } from './Links.tsx';
 import { TEAM_BY_TRI } from '../data/teams.ts';
-import { mergedChip, mergedDays, mergedLabel, mergedTip, restLabel, type MergedThreeInFour, type ScheduleTags } from '../domain/scheduleTags.ts';
+import { isLongRest, mergedChip, mergedDays, mergedLabel, mergedTip, restLabel, type MergedThreeInFour, type ScheduleTags } from '../domain/scheduleTags.ts';
 import { shortDate } from '../app/labels.ts';
 
 /**
  * Compact schedule chips for one team's game: B2B 1 / B2B 2 / the merged 3-in-4 stretch ("4in6 · 2nd"), then days of
- * rest (muted). `chips` = both kinds of chip; `b2b` / `stretch` pick one kind (the games list gives each its own column, RK-25).
+ * rest (muted; `rest="long"` = only "2d+", RK-46). `chips` = both kinds of chip; `b2b` / `stretch` pick one kind (the games list gives each its own column, RK-25).
  */
 export function ScheduleChips({
   tags,
   chips = true,
   b2b = chips,
   stretch = chips,
-  rest: showRest = true,
+  rest: restMode = true,
 }: {
   tags: ScheduleTags | undefined;
   chips?: boolean;
   b2b?: boolean;
   stretch?: boolean;
-  rest?: boolean;
+  rest?: boolean | 'long';
 }) {
   if (!tags) return null;
+  const showRest = restMode === 'long' ? isLongRest(tags.restDays) : restMode;
   if (!showRest && !(b2b && (tags.b2b1 || tags.b2b2)) && !(stretch && tags.merged)) return null;
   const rest = restLabel(tags.restDays);
   return (

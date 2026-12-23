@@ -1329,6 +1329,18 @@ th .help-q { margin-left: 2px; }
 .pl-avg-top { margin: 10px 0 8px; font-size: 15px; font-variant-numeric: tabular-nums; }
 @media (min-width: 768px) {
   .big-bars .pv-game { white-space: nowrap; }
+  /* RK-46: date + box score | busy marks | badges, each its own column over all rows; the marks column is never
+     narrower than its usual widest ("B2B 1 4in6 · 1st 2d+"), so the bars stay put when the filters change */
+  .player-grid.big-bars { grid-template-columns: max-content minmax(150px, max-content) max-content minmax(0, 1fr) 52px repeat(3, 34px); }
+  .big-bars .name { grid-column: span 3; display: grid; grid-template-columns: subgrid; align-items: center; }
+  .big-bars .gh.name { display: block; }
+  .big-bars .name .badges:first-child { margin-left: 0; }
+}
+@media (max-width: 767px) {
+  /* RK-46: under the date */
+  .pv-marks { display: block; margin: 1px 0 2px; }
+  .pv-marks:empty { display: none; }
+  .pv-marks .sched-chips { flex-wrap: wrap; gap: 3px; }
 }
 /* "Next game" lying down in the empty space right of the player's name */
 .pl-top { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 40px; align-items: start; }

@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-23
+- RK-46 — Player page: back-to-back and 3-in-4 marks on each game (v0.28.0)
+  On your own copy, every game row on a player's page shows if the team was on a back-to-back, in a busy stretch like 3 games in 4 nights, or had a long rest (2 days or more).
 
 ### Internal
 - Full checks that wait stand in line, first come first served; a session the build runner started goes first (`scripts/full-check.mjs`, backlogkit BL-77)

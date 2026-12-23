@@ -510,3 +510,5 @@ Scripts route through `HTTPS_PROXY` automatically when it is set (cloud session)
 - 2026-12-21 (RK-45): the player page's big bars are on the private site only (the item's Sites line), so the public
   build keeps RK-43's table and RK-44's right column, and their tests. On a phone the bars are taller but the text on
   them stays 12 px: at 14 px fewer minutes would fit inside the narrow bars.
+- 2026-12-23 (RK-46): the player rows show rest only when it is long ("2d+"), not "0d" / "1d" as the team's list does:
+  the item asks for long rest and an empty column on a game with no mark.

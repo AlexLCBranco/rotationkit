@@ -110,7 +110,10 @@ export function scheduleTags(schedule: ScheduleLike[], team: string): Map<string
 export const ORDINAL: Record<Position, string> = { 1: '1st', 2: '2nd', 3: '3rd' };
 
 /** "0d" / "1d" / "2d+" (null → first game of the season). */
-export const restLabel = (days: number | null) => (days === null ? null : days >= 2 ? '2d+' : `${days}d`);
+export const restLabel = (days: number | null) => (days === null ? null : isLongRest(days) ? '2d+' : `${days}d`);
+
+/** Two full days off or more before the game (the season's first game has no rest before it to count). */
+export const isLongRest = (days: number | null) => days !== null && days >= 2;
 
 // Merged-stretch labels, as calendarkit words them (src/data/scheduleTags.ts at 7a1c7f7).
 

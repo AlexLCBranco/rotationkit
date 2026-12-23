@@ -5,6 +5,8 @@ import { rememberPlayer } from '../app/recent.ts';
 import { teamsOf } from '../domain/players.ts';
 import { TeamLink, useLinkContext } from './Links.tsx';
 import { restForTeam } from '../domain/rest.ts';
+import { scheduleTags, type ScheduleTags } from '../domain/scheduleTags.ts';
+import { ScheduleChips } from './ScheduleChips.tsx';
 import { useAsync, useElementWidth } from '../app/hooks.ts';
 import { usePhone } from '../app/phone.ts';
 import { playerSideWidth } from '../domain/sideColumn.ts';
@@ -59,7 +61,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
   const data = useAsync(async () => {
     const [games, schedule] = await Promise.all([loadTeamGames(season, team), loadSchedule(season).catch(() => [])]);
     // RK-21: missed games are shown (squares, thin rows), so the appearance index is always loaded.
-    return { games, idx: await appearanceIndex(season, games), rest: restForTeam(schedule, team), sched: new Map(schedule.map((e) => [e.id, e])), schedule, played: new Set(games.map((g) => g.id)) };
+    return { games, idx: await appearanceIndex(season, games), rest: restForTeam(schedule, team), tags: scheduleTags(schedule, team), sched: new Map(schedule.map((e) => [e.id, e])), schedule, played: new Set(games.map((g) => g.id)) };
   }, [season, team]);
   // His teams this season (season-wide appearances, as the with/without rule uses): a traded player gets a switch.
   const teams = useAsync(async () => teamsOf(await loadSeasonAppearances(season), player), [season, player]);
@@ -269,7 +271,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
               </p>
             )}
             <div className={`grid player-grid${IS_PRIVATE ? ' big-bars' : ''}`} data-testid="player-grid">
-              <div className="gh name">Game</div>
+              <div className="gh name">Game{IS_PRIVATE && <> <HelpLink section="schedule" /></>}</div>
               <div className="gh strip">
                 <AxisLabels periods={c.periods} />
               </div>
@@ -281,7 +283,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
                 </div>
               ))}
               {listRows(c.sel.games, c.rows).map((r) => 'out' in r ? (
-                <OutRow key={r.out.game.id} m={r.out} team={team} season={season} filters={route.filters} nav={nav} opp={opp} />
+                <OutRow key={r.out.game.id} m={r.out} tags={data.status === 'ok' ? data.value.tags.get(r.out.game.id) : undefined} team={team} season={season} filters={route.filters} nav={nav} opp={opp} />
               ) : (
                 <div
                   className="row clickable"
@@ -301,6 +303,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
                         return g ? <> <BoxScoreButton inList date={g.date} away={g.away.tri} home={g.home.tri} /></> : null;
                       })()}
                     </span>
+                    <RowMarks tags={data.status === 'ok' ? data.value.tags.get(r.gameId) : undefined} />
                     {/* RK-28: every tag shown whole; the column widens on a computer, a phone puts them on a second line */}
                     <span className="pv-tags" data-testid="pv-tags">
                     {(() => {
@@ -509,16 +512,40 @@ function DnpTag({ label }: { label: DnpLabel }) {
   );
 }
 
+/**
+ * RK-46 (private site): how busy the team was, as on the team's game list: B2B, the 3-in-4 stretch, long rest. Always
+ * drawn, also empty, so it keeps its column. A tap on a chip (phone) or inside its pop-up reads it: it does not open the row's game.
+ */
+function RowMarks({ tags }: { tags: ScheduleTags | undefined }) {
+  const phone = usePhone();
+  if (!IS_PRIVATE) return null;
+  return (
+    <span
+      className="pv-marks"
+      data-testid="pv-marks"
+      onClick={(e) => {
+        const inPopUp = !e.currentTarget.contains(e.target as Node); // the pop-up is drawn at the end of the page
+        if (inPopUp || (phone && e.target !== e.currentTarget)) e.stopPropagation();
+      }}
+    >
+      <ScheduleChips tags={tags} rest="long" />
+    </span>
+  );
+}
+
 /** RK-21: a game he missed while with the team (not in the box score): a thin row, never a gap in his list. */
-function OutRow({ m, team, season, filters, nav, opp }: { m: GameMark; team: string; season: string; filters: F; nav: (r: Route) => void; opp: (tri: string) => React.ReactNode }) {
+function OutRow({ m, tags, team, season, filters, nav, opp }: { m: GameMark; tags: ScheduleTags | undefined; team: string; season: string; filters: F; nav: (r: Route) => void; opp: (tri: string) => React.ReactNode }) {
   const to: Route = { view: 'game', game: m.game.id, team, season, filters };
   return (
     <div className="row clickable out-row" data-testid="out-row" data-game={m.game.id} onClick={() => nav(to)}>
       <span className="name">
-        <a className="link" href={format(to)} onClick={(e) => e.stopPropagation()}>
-          {shortDate(m.game.date)} {m.home ? 'vs' : '@'}
-        </a>{' '}
-        {opp(m.opp)} <BoxScoreButton inList date={m.game.date} away={m.game.away.tri} home={m.game.home.tri} />
+        <span className="pv-when">
+          <a className="link" href={format(to)} onClick={(e) => e.stopPropagation()}>
+            {shortDate(m.game.date)} {m.home ? 'vs' : '@'}
+          </a>{' '}
+          {opp(m.opp)} <BoxScoreButton inList date={m.game.date} away={m.game.away.tri} home={m.game.home.tri} />
+        </span>
+        <RowMarks tags={tags} />
       </span>
       <div className="strip out-strip">
         <span className="out-text">
