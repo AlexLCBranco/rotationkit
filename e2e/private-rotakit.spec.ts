@@ -183,12 +183,12 @@ test('nothing of our data is fetched before a widget is there; the pickers; a re
 test("only the whiteboard's site may read the kit and the data", async ({ page, request }) => {
   const m = (await (await request.get('/rotakit/manifest.json')).json()) as { js: string; css: string };
   for (const path of ['/rotakit/manifest.json', m.js, m.css, '/data/seasons.json', `/data/${CURRENT}/teams/ORL.json`]) {
-    const allow = async (origin?: string) => (await request.get(path, origin ? { headers: { origin } } : {})).headers()['access-control-allow-origin'];
-    expect(await allow(WHITEBOARD_ORIGIN), path).toBe(WHITEBOARD_ORIGIN);
-    expect(await allow('https://example.com'), path).toBeUndefined();
-    expect(await allow(), path).toBeUndefined();
+    // everybody gets the same answer, naming the one site a browser may give the file to
+    for (const origin of [WHITEBOARD_ORIGIN, 'https://example.com']) expect((await request.get(path, { headers: { origin } })).headers()['access-control-allow-origin'], path).toBe(WHITEBOARD_ORIGIN);
   }
   // in a browser: another site cannot load it
   await openKitPage(page, '', 'https://example.com');
   await expect(page.locator('body')).toHaveAttribute('data-kit', /^failed/);
+  const read = (path: string) => page.evaluate((u) => fetch(u).then(() => 'read', () => 'refused'), KIT_SITE + path);
+  expect(await read('/data/seasons.json')).toBe('refused');
 });

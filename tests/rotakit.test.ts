@@ -13,6 +13,7 @@ import { buildRotakit, classUsed, scopeCss, type Manifest } from '../scripts/bui
 import { hostHeaders } from '../scripts/lib/hostHeaders.ts';
 import { generatedFile } from '../scripts/lib/generated.ts';
 import { originOf } from '../src/app/kit.ts';
+import { WHITEBOARD_ORIGIN } from '../src/rotakit/api.ts';
 import { SITE_URL } from '../src/app/site.ts';
 import type { Async } from '../src/app/hooks.ts';
 import { DEFAULT_FILTERS, type Filters } from '../src/domain/patterns.ts';
@@ -79,21 +80,11 @@ describe('scopeCss', () => {
 });
 
 describe('who may read the files (vercel.json)', () => {
-  const WB = 'https://gauntlet-home.vercel.app';
-  const allow = (path: string, origin?: string, host = 'rotationkit.vercel.app') => hostHeaders(path, host, origin ? { origin } : {}).get('Access-Control-Allow-Origin');
-  it.each(['/rotakit/manifest.json', '/rotakit/rotakit-0123456789.js', '/data/seasons.json', '/data/2026-27/teams/ORL.json'])('%s: the whiteboard only', (p) => {
-    expect(allow(p, WB)).toBe(WB);
-    expect(allow(p, 'https://example.com')).toBeUndefined();
-    expect(allow(p, `${WB}.example.com`)).toBeUndefined();
-    expect(allow(p)).toBeUndefined();
-    expect(allow(p, WB, 'another-copy.vercel.app')).toBeUndefined();
-    // a stored answer for one site is never given to another
-    expect(hostHeaders(p, '', {}).get('Vary')).toBe('Origin');
-  });
-  it('no other page', () => expect(allow('/player/ORL/1630532', WB)).toBeUndefined());
+  // One fixed answer for everybody: a browser lets only the named site read the file. Without a rule it is "*" (everyone).
+  it.each(['/rotakit/manifest.json', '/rotakit/rotakit-0123456789.js', '/data/seasons.json', '/data/2026-27/teams/ORL.json'])('%s: the whiteboard only', (p) => expect(hostHeaders(p).get('Access-Control-Allow-Origin')).toBe(WHITEBOARD_ORIGIN));
   it('the manifest is always asked for again; the files named by their content are kept', () => {
-    expect(hostHeaders('/rotakit/manifest.json', '', {}).get('Cache-Control')).toBe('no-cache');
-    expect(hostHeaders('/rotakit/rotakit-0123456789.js', '', {}).get('Cache-Control')).toContain('immutable');
+    expect(hostHeaders('/rotakit/manifest.json').get('Cache-Control')).toBe('no-cache');
+    expect(hostHeaders('/rotakit/rotakit-0123456789.js').get('Cache-Control')).toContain('immutable');
   });
 });
 

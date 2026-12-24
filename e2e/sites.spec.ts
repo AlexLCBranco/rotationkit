@@ -43,7 +43,4 @@ test("RK-48: the whiteboard's widget kit is only in the private build", async ({
   const type = (await request.get('/rotakit/manifest.json')).headers()['content-type'];
   if (isPrivate()) expect(type).toContain('json');
   else expect(type ?? '').not.toContain('json');
-  // the public build answers no other site at all
-  const allow = (await request.get('/data/seasons.json', { headers: { origin: 'https://gauntlet-home.vercel.app' } })).headers()['access-control-allow-origin'];
-  expect(allow).toBe(isPrivate() ? 'https://gauntlet-home.vercel.app' : undefined);
 });

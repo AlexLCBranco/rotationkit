@@ -518,4 +518,6 @@ Scripts route through `HTTPS_PROXY` automatically when it is set (cloud session)
 - 2026-12-24 (RK-48): the whiteboard's kit is built from the site's own `styles.css` cut down to the classes its js names,
   not from a second stylesheet, so a restyle here reaches it by itself; a test compares each widget with the page, element
   by element. The kit adds two things its spec does not name, because gauntlet GT-124 needs them: `refreshData` and the
-  `data-state` mark. The headers name the private address, so a public copy of this repo answers no other site.
+  `data-state` mark. Vercel adds
+  `Access-Control-Allow-Origin: *` to every static file by itself, so the header cannot be absent for other sites: it
+  always names the gauntlet (v0.30.1), and a browser refuses the file to any other site.

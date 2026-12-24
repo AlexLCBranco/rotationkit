@@ -8,7 +8,7 @@ import { buildRotakit } from './scripts/build-rotakit.ts';
 import { hostHeaders } from './scripts/lib/hostHeaders.ts';
 import { withHead } from './scripts/lib/head.ts';
 import { allPages, pageFiles } from './scripts/lib/pages.ts';
-import { isPrivateSite, SITE_URL } from './src/app/site.ts';
+import { isPrivateSite } from './src/app/site.ts';
 
 // Committed data/ is served at /data in dev and copied to dist/data at build time (preview serves dist/).
 // Generated files (scripts/lib/generated.ts, e.g. <season>/players.json) are built from the game files: written to
@@ -39,11 +39,10 @@ function dataDir(isPrivate: boolean): Plugin {
       dist = isAbsolute(c.build.outDir) ? c.build.outDir : join(c.root, c.build.outDir);
     },
     configureServer: (s) => void s.middlewares.use((req, res, next) => serve(req.url, res, next)),
-    // the host's own headers (vercel.json); a build with the whiteboard's kit is served as the private site's address
+    // the host's own headers (vercel.json)
     configurePreviewServer: (s) => {
-      const host = existsSync(join(dist, 'rotakit')) ? new URL(SITE_URL).host : '';
       s.middlewares.use((req, res, next) => {
-        for (const [k, v] of hostHeaders((req.url ?? '/').split('?')[0]!, host, req.headers)) res.setHeader(k, v);
+        for (const [k, v] of hostHeaders((req.url ?? '/').split('?')[0]!)) res.setHeader(k, v);
         next();
       });
     },
@@ -83,7 +82,7 @@ export default defineConfig(({ mode }) => {
   // RK-40: the site setting as fixed text ("" when unset), so src/app/site.ts's IS_PRIVATE is decided at build time.
   define: { __VITE_SITE__: JSON.stringify(site), __ROTAKIT__: 'false' },
   plugins: [react(), dataDir(isPrivateSite(site)), siteHead()],
-  // other sites are answered by vercel.json's rules only (Vite would let any localhost page read everything)
+  // who may read the files: the host's headers above only (Vite would add its own for localhost pages)
   preview: { cors: false },
   test: { include: ['tests/**/*.test.ts', 'src/**/*.test.ts'] },
   };
