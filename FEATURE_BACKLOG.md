@@ -16,6 +16,16 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 **Tests:** unit: the tags of a row from a fixture with a B2B second leg and a 3-in-4. e2e: a player's row on a known B2B shows the chip; the bars start at the same x on every row; phone width has no sideways scroll.
 **Estimate:** build ~20–25 min · suite ~5 min
 
+### RK-47 — A game that was played but is not loaded yet says so
+**In short:** Wherever a played game is missing from the numbers, a line says "Game played, data not available yet".
+**Batch:** B
+**Sites:** private only
+**Why (owner, 2026-12-24, on a player's page):** "if the game was played but the data just isnt on the website make sure to add a line everywhere where its relevant like 'game played data not available yet' or something".
+**Read in the code (Claude chat):** a game on the schedule with no data is drawn as a dimmed "scheduled" row (`GameList.tsx`); `StaleBanner.tsx` speaks only when a run failed. Nothing tells a game that is over from one still to come, so "Missed the last game", "Next game", "based on N games" and the bars can silently be one game behind.
+**What:** A game is "played, not loaded" when its start was more than 4 hours ago and it has no rotation data. Then: its row in a team's and a player's games list reads "<date> <opponent> · Game played, data not available yet" (not dimmed as upcoming, not openable); the player's and team's Averages line adds "1 played game not in these numbers yet"; "Next game" and "Missed the last game" boxes name the missing game instead of treating the one before it as the last; Home's and "Latest games" cards show the line in place of the score. It goes away by itself when the data arrives. "Sites: private only" because the owner said nothing about the public site.
+**Tests:** unit: the rule on a fixture clock (3 h: still upcoming; 5 h and no data: played, not loaded). e2e with a saved schedule one game ahead of the data: the row, the Averages note and the "Next game" box.
+**Estimate:** build ~35 min · suite ~5 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 _(empty)_
