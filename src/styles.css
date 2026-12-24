@@ -599,6 +599,20 @@ a.gl-date-future:hover { text-decoration: underline; }
 .gl-date-future { color: var(--muted); }
 .gl-result-future { color: var(--muted); font-style: italic; font-size: 12px; }
 
+/* RK-47: a played game with no data yet: in its place in every list, never dimmed as one still to come */
+.not-loaded { color: #f0c674; }
+.gl-table tbody tr.gl-missing { cursor: default; }
+.gl-table tbody tr.gl-missing:hover { background: none; }
+.gl-table td.gl-missing-text { white-space: normal; height: auto; font-size: 12px; line-height: 1.25; overflow: visible; }
+.player-grid .no-data-row .name { cursor: default; color: var(--text); }
+.no-data-text { grid-column: -6 / -1; align-self: center; font-size: 13px; }
+.dv-missing { margin: 8px 0 2px; font-weight: 600; font-size: 13px; }
+.lg-newer { margin: 0 0 8px; }
+@media (max-width: 767px) {
+  .player-grid .no-data-text { grid-column: 2 / -1; }
+  .gl.gl-phone .gl-table td.gl-missing-text { width: 100%; }
+}
+
 /* Player / team name links (Links.tsx): plain text until hovered, so charts don't turn blue. */
 a.plain-link { color: inherit; text-decoration: none; cursor: pointer; }
 a.plain-link:hover { text-decoration: underline; }

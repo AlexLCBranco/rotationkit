@@ -10,6 +10,7 @@ import { lastGameCard, lastPlayedGames, SIDE } from '../domain/sideColumn.ts';
 import { gameLength } from '../domain/time.ts';
 import type { Game, ScheduleEntry, Stint } from '../domain/types.ts';
 import { missedLastGame, MISSED_TITLE, nextGame } from '../domain/nextGame.ts';
+import { newerThanLast, NOT_LOADED } from '../domain/notLoaded.ts';
 import { easternToday } from '../domain/today.ts';
 import { ScheduleChips } from './ScheduleChips.tsx';
 import { oneDecimal, STAT_TITLES, type LogRow, type PlayerAverages } from '../domain/playerLine.ts';
@@ -38,13 +39,22 @@ function opener(id: string, c: Common) {
   };
 }
 
-export function LastGameCard(c: Common) {
+/** RK-47: "Dec 16 vs CLE" of a played game with no data yet. */
+const missingWhen = (e: ScheduleEntry, team: string) => `${shortDate(e.date)} ${e.home === team ? 'vs' : '@'} ${e.home === team ? e.away : e.home}`;
+
+export function LastGameCard({ missing = [], ...c }: Common & { missing?: ScheduleEntry[] }) {
   const card = lastGameCard(c.games, c.team, c.season);
   if (!card) return null;
   const { game: g } = card;
+  const newer = newerThanLast(missing, g);
   return (
     <section className="side-box last-game" data-testid="last-game" data-game={g.id} {...opener(g.id, c)}>
-      <h3 className="side-head">Last game</h3>
+      {newer && (
+        <p className="lg-newer" data-testid="last-game-missing" data-game={newer.id}>
+          {missingWhen(newer, c.team)} · <span className="not-loaded">{NOT_LOADED}</span>
+        </p>
+      )}
+      <h3 className="side-head">{newer ? 'The game before it' : 'Last game'}</h3>
       <p className="lg-line">
         <a href={format(gameRoute(g.id, c))} className="plain-link lg-date">
           {longDate(g.date)}
@@ -85,7 +95,7 @@ export function LastGameCard(c: Common) {
       ) : (
         <p className="muted lg-none">Everyone played.</p>
       )}
-      <p className="side-note">The latest game of the {c.season} season. The filters on the left do not change it.</p>
+      <p className="side-note">The latest game of the {c.season} season{newer ? ' that has data' : ''}. The filters on the left do not change it.</p>
     </section>
   );
 }
@@ -137,9 +147,10 @@ export function LastFiveGames({ player, name, pinned, ...c }: Common & { player:
  * RK-44: "Next game" (from the schedule) and who missed the team's last game (its box score). Top of the right column
  * on the team page and the player page.
  */
-export function NextGameBox({ schedule, played, wide = false, ...c }: Common & { schedule: ScheduleEntry[]; played: ReadonlySet<string>; /** RK-45: lying down, beside the player's name. */ wide?: boolean }) {
-  const next = nextGame(schedule, c.team, played, easternToday());
+export function NextGameBox({ schedule, played, missing = [], wide = false, ...c }: Common & { schedule: ScheduleEntry[]; played: ReadonlySet<string>; /** RK-47: the team's played games with no data yet: never "next", and the newest one is the last game. */ missing?: ScheduleEntry[]; /** RK-45: lying down, beside the player's name. */ wide?: boolean }) {
+  const next = nextGame(schedule, c.team, missing.length ? new Set([...played, ...missing.map((e) => e.id)]) : played, easternToday());
   const last = missedLastGame(c.games, c.team, c.season);
+  const newer = newerThanLast(missing, last?.game ?? null);
   return (
     <section className={`side-box next-game${wide ? ' ng-wide' : ''}`} data-testid="next-game" data-game={next?.id ?? ''}>
       <div>
@@ -176,7 +187,15 @@ export function NextGameBox({ schedule, played, wide = false, ...c }: Common & {
         </p>
       )}
       </div>
-      {last && (
+      {newer && (
+        <div className="ng-missed" data-testid="missed-last" data-game={newer.id}>
+          <p className="side-sub">Missed the last game ({missingWhen(newer, c.team)}):</p>
+          <p className="lg-none not-loaded" data-testid="missed-last-missing">
+            {NOT_LOADED}
+          </p>
+        </div>
+      )}
+      {!newer && last && (
         <div className="ng-missed" data-testid="missed-last" data-game={last.game.id} title={MISSED_TITLE}>
           <p className="side-sub">
             Missed the last game{' '}

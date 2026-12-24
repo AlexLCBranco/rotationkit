@@ -20,13 +20,14 @@ import type { ReadoutSettings } from '../app/readoutSettings.ts';
 import { loadReadout, saveReadout } from '../app/readoutSettings.ts';
 import { seasonOf } from '../domain/season.ts';
 import { REG_PERIODS } from '../domain/time.ts';
-import type { Game, GameIndexEntry, QualityNote } from '../domain/types.ts';
+import type { Game, GameIndexEntry, QualityNote, ScheduleEntry } from '../domain/types.ts';
 import { BroadcastTags, GameBadge } from './GameBadge.tsx';
 import { GameChart, totalPlayed, type Cursor } from './GameChart.tsx';
 import { CursorPanel, LineupList, QuarterTable, segmentsByTeam, useGameNames } from './GamePanels.tsx';
 import { TeamCellLogo } from './Headshot.tsx';
 import { remember } from '../app/hooks.ts';
 import { usePhone } from '../app/phone.ts';
+import { missingGames } from '../app/notLoaded.ts';
 import { PlayerLink, TeamLink } from './Links.tsx';
 import { dayNeighbours, finishedOfDay } from '../domain/slate.ts';
 import { HelpLink } from './HelpLink.tsx';
@@ -132,16 +133,19 @@ export function GameView({ seasons, season, route, nav, rememberedTeam }: Props)
       .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id)); // oldest first
     // The next few games on the schedule (not played yet): shown under the list, not openable.
     const played = new Set(index.map((e) => e.id));
+    const noData = missingGames(schedule, played, team);
+    const noDataIds = new Set(noData.map((e) => e.id));
+    const row = (e: ScheduleEntry): UpcomingGame => {
+      const home = e.home === team;
+      const opp = home ? e.away : e.home;
+      return { id: e.id, date: e.date, team, teamId: TEAM_BY_TRI.get(team)?.id ?? 0, opp, oppId: TEAM_BY_TRI.get(opp)?.id ?? 0, home, status: e.status, label: e.label, tags: ours.get(e.id), tv: e.tv, cup: e.cup };
+    };
     const upcoming: UpcomingGame[] = (schedule ?? [])
-      .filter((e) => plays(e, team) && e.status !== 'final' && !played.has(e.id) && !e.id.startsWith('001') && !e.id.startsWith('003'))
+      .filter((e) => plays(e, team) && !noDataIds.has(e.id) && e.status !== 'final' && !played.has(e.id) && !e.id.startsWith('001') && !e.id.startsWith('003'))
       .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
       .slice(0, UPCOMING_GAMES)
-      .map((e) => {
-        const home = e.home === team;
-        const opp = home ? e.away : e.home;
-        return { id: e.id, date: e.date, team, teamId: TEAM_BY_TRI.get(team)?.id ?? 0, opp, oppId: TEAM_BY_TRI.get(opp)?.id ?? 0, home, status: e.status, label: e.label, tags: ours.get(e.id), tv: e.tv, cup: e.cup };
-      });
-    return { games, sched, ours, upcoming };
+      .map(row);
+    return { games, sched, ours, upcoming, missing: noData.map(row) };
   }, [meta, team]);
   // The game being opened (not the one still on screen while it loads), so quick ↑/↓ or ◀ ▶ never skip or repeat.
   const current = id ?? g?.id ?? null;
@@ -267,6 +271,7 @@ export function GameView({ seasons, season, route, nav, rememberedTeam }: Props)
           <GameList
             games={picker?.games ?? []}
             upcoming={picker?.upcoming ?? []}
+            {...(picker ? { missing: picker.missing } : {})}
             selected={current}
             onSelect={open}
             season={gameSeason}

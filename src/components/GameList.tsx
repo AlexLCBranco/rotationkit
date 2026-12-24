@@ -18,6 +18,7 @@ import { navigate } from '../app/route.ts';
 import { shortDate } from '../app/labels.ts';
 import { gameKind, KIND_TAG } from '../domain/gameSet.ts';
 import { newestFirst } from '../app/listOrder.ts';
+import { NOT_LOADED } from '../domain/notLoaded.ts';
 
 export interface ListGame {
   id: string;
@@ -111,6 +112,8 @@ interface Props {
   games: ListGame[];
   /** Next scheduled games, any order: drawn above the played games, newest first. */
   upcoming?: UpcomingGame[];
+  /** RK-47: played games with no data yet, any order: a line in their place in the list, not openable. */
+  missing?: UpcomingGame[];
   selected: string | null;
   onSelect: (id: string) => void;
   season: string;
@@ -121,7 +124,9 @@ interface Props {
   phone?: boolean;
 }
 
-export function GameList({ games, upcoming = [], selected, onSelect, season, onCollapse, matchupHref, phone = false }: Props) {
+const NONE: UpcomingGame[] = [];
+
+export function GameList({ games, upcoming = [], missing = NONE, selected, onSelect, season, onCollapse, matchupHref, phone = false }: Props) {
   const [q, setQ] = useState('');
   const scroller = useRef<HTMLDivElement>(null);
   // Drag the right border to resize (narrower only); remembered; double-click or ↺ restores the default width.
@@ -136,6 +141,11 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
     const s = q.trim().toLowerCase();
     return newestFirst(s ? upcoming.filter((g) => g.opp && (g.opp.toLowerCase().includes(s) || teamName(g.opp).toLowerCase().includes(s))) : upcoming);
   }, [upcoming, q]);
+  /** The played games as drawn: those with data and, in their place by date, those without yet. */
+  const rows = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    return newestFirst<ListGame | UpcomingGame>([...shown, ...missing.filter((g) => !s || g.opp.toLowerCase().includes(s) || teamName(g.opp).toLowerCase().includes(s))]);
+  }, [shown, missing, q]);
   // The tag columns some game of the list fills (an empty one is not drawn).
   const cols = useMemo(() => {
     const has = new Set<TagCol>();
@@ -163,7 +173,7 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
   useLayoutEffect(() => {
     const t = table.current;
     // Nothing to measure yet (games still loading, or a filter with no match): keep the last fit.
-    if (!t || !(shown.length + next.length)) return;
+    if (!t || !(rows.length + next.length)) return;
     const w = allCols.map(() => 0);
     const r = document.createRange();
     for (const tr of t.tBodies[0]?.rows ?? [])
@@ -174,7 +184,7 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
         if (x > 0) w[i] = Math.max(w[i]!, x + CELL_PAD);
       });
     // A measurement can only come out short (clipped text), never long: for the same rows, widths only grow.
-    const key = `${allCols.join()}|${shown.map((g) => g.id).join()}|${next.map((g) => g.id).join()}`;
+    const key = `${allCols.join()}|${rows.map((g) => g.id).join()}|${next.map((g) => g.id).join()}`;
     const prev = measured.current?.key === key ? measured.current.w : null;
     const ws = w.map((x, i) => Math.max(x, prev?.[i] ?? 0));
     measured.current = { key, w: ws };
@@ -216,12 +226,12 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
     if (!box || !row) return;
     const head = box.querySelector('thead')?.getBoundingClientRect().height ?? 0;
     const bottom = row.offsetTop + row.offsetHeight;
-    // The latest game: show the upcoming games above it too (as far as they fit with the selected row in view).
-    const firstUp = box.querySelector<HTMLElement>('tr.gl-upcoming');
+    // The latest game: show the rows above it too (upcoming, not loaded yet), as far as they fit with it in view.
+    const firstUp = box.querySelector<HTMLElement>('tbody tr');
     const top = selected === shown[0]?.id && firstUp ? Math.max(firstUp.offsetTop - head, bottom - box.clientHeight) : row.offsetTop - head;
     if (top < box.scrollTop) box.scrollTop = top;
     else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight;
-  }, [selected, shown, next]);
+  }, [selected, shown, rows, next]);
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
     e.preventDefault();
@@ -359,7 +369,29 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
                 {tagCells(g)}
               </tr>
             ))}
-            {shown.map((g) => {
+            {rows.map((g) => {
+              if (!('us' in g))
+                return (
+                  <tr key={g.id} className="gl-missing" data-testid="missing-row" data-id={g.id} data-opp={g.opp}>
+                    <td className="gl-c1">{listDate(g.date)}</td>
+                    <td className="gl-team gl-tm">
+                      <TeamLogo teamId={g.teamId} tri={g.team} />
+                      <TeamLink team={g.team} season={season}>
+                        {g.team}
+                      </TeamLink>
+                    </td>
+                    <td className="muted gl-at">{g.home ? 'vs' : '@'}</td>
+                    <td className="gl-team gl-opp">
+                      <TeamLogo teamId={g.oppId} tri={g.opp} />
+                      <TeamLink team={g.opp} season={season}>
+                        {g.opp}
+                      </TeamLink>
+                    </td>
+                    <td className="gl-missing-text" colSpan={1 + cols.length}>
+                      <span className="not-loaded">{NOT_LOADED}</span>
+                    </td>
+                  </tr>
+                );
               const won = g.us > g.them;
               return (
                 <tr
@@ -411,7 +443,7 @@ export function GameList({ games, upcoming = [], selected, onSelect, season, onC
                 </tr>
               );
             })}
-            {!shown.length && !next.length && (
+            {!rows.length && !next.length && (
               <tr>
                 <td colSpan={allCols.length} className="muted gl-empty">
                   No games against “{q}”.

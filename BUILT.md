@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-24
+- RK-47 — A game that was played but is not loaded yet says so (v0.29.0)
+  On your own copy, a played game that is still missing from the numbers now says "Game played, data not available yet" in the games lists, the averages, the "Next game" box and on Home.
+
 ## 2026-12-23
 - RK-46 — Player page: back-to-back and 3-in-4 marks on each game (v0.28.0)
   On your own copy, every game row on a player's page shows if the team was on a back-to-back, in a busy stretch like 3 games in 4 nights, or had a long rest (2 days or more).

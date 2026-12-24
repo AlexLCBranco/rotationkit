@@ -10,6 +10,7 @@ import { ScheduleChips } from './ScheduleChips.tsx';
 import { useAsync, useElementWidth } from '../app/hooks.ts';
 import { usePhone } from '../app/phone.ts';
 import { playerSideWidth } from '../domain/sideColumn.ts';
+import { newestFirst } from '../app/listOrder.ts';
 import { NextGameBox, PlayerGameTable } from './SideColumn.tsx';
 import { formatMin, shortDate, USG_TITLE } from '../app/labels.ts';
 import { formatUsg, usagePart, usageRate } from '../domain/usage.ts';
@@ -23,7 +24,7 @@ import { Filters } from './Filters.tsx';
 import { PageRows, Row, SeasonChips, SetChips } from './PageRows.tsx';
 import { withSet } from '../domain/patterns.ts';
 import { describeStint, StintBars } from './Stints.tsx';
-import { rosterOf, SelectionSummary, withoutWW } from './TeamView.tsx';
+import { NotInNumbers, rosterOf, SelectionSummary, withoutWW } from './TeamView.tsx';
 import { BroadcastTags, GameBadge } from './GameBadge.tsx';
 import { quarterStats } from '../domain/gameChart.ts';
 import { minutesTrend, sitCells, sitPattern, type Selection } from '../domain/patterns.ts';
@@ -31,7 +32,7 @@ import { gameMarks, missedTag, type GameMark } from '../domain/missedGames.ts';
 import { GameSquares, MissedBadge, SquaresLegend } from './GameSquares.tsx';
 import { seasonOf } from '../domain/season.ts';
 import { inSet } from '../domain/gameSet.ts';
-import type { Game } from '../domain/types.ts';
+import type { Game, ScheduleEntry } from '../domain/types.ts';
 import { MinutesTrend } from './MinutesTrend.tsx';
 import { oneDecimal, playerAverages, playerLogRows, STAT_TITLES } from '../domain/playerLine.ts';
 import { dnpLabel, type DnpLabel } from '../app/dnp.ts';
@@ -48,6 +49,9 @@ import { playerCopyTitle } from '../domain/copyTitle.ts';
 import { SitBoxes, SitKey } from './SitCells.tsx';
 import { BoxScoreButton } from './GameLinks.tsx';
 import { IS_PRIVATE } from '../app/site.ts';
+import { missingGames } from '../app/notLoaded.ts';
+import { missingFrom, NOT_LOADED } from '../domain/notLoaded.ts';
+import { withTeamByRule } from '../domain/availability.ts';
 
 interface Props {
   seasons: string[];
@@ -61,8 +65,13 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
   const data = useAsync(async () => {
     const [games, schedule] = await Promise.all([loadTeamGames(season, team), loadSchedule(season).catch(() => [])]);
     // RK-21: missed games are shown (squares, thin rows), so the appearance index is always loaded.
-    return { games, idx: await appearanceIndex(season, games), rest: restForTeam(schedule, team), tags: scheduleTags(schedule, team), sched: new Map(schedule.map((e) => [e.id, e])), schedule, played: new Set(games.map((g) => g.id)) };
-  }, [season, team]);
+    const played = new Set(games.map((g) => g.id));
+    // RK-47: only while he is with the team (a player traded away has no missing games here).
+    const noData = missingGames(schedule, played, team);
+    const apps = noData.length ? (await loadSeasonAppearances(season)).get(player) : undefined;
+    const his = noData.filter((e) => withTeamByRule(apps, e, team));
+    return { games, missing: noData, his, idx: await appearanceIndex(season, games), rest: restForTeam(schedule, team), tags: scheduleTags(schedule, team), sched: new Map(schedule.map((e) => [e.id, e])), schedule, played };
+  }, [season, team, player]);
   // His teams this season (season-wide appearances, as the with/without rule uses): a traded player gets a switch.
   const teams = useAsync(async () => teamsOf(await loadSeasonAppearances(season), player), [season, player]);
   const links = useLinkContext();
@@ -103,16 +112,19 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
     const outRows = new Map(marks.filter((m) => m.status === 'out').map((m) => [m.game.id, m]));
     // RK-39: his averages over the selection's games he played (follows every filter).
     const avg = playerAverages(sel.games, player, team);
-    return { ...roster, sel, rows, missed, periods, trend, avg, fullQ4, rr, marks, tag, outRows, sit: sitCells(sitPattern(sel, player)), fullName: anyName ?? String(player) };
+    const noData = missingFrom(sel, data.value.his, rest);
+    return { ...roster, sel, rows, noData, missed, periods, trend, avg, fullQ4, rr, marks, tag, outRows, sit: sitCells(sitPattern(sel, player)), fullName: anyName ?? String(player) };
   }, [data, season, team, player, route.filters]);
 
   const total = c ? periodEnd(c.periods) : 2880;
   // His list, newest first: games he is in the box score for, plus thin "out" rows for the games he missed.
   type Row = NonNullable<typeof c>['rows'][number];
-  type ListRow = Row | { out: GameMark };
+  type ListRow = Row | { out: GameMark } | { noData: ScheduleEntry };
   const listRows = (games: Game[], rows: Row[]): ListRow[] => {
     const byId = new Map(rows.map((r) => [r.gameId, r]));
-    return [...games].reverse().flatMap((g): ListRow[] => {
+    // RK-47: a played game with no data yet keeps its place by date
+    return newestFirst<Game | ScheduleEntry>([...games, ...c!.noData]).flatMap((g): ListRow[] => {
+      if (!('players' in g)) return [{ noData: g }];
       const r = byId.get(g.id);
       if (r) return [r];
       const out = c!.outRows.get(g.id);
@@ -167,7 +179,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
     />
   );
   const nextBox = sideW !== null && data.status === 'ok' && (
-    <NextGameBox wide={IS_PRIVATE} games={data.value.games} schedule={data.value.schedule} played={data.value.played} team={team} season={season} filters={route.filters} nav={nav} />
+    <NextGameBox wide={IS_PRIVATE} missing={data.value.missing} games={data.value.games} schedule={data.value.schedule} played={data.value.played} team={team} season={season} filters={route.filters} nav={nav} />
   );
   const body = (
     <>
@@ -194,7 +206,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
       {data.status === 'error' && <p className="error">Could not load games: {data.error}</p>}
       {c && (
         <>
-          <SelectionSummary sel={c.sel} names={c.names} seasons={seasons} onSwitchSeason={(s) => go({ season: s })} onClearWW={() => go({ filters: withoutWW(route.filters) })} />
+          <SelectionSummary sel={c.sel} missing={c.noData.length} names={c.names} seasons={seasons} onSwitchSeason={(s) => go({ season: s })} onClearWW={() => go({ filters: withoutWW(route.filters) })} />
           <div className="sit-line" data-testid="sit-line">
             <strong>First change (usual clock):</strong>
             <SitBoxes cells={c.sit} />
@@ -257,7 +269,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
               />
             )}
           </div>
-          {c.rows.length === 0 && c.outRows.size === 0 ? (
+          {c.rows.length === 0 && c.outRows.size === 0 && c.noData.length === 0 ? (
             <p className="muted">He has no games in this selection.</p>
           ) : (
             <>
@@ -268,6 +280,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
                   Average · {c.avg.games} game{c.avg.games === 1 ? '' : 's'} played:
                 </strong>{' '}
                 {formatMin(c.avg.min)} min · {oneDecimal(c.avg.pts)} pts · {oneDecimal(c.avg.reb)} reb · {oneDecimal(c.avg.ast)} ast
+                <NotInNumbers n={c.noData.length} />
               </p>
             )}
             <div className={`grid player-grid${IS_PRIVATE ? ' big-bars' : ''}`} data-testid="player-grid">
@@ -282,7 +295,9 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
                   {k}
                 </div>
               ))}
-              {listRows(c.sel.games, c.rows).map((r) => 'out' in r ? (
+              {listRows(c.sel.games, c.rows).map((r) => 'noData' in r ? (
+                <NoDataRow key={r.noData.id} e={r.noData} tags={data.status === 'ok' ? data.value.tags.get(r.noData.id) : undefined} team={team} opp={opp} />
+              ) : 'out' in r ? (
                 <OutRow key={r.out.game.id} m={r.out} tags={data.status === 'ok' ? data.value.tags.get(r.out.game.id) : undefined} team={team} season={season} filters={route.filters} nav={nav} opp={opp} />
               ) : (
                 <div
@@ -357,6 +372,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
               <strong>Averages over {c.avg.games} game{c.avg.games === 1 ? '' : 's'} played:</strong> <span title="Minutes per game he played">{formatMin(c.avg.min)} min</span> ·{' '}
               <span title="Points per game" data-testid="avg-pts">{oneDecimal(c.avg.pts)} pts</span> · <span title="Rebounds per game (missed shots he caught)">{oneDecimal(c.avg.reb)} reb</span> ·{' '}
               <span title="Assists per game (passes that led straight to a basket)">{oneDecimal(c.avg.ast)} ast</span>
+              <NotInNumbers n={c.noData.length} />
             </p>
           )}
           <MinutesTrend {...c.trend} />
@@ -530,6 +546,22 @@ function RowMarks({ tags }: { tags: ScheduleTags | undefined }) {
     >
       <ScheduleChips tags={tags} rest="long" />
     </span>
+  );
+}
+
+/** RK-47: a played game with no data yet: says so in place of the bars; there is nothing to open. */
+function NoDataRow({ e, tags, team, opp }: { e: ScheduleEntry; tags: ScheduleTags | undefined; team: string; opp: (tri: string) => React.ReactNode }) {
+  const home = e.home === team;
+  return (
+    <div className="row no-data-row" data-testid="missing-row" data-id={e.id}>
+      <span className="name">
+        <span className="pv-when">
+          {shortDate(e.date)} {home ? 'vs' : '@'} {opp(home ? e.away : e.home)}
+        </span>
+        <RowMarks tags={tags} />
+      </span>
+      <div className="no-data-text not-loaded">{NOT_LOADED}</div>
+    </div>
   );
 }
 

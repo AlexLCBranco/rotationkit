@@ -4,6 +4,8 @@ import { useEffect } from 'react';
 import { loadIndex, loadSchedule } from '../app/data.ts';
 import { useAsync } from '../app/hooks.ts';
 import { longDate } from '../app/labels.ts';
+import { missingGames } from '../app/notLoaded.ts';
+import { NOT_LOADED } from '../domain/notLoaded.ts';
 import type { Nav } from '../app/route.ts';
 import { teamName } from '../app/teams.ts';
 import { SITE_NAME } from '../app/site.ts';
@@ -45,7 +47,9 @@ export function DeepLink({ id, seasons, nav }: { id: string; seasons: string[]; 
             {entry.label ? <span className="muted"> · {entry.label}</span> : null}
             <br />
             <span className="muted">
-              {entry.status === 'final'
+              {missingGames([entry], new Set()).length
+                ? `${NOT_LOADED}.`
+                : entry.status === 'final'
                 ? 'The game is final; its rotation data has not been added yet.'
                 : entry.status === 'live'
                   ? 'The game is in progress. Rotation data is added after it ends.'

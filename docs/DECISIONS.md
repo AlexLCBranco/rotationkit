@@ -512,3 +512,6 @@ Scripts route through `HTTPS_PROXY` automatically when it is set (cloud session)
   them stays 12 px: at 14 px fewer minutes would fit inside the narrow bars.
 - 2026-12-23 (RK-46): the player rows show rest only when it is long ("2d+"), not "0d" / "1d" as the team's list does:
   the item asks for long rest and an empty column on a game with no mark.
+- 2026-12-24 (RK-47): Home's first day may be a day with only played, not loaded games: else "Latest games" would show the
+  day before without a word. `schedule.json` does not keep the feed's `postponedStatus`, so a postponed game whose old
+  start time stays in the feed would be called played.

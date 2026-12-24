@@ -36,6 +36,8 @@ import { inSet } from '../domain/gameSet.ts';
 import { chartLayout, squaresWidth } from '../domain/chartLayout.ts';
 import { usePhone, useWide } from '../app/phone.ts';
 import { sideColumnWidth } from '../domain/sideColumn.ts';
+import { missingGames } from '../app/notLoaded.ts';
+import { missingFrom, notInNumbers } from '../domain/notLoaded.ts';
 import { LastFiveGames, LastGameCard, NextGameBox } from './SideColumn.tsx';
 
 type PlayerAvail = { marks: GameMark[]; tag: MissedTag | null };
@@ -66,14 +68,30 @@ export function rosterOf(games: Game[], team: string) {
   return { names, teammates };
 }
 
+/** RK-47: " · 1 played game not in these numbers yet", after a line of averages. */
+export function NotInNumbers({ n }: { n: number }) {
+  if (!n) return null;
+  return (
+    <>
+      {' '}
+      <span className="not-loaded" data-testid="not-in-numbers">
+        · {notInNumbers(n)}
+      </span>
+    </>
+  );
+}
+
 export function SelectionSummary({
   sel,
+  missing = 0,
   names,
   seasons,
   onSwitchSeason,
   onClearWW,
 }: {
   sel: Selection;
+  /** RK-47: played games of this selection with no data yet. */
+  missing?: number;
   names: Map<number, string>;
   seasons: string[];
   onSwitchSeason: (s: string) => void;
@@ -100,6 +118,7 @@ export function SelectionSummary({
     <div className="summary">
       <p className="label" data-testid="selection-label">
         <strong>{describeSelection(sel, names)}</strong> <span className="based">· {basedOn(n, sel.filters.set)}</span>
+        <NotInNumbers n={missing} />
       </p>
       {mode && !ww && (
         <p className="groups" data-testid="ww-groups">
@@ -260,7 +279,8 @@ function TeamBlock({
     const [games, schedule] = await Promise.all([loadTeamGames(season, team), loadSchedule(season).catch(() => [])]);
     // RK-21: every view shows which games each player missed, so the appearance index is always loaded.
     const idx = await appearanceIndex(season, games);
-    return { games, idx, rest: restForTeam(schedule, team), schedule, played: new Set(games.map((g) => g.id)) };
+    const played = new Set(games.map((g) => g.id));
+    return { games, idx, rest: restForTeam(schedule, team), schedule, played, missing: missingGames(schedule, played, team) };
   }, [season, team]);
   const [hover, setHover] = useState<{ player: number; bucket: number; x: number; y: number } | null>(null);
   const [view, setView] = useState<'typical' | 'heat' | 'games'>('typical');
@@ -439,14 +459,14 @@ function TeamBlock({
           side={
             data.status === 'ok' && (
               <>
-                <NextGameBox games={data.value.games} schedule={data.value.schedule} played={data.value.played} team={team} season={season} filters={filters} nav={nav} />
-                <LastGameCard games={data.value.games} team={team} season={season} filters={filters} nav={nav} />
+                <NextGameBox missing={data.value.missing} games={data.value.games} schedule={data.value.schedule} played={data.value.played} team={team} season={season} filters={filters} nav={nav} />
+                <LastGameCard missing={data.value.missing} games={data.value.games} team={team} season={season} filters={filters} nav={nav} />
                 <LastFiveGames games={data.value.games} team={team} season={season} filters={filters} nav={nav} player={picked} name={pickedName} pinned={pinned !== null} />
               </>
             )
           }
         >
-          <SelectionSummary sel={computed.sel} names={computed.names} seasons={seasons} onSwitchSeason={(s) => go({ season: s })} onClearWW={() => go({ filters: withoutWW(filters) })} />
+          <SelectionSummary sel={computed.sel} missing={data.status === 'ok' ? missingFrom(computed.sel, data.value.missing, data.value.rest).length : 0} names={computed.names} seasons={seasons} onSwitchSeason={(s) => go({ season: s })} onClearWW={() => go({ filters: withoutWW(filters) })} />
           {wwNote && <p className="muted">{wwNote}</p>}
           {computed.tp.players.length > 0 && (
             <div className="view-line">
