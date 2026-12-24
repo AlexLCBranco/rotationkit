@@ -3,7 +3,8 @@
 // the icon again. Tagged data-capture-exclude, so it is never in a picture. Not drawn where the browser can't copy
 // pictures (some phones).
 
-import { useState, type MouseEvent } from 'react';
+import { useState, type MouseEvent, type ReactNode } from 'react';
+import { IN_KIT } from '../app/kit.ts';
 import { GAUNTLET_DAY_TYPE, gauntletDayText } from '../domain/gauntletDay.ts';
 import { canCopyImages, copyElement } from './copyAsImage.ts';
 
@@ -23,7 +24,10 @@ export interface CopyButtonProps {
   className?: string;
 }
 
-export function CopyButton({ label, of, title, day, testId = 'copy', className = '' }: CopyButtonProps) {
+/** RK-48: no copy buttons on the whiteboard's widgets. */
+export const CopyButton: (p: CopyButtonProps) => ReactNode = IN_KIT ? () => null : CopyButtonOnSite;
+
+function CopyButtonOnSite({ label, of, title, day, testId = 'copy', className = '' }: CopyButtonProps) {
   const [state, setState] = useState<'idle' | 'busy' | 'copied' | 'error'>('idle');
   if (!canCopyImages()) return null;
   async function onClick(e: MouseEvent<HTMLButtonElement>) {

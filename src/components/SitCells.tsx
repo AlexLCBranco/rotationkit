@@ -2,7 +2,11 @@
 // and / or "in 8:10" (first time he comes in), one per line; "—" when nothing was seen in 3+ games. Hover (tap on a
 // phone, TapTips) gives the full sentence with the count. Same numbers as `sitPattern`.
 
-import type { SitCell } from '../domain/patterns.ts';
+import { sitCells, sitPattern, type QuarterAverages, type Selection, type SitCell } from '../domain/patterns.ts';
+import { PlayerName } from './PlayerName.tsx';
+
+/** Every player's four boxes over a selection. */
+export const sitOf = (sel: Selection, players: readonly { id: number }[]) => new Map(players.map((p) => [p.id, sitCells(sitPattern(sel, p.id))]));
 
 function Lines({ cell }: { cell: SitCell }) {
   if (!cell.lines.length) return <span className="muted">—</span>;
@@ -27,6 +31,58 @@ export function SitTds({ cells }: { cells: SitCell[] }) {
         </td>
       ))}
     </>
+  );
+}
+
+/** Their four headings. */
+export function SitHeads() {
+  return (
+    <>
+      {['Q1', 'Q2', 'Q3', 'Q4'].map((q, i) => (
+        <th key={q} className={`sit-head${i === 0 ? ' qgroup-start' : ''}`}>
+          {q}
+        </th>
+      ))}
+    </>
+  );
+}
+
+/** RK-48: only the first changes of a team's players, in the order of the "Minutes & fouls" table (most minutes first). */
+export function FirstChangeTable({ sel, qa, names }: { sel: Selection; qa: QuarterAverages[]; names: Map<number, string> }) {
+  const sit = sitOf(sel, qa);
+  return (
+    <>
+      <table className="tbl" data-testid="first-change-table">
+        <thead>
+          <tr>
+            <th className="name-col">Player</th>
+            <SitHeads />
+          </tr>
+        </thead>
+        <tbody>
+          {qa.map((p) => (
+            <tr key={p.id} data-testid="first-change-row" data-player={p.id}>
+              <td className="name-cell">
+                <PlayerName id={p.id} name={p.name} short={names.get(p.id) ?? p.name} team={sel.team} season={sel.season} />
+              </td>
+              <SitTds cells={sit.get(p.id)!} />
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <SitKey cells={qa.flatMap((p) => sit.get(p.id)!)} />
+    </>
+  );
+}
+
+/** The player page's line: the four boxes and the sentence that explains them. */
+export function SitLine({ cells }: { cells: SitCell[] }) {
+  return (
+    <div className="sit-line" data-testid="sit-line">
+      <strong>First change (usual clock):</strong>
+      <SitBoxes cells={cells} />
+      <SitKey cells={cells} />
+    </div>
   );
 }
 

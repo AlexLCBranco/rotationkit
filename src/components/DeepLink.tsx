@@ -25,6 +25,16 @@ async function resolve(id: string, seasons: string[]): Promise<Resolution> {
   return entry ? { found: false, entry } : { found: false };
 }
 
+/** Why a game on the schedule has no rotation chart (yet), in one sentence. Also the whiteboard's game widget (RK-48). */
+export const whyNoData = (entry: ScheduleEntry): string =>
+  missingGames([entry], new Set()).length
+    ? `${NOT_LOADED}.`
+    : entry.status === 'final'
+      ? 'The game is final; its rotation data has not been added yet.'
+      : entry.status === 'live'
+        ? 'The game is in progress. Rotation data is added after it ends.'
+        : 'The game has not been played yet.';
+
 export function DeepLink({ id, seasons, nav }: { id: string; seasons: string[]; nav: Nav }) {
   const r = useAsync(() => resolve(id, seasons), [id]);
   useEffect(() => {
@@ -47,13 +57,7 @@ export function DeepLink({ id, seasons, nav }: { id: string; seasons: string[]; 
             {entry.label ? <span className="muted"> · {entry.label}</span> : null}
             <br />
             <span className="muted">
-              {missingGames([entry], new Set()).length
-                ? `${NOT_LOADED}.`
-                : entry.status === 'final'
-                ? 'The game is final; its rotation data has not been added yet.'
-                : entry.status === 'live'
-                  ? 'The game is in progress. Rotation data is added after it ends.'
-                  : 'The game has not been played yet.'}
+              {whyNoData(entry)}
             </span>
           </p>
         ) : (

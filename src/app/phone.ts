@@ -1,18 +1,20 @@
 // Phone layout (RK-4): one breakpoint for the whole app. Must match the `max-width: 767px` media queries in styles.css.
 
 import { useEffect, useState } from 'react';
+import { IN_KIT } from './kit.ts';
 
 export const PHONE_MAX_PX = 767;
 export const PHONE_QUERY = `(max-width: ${PHONE_MAX_PX}px)`;
 
-const matches = () => typeof matchMedia === 'function' && matchMedia(PHONE_QUERY).matches;
+// RK-48: a widget on the whiteboard always has the computer layout; the whiteboard makes it smaller or larger itself.
+const matches = () => !IN_KIT && typeof matchMedia === 'function' && matchMedia(PHONE_QUERY).matches;
 
 /** True below 768 px wide; follows window resizes and rotation. */
 export function usePhone(): boolean {
   const [phone, setPhone] = useState(matches);
   useEffect(() => {
     const m = matchMedia(PHONE_QUERY);
-    const on = () => setPhone(m.matches);
+    const on = () => setPhone(matches());
     on();
     m.addEventListener('change', on);
     return () => m.removeEventListener('change', on);

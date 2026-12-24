@@ -1,0 +1,6 @@
+/* RK-48: only the whiteboard's kit has these, after the site's own rules (scripts/build-rotakit.ts puts everything under .rotakit). */
+.rotakit-in { padding: 12px 16px 14px; }
+/* the pop-ups' layer: over the whole whiteboard, taking no room and catching no clicks itself */
+.rotakit.rotakit-pops { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 100000; }
+/* (the reset takes the picture's own width and height off) */
+.tif-sq img { width: 16px; height: 16px; }

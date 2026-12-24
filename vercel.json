@@ -1,6 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "git": { "deploymentEnabled": { "main": false } },
+  "git": {
+    "deploymentEnabled": {
+      "main": false
+    }
+  },
   "framework": "vite",
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
@@ -12,6 +16,72 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=300, stale-while-revalidate=86400"
+        },
+        {
+          "key": "Vary",
+          "value": "Origin"
+        }
+      ]
+    },
+    {
+      "source": "/rotakit/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        },
+        {
+          "key": "Vary",
+          "value": "Origin"
+        }
+      ]
+    },
+    {
+      "source": "/rotakit/manifest.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/data/(.*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "origin",
+          "value": "https://gauntlet-home.vercel.app"
+        },
+        {
+          "type": "host",
+          "value": "rotationkit.vercel.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "https://gauntlet-home.vercel.app"
+        }
+      ]
+    },
+    {
+      "source": "/rotakit/(.*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "origin",
+          "value": "https://gauntlet-home.vercel.app"
+        },
+        {
+          "type": "host",
+          "value": "rotationkit.vercel.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "https://gauntlet-home.vercel.app"
         }
       ]
     }
@@ -19,7 +89,7 @@
   "cleanUrls": true,
   "rewrites": [
     {
-      "source": "/((?!data/|assets/).*)",
+      "source": "/((?!data/|assets/|rotakit/).*)",
       "destination": "/"
     }
   ]

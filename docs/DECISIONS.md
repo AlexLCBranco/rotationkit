@@ -515,3 +515,7 @@ Scripts route through `HTTPS_PROXY` automatically when it is set (cloud session)
 - 2026-12-24 (RK-47): Home's first day may be a day with only played, not loaded games: else "Latest games" would show the
   day before without a word. `schedule.json` does not keep the feed's `postponedStatus`, so a postponed game whose old
   start time stays in the feed would be called played.
+- 2026-12-24 (RK-48): the whiteboard's kit is built from the site's own `styles.css` cut down to the classes its js names,
+  not from a second stylesheet, so a restyle here reaches it by itself; a test compares each widget with the page, element
+  by element. The kit adds two things its spec does not name, because gauntlet GT-124 needs them: `refreshData` and the
+  `data-state` mark. The headers name the private address, so a public copy of this repo answers no other site.

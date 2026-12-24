@@ -6,6 +6,8 @@
 // the screen is narrower than the minimum scale.
 
 import { usePhone, useTapOutside } from '../app/phone.ts';
+import { createPortal } from 'react-dom';
+import { drawnScale, IN_KIT, POP_EVENTS, popRoot, sizePop } from '../app/kit.ts';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { formatMin, signed } from '../app/labels.ts';
 import { dnpLabel } from '../app/dnp.ts';
@@ -138,6 +140,12 @@ interface Props {
   hint?: React.ReactNode;
 }
 
+/** The width at which the whole game shows with no sideways scrolling (computer layout). */
+export const wholeChartWidth = (g: Game) => nameColWidth(g.players.map((p) => p.name), 15) + timelineWidth(g.periods, 0) + COLS.desktop.pf;
+
+/** The card lies in the chart; on the whiteboard, whose items are scaled, on a layer above them (RK-48). */
+const place = (card: React.ReactNode) => (IN_KIT ? createPortal(card, popRoot()) : card);
+
 export function GameChart({ g, trouble, cursor, setCursor, names, segments, readout, usual = null, compact = false, first = null, hint = null }: Props) {
   const phone = usePhone();
   // RK-28: on a computer the name column fits the longest name of the game (no "…"); a phone wraps names instead.
@@ -161,7 +169,7 @@ export function GameChart({ g, trouble, cursor, setCursor, names, segments, read
     item.current = null;
   }, [g.id]);
 
-  const local = (clientX: number) => clientX - contentRef.current!.getBoundingClientRect().left;
+  const local = (clientX: number) => (clientX - contentRef.current!.getBoundingClientRect().left) / drawnScale(contentRef.current);
   const tAt = (x: number) => {
     const tx = x - cols.left;
     return tx < 0 || tx > W ? null : Math.max(0, Math.min(total, tx / k));
@@ -203,7 +211,7 @@ export function GameChart({ g, trouble, cursor, setCursor, names, segments, read
     const el = tipRef.current;
     if (!el || !tip) return;
     const m = 8;
-    const { width: w, height: h } = el.getBoundingClientRect();
+    const { width: w, height: h } = sizePop(el, contentRef.current);
     let left = tip.x + 14;
     if (left + w > innerWidth - m) left = tip.x - w - 14;
     left = Math.max(m, Math.min(left, innerWidth - w - m));
@@ -302,8 +310,9 @@ export function GameChart({ g, trouble, cursor, setCursor, names, segments, read
             </span>
           </div>
         )}
-        {tip && (
+        {tip && place(
           <div
+            {...POP_EVENTS}
             className={`gc-tip at-viewport${tip.content.kind === 'player' ? ' rd' : ''}`}
             ref={tipRef}
             data-capture-exclude="true"
@@ -326,7 +335,7 @@ export function GameChart({ g, trouble, cursor, setCursor, names, segments, read
                 })()}
               />
             ) : null}
-          </div>
+          </div>,
         )}
       </div>
     </div>

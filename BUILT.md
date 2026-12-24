@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-24
+- RK-48 — A widget kit for the whiteboard: player bars, one game's chart, a team's first changes (v0.30.0)
+  Nothing changes on the site itself: it now offers three of its views as live widgets that the gauntlet whiteboard can show instead of pasted screenshots.
 - RK-47 — A game that was played but is not loaded yet says so (v0.29.0)
   On your own copy, a played game that is still missing from the numbers now says "Game played, data not available yet" in the games lists, the averages, the "Next game" box and on Home.
 

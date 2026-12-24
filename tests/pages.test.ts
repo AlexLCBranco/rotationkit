@@ -135,6 +135,6 @@ describe('generated pages', () => {
   it('host config: clean addresses, one catch-all pattern (no entry per page)', () => {
     const v = JSON.parse(readFileSync('vercel.json', 'utf8')) as { cleanUrls: boolean; rewrites: { source: string; destination: string }[] };
     expect(v.cleanUrls).toBe(true);
-    expect(v.rewrites).toEqual([{ source: '/((?!data/|assets/).*)', destination: '/' }]);
+    expect(v.rewrites).toEqual([{ source: '/((?!data/|assets/|rotakit/).*)', destination: '/' }]);
   });
 });

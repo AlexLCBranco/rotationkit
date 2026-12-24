@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { PAGE_LINK, POP_EVENTS, popRoot, sizePop } from '../app/kit.ts';
 import { loadIndex } from '../app/data.ts';
 import { format } from '../app/route.ts';
 import { teamName } from '../app/teams.ts';
@@ -87,9 +88,9 @@ function StretchChip({ m, sets }: { m: MergedThreeInFour; sets: number }) {
     const c = chip.current;
     if (!open || !el || !c) return;
     const r = c.getBoundingClientRect();
-    const w = el.offsetWidth;
+    const { width: w, height: h } = sizePop(el, c);
     el.style.left = `${Math.max(8, Math.min(r.left + r.width / 2 - w / 2, document.documentElement.clientWidth - w - 8))}px`;
-    const above = r.top - el.offsetHeight - 6;
+    const above = r.top - h - 6;
     el.style.top = `${above >= 4 ? above : r.bottom + 6}px`;
   });
   useEffect(() => {
@@ -136,7 +137,7 @@ function StretchChip({ m, sets }: { m: MergedThreeInFour; sets: number }) {
       </span>
       {open &&
         createPortal(
-          <div ref={pop} className="tif-pop" role="tooltip" data-testid="tif-pop" onMouseEnter={keep} onMouseLeave={later}>
+          <div ref={pop} className="tif-pop" {...POP_EVENTS} role="tooltip" data-testid="tif-pop" onMouseEnter={keep} onMouseLeave={later}>
             {text}
             <div className="tif-days" data-testid="tip-days">
               {days.map(({ date, kind, game }, i) => {
@@ -162,6 +163,7 @@ function StretchChip({ m, sets }: { m: MergedThreeInFour; sets: number }) {
                         return played ? (
                           <a
                             className={`tif-sq tif-${result}`}
+                            {...PAGE_LINK}
                             data-result={result}
                             href={format({ view: 'game', game: game.id, team: us, season: seasonOf(game.id), filters })}
                             title={`${words}. Open this game's rotations`}
@@ -190,7 +192,7 @@ function StretchChip({ m, sets }: { m: MergedThreeInFour; sets: number }) {
               })}
             </div>
           </div>,
-          document.body,
+          popRoot(),
         )}
     </>
   );

@@ -6,19 +6,7 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-### RK-48 — A widget kit for the whiteboard: player bars, one game's chart, a team's first changes
-**In short:** Nothing changes on the site itself: it starts offering three of its views as live widgets that the gauntlet whiteboard can show instead of pasted screenshots.
-**Batch:** C
-**Sites:** private only
-**Why (owner, 2026-12-24):** "there should be rotationkit widgets in the gauntlet somehow im currrently having to paste dead screenshots". Asked which views, he said "ok to all 3": a player's rotation bars over his last games, one game's rotation chart with both teams, and a team's "First change (usual clock)" boxes.
-**Read in the code (Claude chat):** the three views exist as components (`PlayerView.tsx` with `Stints.tsx`, `GameChart.tsx` / `GameView.tsx`, the first-change boxes in `TeamView.tsx` / `PlayerView.tsx`); "Copy as image" (RK-36) is what he pastes today. The gauntlet loads calendarkit's Slate and bettracker's cards as kits at run time: a `manifest.json` = `{ api, version, js, css }`, the kit using the host page's React, every style under one class (gauntlet `src/slate/kit.ts`, `src/bets/betKit.ts`; bettracker `scripts/build-betkit.ts`). This site is not served under gauntlet-home, so its files are another origin for the whiteboard.
-**What:** A kit ("rotakit") built with the site, by the same contract as bettracker's betkit: `manifest.json` with its own API number, one js and one css file whose names change with their content, React taken from the host (`globalThis.__rotakitHost`), every rule under `.rotakit`, and a size budget held by a test. It exports three components, each drawing with the site's own code so a redesign here reaches the whiteboard with this site's deploy:
-1. `PlayerBars`: a player and a range (last 5, last 10, season; the page's home/away, rest and "hide blowout time" filters as options): his games as the rotation bars with minutes, points, rebounds and assists per game and the average line, as on his page.
-2. `GameChart`: one game by its id: both teams' rotation chart with the score line, as on the game's page.
-3. `FirstChange`: a team or a player and a range: the four quarter boxes ("sits 5:50 / in 4:20") with the sentence that explains them.
-Hover and tap readouts work inside the widget as on the site, sized to the widget. A click on a name or a game opens that page on Hoop Rotations in a new tab. A game that was played but is not loaded says so (RK-47's line). The kit also gives the whiteboard what its pickers need: a player search, a team's list of played games, and the 30 teams. The kit files and the data files it reads answer the whiteboard's origin (https://gauntlet-home.vercel.app) with the header that lets another site read them, and no other origin; nothing is fetched until a widget is on a page. Private build only: the public build makes no kit and has none of these files (`IS_PRIVATE`), and `SITES.md` says so in the same commit.
-**Tests:** unit: the manifest's shape, the size budget, each component drawn from a fixture and equal to the site's own view of the same data. e2e: a bare test page that loads the kit the way the whiteboard does and shows the three widgets with a hover readout; the public build has no kit folder; the header is there for the gauntlet's origin and absent for another.
-**Estimate:** build ~120 min · suite ~10 min
+_(empty)_
 
 ## Held (needs the owner's "go"; never built from "build the backlog")
 

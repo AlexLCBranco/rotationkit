@@ -8,6 +8,7 @@ Public: not live yet
 - On a player's page, the big rotation bars: twice as tall and as wide as the page, with "Next game" beside his name and his averages right above the bars
 - On a player's page, small marks on each game row: back-to-back, 3 games in 4 nights (or a longer busy stretch), and long rest
 - "Game played, data not available yet" wherever a played game is still missing: a team's and a player's games lists, their averages, the "Next game" and "Last game" boxes, and Home
+- Three live widgets for the gauntlet whiteboard (a player's rotation bars, one game's chart, first changes): the site offers their files, and lets only the gauntlet read them
 
 ## Only on the public site
 - On a wide screen, a player's page has a right column with "Next game" and the "His games" table

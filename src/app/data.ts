@@ -1,5 +1,6 @@
 // Browser-side loading of committed JSON (served at /data). Everything is memoized per session.
 
+import { BASE, IN_KIT } from './kit.ts';
 import type { Game, GameIndexEntry, ScheduleEntry } from '../domain/types.ts';
 import { appearancesFromFile, buildAppearances, type AppearanceIndex } from '../domain/availability.ts';
 
@@ -16,15 +17,24 @@ const postSeasons = new Set<string>();
 export const seasonHasPostseason = (season: string) => postSeasons.has(season);
 
 const memo = new Map<string, Promise<unknown>>();
+// RK-48: after refreshData the browser asks the site whether each file changed, instead of using its own copy.
+let cache: RequestCache = 'default';
+/** RK-48 (the whiteboard's widgets, which stay open for days): forget every answer; the next reads are fresh. */
+export function refreshData() {
+  memo.clear();
+  cache = 'no-cache';
+}
 function get<T>(path: string): Promise<T> {
   if (!memo.has(path)) {
     memo.set(
       path,
-      fetch(`/data/${path}`).then((r) => {
+      fetch(`${BASE}/data/${path}`, { cache }).then((r) => {
         if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
         return r.json();
       }),
     );
+    // RK-48: a widget drawn again later tries a failed file again
+    if (IN_KIT) memo.get(path)!.catch(() => memo.delete(path));
   }
   return memo.get(path) as Promise<T>;
 }

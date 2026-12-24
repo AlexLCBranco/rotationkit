@@ -21,6 +21,7 @@
 import { useEffect, useState } from 'react';
 import type { Filters, Venue, Window } from '../domain/patterns.ts';
 import { RR_SORTS, type RRSort } from '../domain/restReturn.ts';
+import { BASE } from './kit.ts';
 import { expect as expectUrl, onUrlChange } from './pageHistory.ts';
 
 export type Route =
@@ -138,7 +139,10 @@ export function parse(url: string): Route {
   return { view: 'game', game: 'latest', team: t, season, filters };
 }
 
-export function format(r: Route): string {
+/** A page's address: a path on this site, the whole address in the whiteboard's kit (RK-48). */
+export const format = (r: Route): string => BASE + pathOf(r);
+
+function pathOf(r: Route): string {
   const q = new URLSearchParams();
   if (r.view === 'day' && r.day.date) q.set('date', r.day.date);
   if (r.view === 'playerName') q.set('name', r.name);

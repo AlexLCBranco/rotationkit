@@ -30,8 +30,9 @@ export default defineConfig({
     { name: 'desktop', testIgnore: [/phone.*\.spec\.ts$/, /private.*\.spec\.ts$/], use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 }, launchOptions } },
     // Phone (RK-4): Pixel 7 with touch at 390 × 844, the phone specs (e2e/phone*.spec.ts).
     { name: 'phone', testMatch: /phone.*\.spec\.ts$/, testIgnore: /private.*\.spec\.ts$/, use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 }, launchOptions } },
-    // RK-40: the private build, desktop and phone.
-    { name: 'private-desktop', testMatch: [/[\\/]sites.*\.spec\.ts$/, /[\\/]private.*\.spec\.ts$/], use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 }, baseURL: PRIVATE_URL, launchOptions } },
+    // RK-40: the private build, desktop and phone. RK-48: the whiteboard's page (a stand-in at its own https address)
+    // reads the kit from localhost, which Chrome would ask the user about.
+    { name: 'private-desktop', testMatch: [/[\\/]sites.*\.spec\.ts$/, /[\\/]private.*\.spec\.ts$/], use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 }, baseURL: PRIVATE_URL, launchOptions: { ...launchOptions, args: ['--disable-features=LocalNetworkAccessChecks'] } } },
     { name: 'private-phone', testMatch: [/phone-sites.*\.spec\.ts$/, /phone-private.*\.spec\.ts$/], use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 }, baseURL: PRIVATE_URL, launchOptions } },
   ],
 });
