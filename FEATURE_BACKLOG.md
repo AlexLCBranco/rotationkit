@@ -6,8 +6,6 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 
 ## Ready
 
-_(empty)_
-
 ### RK-47 — A game that was played but is not loaded yet says so
 **In short:** Wherever a played game is missing from the numbers, a line says "Game played, data not available yet".
 **Batch:** B
