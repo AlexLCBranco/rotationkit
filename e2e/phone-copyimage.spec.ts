@@ -14,6 +14,8 @@ for (const [where, url, buttons, rows] of [
     await page.goto(url);
     await settle(page);
     expect(await page.locator(buttons).count()).toBeGreaterThan(0);
+    // the day cards grow when their game files arrive: measure after that
+    await expect(page.locator('.dv-wait')).toHaveCount(0);
     const before = await boxes(page, rows);
     await page.locator(buttons).evaluateAll((els) => els.forEach((e) => e.remove()));
     expect(await boxes(page, rows)).toEqual(before);
