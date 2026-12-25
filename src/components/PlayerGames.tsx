@@ -1,5 +1,5 @@
-// A player's games as rotation bars: what they are drawn from, his name line, and the rows with the readout above them.
-// Shared by the player page (PlayerView.tsx) and the whiteboard's widgets (RK-48).
+// A player's games as rotation bars: what they are drawn from, his name line, and the rows with the readout above them
+// (PlayerView.tsx). The whiteboard's widgets (RK-49, src/rotakit/blocks.tsx) draw the same selection and rows their own way.
 
 import { useState, type ReactNode } from 'react';
 import { appearanceIndex, loadSchedule, loadSeasonAppearances, loadTeamGames } from '../app/data.ts';
@@ -86,6 +86,20 @@ export function playerSelection(data: PlayerData, season: string, team: string, 
 }
 export type PlayerSelection = ReturnType<typeof playerSelection>;
 
+/** His list, newest first: games he is in the box score for, "out" rows for the games he missed, played games with no data yet. */
+export type ListRow = PlayerSelection['rows'][number] | { out: GameMark } | { noData: ScheduleEntry };
+export function playerListRows(c: PlayerSelection): ListRow[] {
+  const byId = new Map(c.rows.map((r) => [r.gameId, r]));
+  // RK-47: a played game with no data yet keeps its place by date
+  return newestFirst<Game | ScheduleEntry>([...c.sel.games, ...c.noData]).flatMap((g): ListRow[] => {
+    if (!('players' in g)) return [{ noData: g }];
+    const r = byId.get(g.id);
+    if (r) return [r];
+    const out = c.outRows.get(g.id);
+    return out ? [{ out }] : [];
+  });
+}
+
 /** RK-30: photo, full name as the heading, team logo + name, and the switch between his teams this season. */
 export function PlayerHead({ player, name, tag, team, season, teams }: { player: number; name: string | undefined; tag: MissedTag | null; team: string; season: string; teams?: string[] }) {
   const links = useLinkContext();
@@ -123,20 +137,6 @@ export function PlayerGames({ c, data, team, season, filters, nav, barPoints, to
   const [hover, setHover] = useState<{ game: string; stint: Stint; pts: number | null } | null>(null);
 
   const total = periodEnd(c.periods);
-  // His list, newest first: games he is in the box score for, plus thin "out" rows for the games he missed.
-  type Row = PlayerSelection['rows'][number];
-  type ListRow = Row | { out: GameMark } | { noData: ScheduleEntry };
-  const listRows = (games: Game[], rows: Row[]): ListRow[] => {
-    const byId = new Map(rows.map((r) => [r.gameId, r]));
-    // RK-47: a played game with no data yet keeps its place by date
-    return newestFirst<Game | ScheduleEntry>([...games, ...c.noData]).flatMap((g): ListRow[] => {
-      if (!('players' in g)) return [{ noData: g }];
-      const r = byId.get(g.id);
-      if (r) return [r];
-      const out = c.outRows.get(g.id);
-      return out ? [{ out }] : [];
-    });
-  };
   const opp = (tri: string, cls?: string) => (
     <TeamLink team={tri} className={cls}>
       {tri}
@@ -176,7 +176,7 @@ export function PlayerGames({ c, data, team, season, filters, nav, barPoints, to
               {k}
             </div>
           ))}
-          {listRows(c.sel.games, c.rows).map((r) => 'noData' in r ? (
+          {playerListRows(c).map((r) => 'noData' in r ? (
             <NoDataRow key={r.noData.id} e={r.noData} tags={data.tags.get(r.noData.id)} team={team} opp={opp} />
           ) : 'out' in r ? (
             <OutRow key={r.out.game.id} m={r.out} tags={data.tags.get(r.out.game.id)} team={team} season={season} filters={filters} nav={nav} opp={opp} />

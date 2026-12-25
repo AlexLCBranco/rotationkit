@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-25
+- RK-49 — Whiteboard widgets: a look made for the whiteboard, not the website's (v0.31.0)
+  Nothing changes on the site itself: the player bars, the game chart and the first changes that the gauntlet shows are now compact, with one title line and text you can read.
+
 ## 2026-12-24
 - Only the gauntlet can read the whiteboard widgets' files and the rotation data from another site (v0.30.1)
   Until now any website could read them, because the host allows that unless told otherwise.

@@ -1,10 +1,9 @@
-// One game: its header line, its data note and its chart with the legend. Shared by the game page (GameView.tsx) and the
-// whiteboard's game widget (RK-48).
+// One game: its header line, its data note and its chart with the legend (GameView.tsx). The whiteboard's game widget has
+// a look of its own (RK-49, src/rotakit/blocks.tsx) and takes only `useUsual` from here.
 
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { loadTeamGames } from '../app/data.ts';
 import { useAsync } from '../app/hooks.ts';
-import { IN_KIT, PAGE_LINK } from '../app/kit.ts';
 import { formatMin, longDate, signed } from '../app/labels.ts';
 import type { ReadoutSettings } from '../app/readoutSettings.ts';
 import { teamName } from '../app/teams.ts';
@@ -48,8 +47,7 @@ function qualityLine(g: Game, q: QualityNote): React.ReactNode {
 }
 
 
-/** `href`: the date links to the game's page (the whiteboard's widget; on the page itself it is plain text). */
-export function GameHeader({ g, team, entry, label, ours, theirs, href }: { href?: string; g: Game; team: string; label?: string | undefined; entry: GameIndexEntry | undefined; ours: ScheduleTags | undefined; theirs: ScheduleTags | undefined }) {
+export function GameHeader({ g, team, entry, label, ours, theirs }: { g: Game; team: string; label?: string | undefined; entry: GameIndexEntry | undefined; ours: ScheduleTags | undefined; theirs: ScheduleTags | undefined }) {
   const opp = g.home.tri === team ? g.away.tri : g.home.tri;
   // RK-27: when the date wraps under the score it starts its line, so its leading "·" hides.
   const title = useRef<HTMLHeadingElement>(null);
@@ -86,13 +84,7 @@ export function GameHeader({ g, team, entry, label, ours, theirs, href }: { href
         <span className="muted" data-testid="game-title-date">
           {/* RK-27: the "·" only between the score and the date on one line, never at the start of a line */}
           <span className="gt-sep">· </span>
-          {href ? (
-            <a className="plain-link" href={href} {...PAGE_LINK} title="Open this game on Hoop Rotations" data-testid="game-link">
-              {longDate(g.date)}
-            </a>
-          ) : (
-            longDate(g.date)
-          )}
+          {longDate(g.date)}
           {g.periods > REG_PERIODS ? ` · Final/${g.periods === 5 ? 'OT' : `${g.periods - REG_PERIODS}OT`}` : ' · Final'}
         </span>
         <GameBadge g={g} />
@@ -174,36 +166,16 @@ export function QualityWarning({ g }: { g: Game }) {
           <li key={i}>{qualityLine(g, q)}</li>
         ))}
       </ul>
-      {!IN_KIT && <ReportLink className="report-link in-note" />}
+      <ReportLink className="report-link in-note" />
     </div>
   );
 }
 
-/** The game chart with its data note, the pinned moment's lineups and the legend. */
-export function GameBody({
-  g,
-  settings,
-  cursor,
-  setCursor,
-  first,
-  extras = true,
-}: {
-  g: Game;
-  settings: ChartSettings;
-  cursor: Cursor | null;
-  setCursor: (c: Cursor | null) => void;
-  /** Selected team: its rows first (null = away first). */
-  first: string | null;
-  /** The tables under the chart (the page; not the whiteboard's widget). */
-  extras?: boolean;
-}) {
-  const segments = useMemo(() => segmentsByTeam(g), [g]);
-  const { trouble, compact, showUsual, readout } = settings;
-  const names = useGameNames(g);
-  // "Usual" overlay: each team's previous 10 games of the season (this game excluded).
+/** The "usual" overlay: each team's previous 10 games of the season (this game excluded), per player. */
+export function useUsual(g: Game): Map<number, Usual> {
   const season = seasonOf(g.id);
   const teamGames = useAsync(() => Promise.all([loadTeamGames(season, g.away.tri), loadTeamGames(season, g.home.tri)]), [season, g.away.tri, g.home.tri]);
-  const usual = useMemo(() => {
+  return useMemo(() => {
     const m = new Map<number, Usual>();
     if (teamGames.status !== 'ok') return m;
     [g.away.tri, g.home.tri].forEach((tri, i) => {
@@ -216,6 +188,27 @@ export function GameBody({
     });
     return m;
   }, [teamGames, g]);
+}
+
+/** The game chart with its data note, the pinned moment's lineups and the legend. */
+export function GameBody({
+  g,
+  settings,
+  cursor,
+  setCursor,
+  first,
+}: {
+  g: Game;
+  settings: ChartSettings;
+  cursor: Cursor | null;
+  setCursor: (c: Cursor | null) => void;
+  /** Selected team: its rows first (null = away first). */
+  first: string | null;
+}) {
+  const segments = useMemo(() => segmentsByTeam(g), [g]);
+  const { trouble, compact, showUsual, readout } = settings;
+  const names = useGameNames(g);
+  const usual = useUsual(g);
   return (
     <>
       <QualityWarning g={g} />
@@ -244,7 +237,7 @@ export function GameBody({
       <LegendLine testId="chart-legend">
         <ChartHints trouble={trouble} phone={false} />
       </LegendLine>
-      {extras && [g.away, g.home].map((t) => (
+      {[g.away, g.home].map((t) => (
         <section key={t.tri} className="team-extras">
           <h2>
             <TeamLink team={t.tri} season={seasonOf(g.id)}>

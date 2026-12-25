@@ -54,6 +54,8 @@ export const CHART = {
 
 /** Game chart "Compact (both teams)" mode: thinner rows, no bottom label lane (a label with no room is left out). */
 export const CHART_COMPACT = { laneTopPx: 9, barPx: 12, laneBottomPx: 0 } as const;
+/** RK-49: the whiteboard's chart: only the bars, no lanes above or below them. */
+export const CHART_BOARD = { laneTopPx: 2, barPx: 18, laneBottomPx: 2, minPxPerMinute: 13 } as const;
 export type ChartGeo = { laneTopPx: number; barPx: number; laneBottomPx: number };
 
 /** "Usual" overlay on the Games chart: typical stints over the team's previous `games` games (this one excluded). */

@@ -1,6 +1,56 @@
-/* RK-48: only the whiteboard's kit has these, after the site's own rules (scripts/build-rotakit.ts puts everything under .rotakit). */
-.rotakit-in { padding: 12px 16px 14px; }
+/* RK-48: only the whiteboard's kit has these, after the site's own rules (scripts/build-rotakit.ts puts everything under .rotakit).
+   RK-49: the widgets' own look: one title line, then the content at full width. No text under 12 px: the Slate widget's
+   small text is 11 px. */
+.rotakit-in { padding: 8px 10px 10px; transform-origin: 0 0; font-size: 13px; line-height: 1.35; }
+.rotakit-in p { margin: 0; }
 /* the pop-ups' layer: over the whole whiteboard, taking no room and catching no clicks itself */
 .rotakit.rotakit-pops { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 100000; }
-/* (the reset takes the picture's own width and height off) */
-.tif-sq img { width: 16px; height: 16px; }
+
+.wb-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 0 0 6px; font-size: 14px; font-weight: 400; line-height: 22px; white-space: nowrap; }
+.wb-who { font-size: 17px; font-weight: 700; }
+.wb-team { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+.wb-range { color: #b4b4b4; }
+
+.wb-avg { font-size: 14px; font-variant-numeric: tabular-nums; }
+.rotakit-in .wb-avg { margin-bottom: 6px; }
+.wb-columns { display: flex; align-items: flex-start; gap: 24px; }
+.wb-grid { flex: 1; min-width: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content repeat(3, minmax(28px, max-content)); column-gap: 8px; row-gap: 4px; align-items: center; white-space: nowrap; }
+.wb-head { font-size: 12px; color: #b4b4b4; }
+.wb-grid .axis-labels span { color: #b4b4b4; }
+.wb-game { font-weight: 600; }
+.wb-game .link { text-decoration: none; }
+.wb-game .link:hover { text-decoration: underline; }
+.wb-note { grid-column: 2 / -1; }
+.wb-out { padding-left: 8px; border-radius: 3px; background: rgba(248, 81, 73, 0.08); color: #ffb3ad; font-size: 12px; line-height: 18px; }
+.wb-grid .bar-out.above { top: -14px; height: 13px; font-size: 12px; color: var(--text); }
+.wb-grid .track.has-above { margin-top: 13px; }
+
+.wb-table { width: 100%; border-collapse: collapse; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wb-table th { padding: 0 6px 2px; text-align: left; font-size: 12px; font-weight: 500; color: #b4b4b4; }
+.wb-table td { padding: 2px 6px; border-top: 1px solid var(--line); vertical-align: middle; }
+.wb-table th:first-child, .wb-table td:first-child { padding-left: 0; }
+.wb-player { font-weight: 600; }
+.wb-table .sit-cell > span { display: inline-block; }
+.wb-table .sit-cell > span + span { margin-left: 8px; }
+.sit-boxes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sit-box .sit-q { font-size: 12px; }
+
+.gc-board { overflow: visible; }
+.gc-board .gc-team { padding-bottom: 0; }
+.gc-board .gc-team + .gc-team { margin-top: 4px; }
+.gc-board .gc-team-head { height: 26px; }
+.gc-board .gc-team-title { min-height: 0; font-size: 14px; gap: 6px; }
+.gc-board .gc-team-title .logo { width: 18px; height: 18px; }
+.gc-board .ha-tag { font-size: 12px; padding: 2px 5px; }
+.gc-board .gc-left { padding: 0 8px 0 0; }
+.gc-board .gc-name { font-size: 13px; }
+.gc-board .gc-min { font-size: 13px; }
+.gc-board .gc-pf { width: 28px; font-size: 13px; }
+.gc-board .gc-colhead, .gc-board .gc-colhead .gc-name, .gc-board .gc-colhead .gc-min { font-size: 12px; color: #b4b4b4; }
+.gc-board .gc-axis .gc-track { height: 18px; }
+.gc-board .gc-qname { top: 3px; color: #b4b4b4; }
+.gc-board .gc-margin-row .gc-track { height: 18px; }
+.gc-board .margin-key { flex-direction: row; gap: 8px; }
+.gc-board .margin-final { display: none; }
+.gc-track > i.gc-foul-mark { top: 0; width: 3px; height: 5px; margin-left: -1.5px; border-radius: 1px; background: var(--foul); outline: 1px solid #181818; z-index: 2; }
+.gc-board-dnp { padding-top: 3px; font-size: 12px; color: #b4b4b4; }

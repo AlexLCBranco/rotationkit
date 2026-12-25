@@ -16,54 +16,92 @@ test.beforeEach(({ page }) => page.setViewportSize({ width: 1500, height: 1000 }
 
 const ready = (page: Page, kind: string) => expect(page.getByTestId(`rotakit-${kind}`)).toHaveAttribute('data-state', 'ready', { timeout: 20_000 });
 
-/** Every element of a block: what it is, where it lies in the block, and how it looks. The site's copy buttons are left out (the widgets have none). */
-const looks = (block: Locator) =>
-  block.evaluate((root) => {
-    const o = root.getBoundingClientRect();
-    return [root, ...root.querySelectorAll('*')]
-      .filter((e) => !e.closest('.copy-corner, .copy-team, .copy-inline') && !e.closest('img, .headshot, .logo, .team-cell-logo'))
-      .map((e) => {
-        const r = e.getBoundingClientRect();
-        const s = getComputedStyle(e);
-        const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('');
-        return {
-          what: `${e.tagName}.${e.getAttribute('class') ?? ''} ${own}`,
-          // (an element with no box of its own has no place either)
-          box: (r.width || r.height ? [r.left - o.left, r.top - o.top, r.width, r.height] : [0, 0, 0, 0]).map((n) => Math.round(n)),
-          style: [s.color, s.backgroundColor, s.fontSize, s.fontWeight, s.fontFamily, s.lineHeight, s.textTransform, s.textDecorationLine, s.letterSpacing, s.borderTopWidth, s.borderTopColor, s.borderRadius, s.opacity, s.cursor, s.fill, s.display].join(' | '),
-        };
-      });
+const BARS = `{ player: ${PLAYER}, range: 10, season: '${SEASON}'`;
+const WIDGETS = [
+  ["a player's bars", 'PlayerBars', 'player-bars', BARS],
+  ["a player's whole season", 'PlayerBars', 'player-bars', BARS.replace('range: 10', "range: 'season'")],
+  ['one game', 'GameChart', 'game-chart', `{ game: '${GAME}', team: 'POR'`],
+  ["a team's first changes", 'FirstChange', 'first-change', `{ team: 'ORL', range: 10, season: '${SEASON}'`],
+  ["a player's first changes", 'FirstChange', 'first-change', BARS],
+] as const;
+
+/** What of a widget lies outside its box, scrolls or is cut, how much of the box it takes, and its smallest text (laid out). */
+const layoutOf = (widget: Locator) =>
+  widget.evaluate((root) => {
+    const b = root.getBoundingClientRect();
+    const inner = root.querySelector('.rotakit-in')!.getBoundingClientRect();
+    const seen = [...root.querySelectorAll<HTMLElement>('*')].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    });
+    const name = (e: Element) => `${e.tagName}.${e.getAttribute('class') ?? ''} ${(e.textContent ?? '').slice(0, 30)}`;
+    const out = (e: Element) => {
+      const r = e.getBoundingClientRect();
+      return r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 1 || r.bottom > b.bottom + 1;
+    };
+    const scrolls = (e: HTMLElement) => /auto|scroll/.test(getComputedStyle(e).overflow) || (e.closest('svg') === null && /hidden|clip/.test(getComputedStyle(e).overflow) && e.scrollWidth > e.clientWidth + 1 && !e.matches('.bar, .gc-bar, .bar-part'));
+    const texts = seen.filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()));
+    return {
+      outside: seen.filter(out).map(name),
+      scrolls: [root as HTMLElement, ...seen].filter((e) => scrolls(e)).map(name),
+      box: [b.width, b.height].map(Math.round),
+      fills: [inner.width / b.width, inner.height / b.height],
+      smallest: Math.min(...texts.map((e) => parseFloat(getComputedStyle(e).fontSize))),
+      font: getComputedStyle(root.querySelector('.wb-title')!).fontStyle,
+    };
   });
+const settled = async (page: Page, widget: Locator) => {
+  let was = '';
+  await expect
+    .poll(async () => {
+      const now = await widget.evaluate((e) => e.innerHTML);
+      const same = now === was;
+      was = now;
+      return same;
+    })
+    .toBe(true);
+  await page.waitForTimeout(100);
+};
 
-/** Same elements, same looks, each within 1 px of its place. */
-function expectSame(kit: Awaited<ReturnType<typeof looks>>, site: Awaited<ReturnType<typeof looks>>) {
-  expect(site.length).toBeGreaterThan(10);
-  expect(kit.map((e) => e.what)).toEqual(site.map((e) => e.what));
-  const off = kit.flatMap((e, i) => (e.style === site[i]!.style && e.box.every((n, j) => Math.abs(n - site[i]!.box[j]!) <= 1) ? [] : [[e.what, e.box, site[i]!.box, ...e.style.split(' | ').flatMap((v, k) => (v === site[i]!.style.split(' | ')[k] ? [] : [v + ' ≠ ' + site[i]!.style.split(' | ')[k]]))].join(' ; ')]));
-  expect(off.slice(0, 5)).toEqual([]);
-}
+for (const [name, what, kind, props] of WIDGETS)
+  test(`${name}: everything is inside the box it is given, at any shape, and readable with none`, async ({ page }) => {
+    for (const [width, height] of [[600, 300], [300, 600], [1400, 500], [0, 0]] as const) {
+      await openKitPage(page, `show('${what}', ${props}${width ? `, width: ${width}, height: ${height}` : ''} })`);
+      await ready(page, kind);
+      const w = page.getByTestId(`rotakit-${kind}`);
+      await settled(page, w);
+      const l = await layoutOf(w);
+      const at = `${width} x ${height}`;
+      expect(l.outside, at).toEqual([]);
+      expect(l.scrolls, at).toEqual([]);
+      expect(l.smallest, at).toBeGreaterThanOrEqual(12);
+      if (width) {
+        expect(l.box, at).toEqual([width, height]);
+        // it fills the box in one direction at least
+        expect(Math.max(...l.fills), at).toBeGreaterThan(0.97);
+        expect(Math.max(...l.fills), at).toBeLessThanOrEqual(1.001);
+      } else {
+        expect(l.fills.map((n) => Math.round(n * 100)), at).toEqual([100, 100]);
+        // its own size fits the owner's page (1900 x 870), so its text is at least 12 px there
+        expect(l.box[0]!, at).toBeLessThanOrEqual(kind === 'player-bars' && name.includes('season') ? 2150 : 900);
+        expect(l.box[1]!, at).toBeLessThanOrEqual(870);
+      }
+      // the whiteboard's own loud styles do not reach it, nor its styles the whiteboard
+      expect(l.font).toBe('normal');
+      await expect(page.locator('#mine')).toHaveCSS('color', 'rgb(255, 0, 0)');
+      await expect(page.locator('#mine')).toHaveCSS('font-size', '22px');
+      if (width === 600 || !width) await w.screenshot({ path: `screenshots/rk49-${name.replace(/\W+/g, '-')}${width ? '-600x300' : ''}.png` });
+    }
+    });
 
-for (const [name, url, block, kind, show] of [
-  ["a player's bars", `/player/ORL/${PLAYER}?s=${SEASON}&w=10`, 'player-grid', 'player-bars', `show('PlayerBars', { player: ${PLAYER}, range: 10, season: '${SEASON}', width: W })`],
-  ["a player's first change", `/player/ORL/${PLAYER}?s=${SEASON}&w=10`, 'sit-line', 'first-change', `show('FirstChange', { player: ${PLAYER}, range: 10, season: '${SEASON}', width: W })`],
-  ['one game', `/game/${GAME}?t=POR`, 'game-chart', 'game-chart', `show('GameChart', { game: '${GAME}', team: 'POR', width: W })`],
-] as const)
-  test(`${name}: drawn as on the site, whatever the whiteboard's own styles are`, async ({ page }) => {
+test("the site's own page has none of the widgets' look", async ({ page }) => {
+  for (const url of [`/player/ORL/${PLAYER}?s=${SEASON}&w=10`, `/game/${GAME}?t=POR`]) {
     await page.goto(url);
     await settle(page);
-    const site = page.getByTestId(block);
-    await expect(site).toBeVisible();
-    const width = await site.evaluate((e) => e.getBoundingClientRect().width);
-    const want = await looks(site);
-    await openKitPage(page, show.replace('W }', `${width + 32} }`));
-    await ready(page, kind);
-    const mine = page.getByTestId(block);
-    await expect.poll(async () => (await looks(mine)).length).toBe(want.length);
-    expectSame(await looks(mine), want);
-    // and nothing of the widget's styles reaches the whiteboard
-    await expect(page.locator('#mine')).toHaveCSS('color', 'rgb(255, 0, 0)');
-    await expect(page.locator('#mine')).toHaveCSS('font-size', '22px');
-  });
+    await expect(page.getByTestId(url.startsWith('/player') ? 'player-head' : 'game-head')).toBeVisible();
+    await expect(page.locator('.rotakit, .gc-board, [class*="wb-"], .gc-foul-mark')).toHaveCount(0);
+  }
+});
 
 test('the three widgets, each with its hover readout, at full size', async ({ page }) => {
   const errors: string[] = [];
@@ -73,17 +111,17 @@ test('the three widgets, each with its hover readout, at full size', async ({ pa
   const bars = page.getByTestId('rotakit-player-bars');
   await expect(bars.getByTestId('player-avg-top')).toContainText('Average');
   await bars.getByTestId('pl-stint').first().hover();
-  await expect(bars.getByTestId('readout')).toContainText(/→/);
+  await expect(page.getByTestId('tap-tip')).toContainText(/→/);
   const game = page.getByTestId('rotakit-game-chart');
   await game.getByTestId('stint').first().hover();
   await expect(page.getByTestId('chart-tip').getByTestId('readout-lineup')).toHaveCount(2);
-  await page.screenshot({ path: 'screenshots/rk48-game-hover.png' });
+  await page.screenshot({ path: 'screenshots/rk49-game-hover.png' });
   const team = page.getByTestId('rotakit-first-change');
   const cell = team.getByTestId('sit-cell').first();
   const words = (await cell.getAttribute('title'))!;
   await cell.hover();
   await expect(page.getByTestId('tap-tip')).toHaveText(words);
-  await page.screenshot({ path: 'screenshots/rk48-first-hover.png' });
+  await page.screenshot({ path: 'screenshots/rk49-first-hover.png' });
   await page.mouse.move(2, 2);
   await expect(page.getByTestId('tap-tip')).toHaveCount(0);
   await expect(cell).toHaveAttribute('title', words);
@@ -110,7 +148,7 @@ test('drawn at 60%: the readout is under the pointer, and as small as the widget
   const t = (await tip.boundingBox())!;
   expect(Math.abs(t.x - (b.x + b.width / 2))).toBeLessThan(40);
   expect(t.y + t.height <= b.y + 1 || t.y >= b.y + b.height - 1).toBe(true);
-  await page.screenshot({ path: 'screenshots/rk48-game-60.png' });
+  await page.screenshot({ path: 'screenshots/rk49-game-60.png' });
 });
 
 test('names and games open Hoop Rotations in a new tab', async ({ page, context }) => {
@@ -145,10 +183,10 @@ test('a played game with no data yet says so (RK-47)', async ({ page }) => {
   await expect(unknown).toContainText('We have no game 0022699999 in our data.');
   const bars = page.getByTestId('rotakit-player-bars');
   await expect(bars.getByTestId('missing-row')).toContainText(LINE);
-  await expect(bars.getByTestId('selection-label')).toContainText(NOTE);
+  await expect(bars.getByTestId('player-avg-top')).toContainText(NOTE);
   const list = await page.evaluate(() => (globalThis as unknown as { list: { id: string; loaded: boolean; score: unknown }[] }).list);
   expect(list.slice(0, 2).map((g) => [g.id, g.loaded, g.score === null])).toEqual([[CLE, false, true], [lastGame.id, true, false]]);
-  await page.screenshot({ path: 'screenshots/rk48-missing.png', fullPage: true });
+  await page.screenshot({ path: 'screenshots/rk49-missing.png', fullPage: true });
 });
 
 test('nothing of our data is fetched before a widget is there; the pickers; a refresh keeps the drawing when the site is away', async ({ page }) => {

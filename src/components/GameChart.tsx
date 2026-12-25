@@ -13,7 +13,7 @@ import { formatMin, signed } from '../app/labels.ts';
 import { dnpLabel } from '../app/dnp.ts';
 import { shortNames } from '../app/names.ts';
 import { teamName } from '../app/teams.ts';
-import { CHART, CHART_COMPACT, type ChartGeo } from '../domain/config.ts';
+import { CHART, CHART_BOARD, CHART_COMPACT, type ChartGeo } from '../domain/config.ts';
 import type { ReadoutSettings } from '../app/readoutSettings.ts';
 import {
   axisTicks, clockLabel, foulReadout, hoverReadout, layoutRow, periodName, scoreAt, timelineWidth, type HoverReadout, type LineupSegment, type RowLayout,
@@ -30,7 +30,7 @@ import { mergeContinuous, ptsText, stintSplitText } from '../domain/stints.ts';
 import { HelpLink } from './HelpLink.tsx';
 import { CopyButton } from './CopyButton.tsx';
 import { gameCopyTitle } from '../domain/copyTitle.ts';
-import { nameColWidth } from '../app/nameWidth.ts';
+import { nameColWidth, textWidth } from '../app/nameWidth.ts';
 
 export interface Cursor {
   t: number;
@@ -138,22 +138,31 @@ interface Props {
   first?: string | null;
   /** RK-24: the legend's "?" (phone), next to the first team's PLAYER heading. */
   hint?: React.ReactNode;
+  /** RK-49: the whiteboard's look (src/rotakit/kit.css, `.gc-board`): short names, bars, minutes and fouls, nothing else. */
+  board?: boolean;
 }
 
-/** The width at which the whole game shows with no sideways scrolling (computer layout). */
-export const wholeChartWidth = (g: Game) => nameColWidth(g.players.map((p) => p.name), 15) + timelineWidth(g.periods, 0) + COLS.desktop.pf;
+/** RK-49: the whiteboard chart's columns beside the bars: the longest short name + his minutes, and his fouls. */
+function boardCols(g: Game) {
+  const names = [g.home.tri, g.away.tri].flatMap((tri) => [...shortNames([...g.players, ...(g.inactive ?? [])].filter((p) => p.team === tri)).values()]);
+  return { left: Math.ceil(Math.max(90, ...names.map((n) => textWidth(n, "600 13px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"))) + 64), pf: 28 };
+}
+const boardTimeline = (g: Game) => (gameLength(g.periods) / 60) * CHART_BOARD.minPxPerMinute;
+/** The narrowest the whiteboard's chart can be drawn. */
+export const boardChartWidth = (g: Game) => boardCols(g).left + boardTimeline(g) + boardCols(g).pf;
 
 /** The card lies in the chart; on the whiteboard, whose items are scaled, on a layer above them (RK-48). */
 const place = (card: React.ReactNode) => (IN_KIT ? createPortal(card, popRoot()) : card);
 
-export function GameChart({ g, trouble, cursor, setCursor, names, segments, readout, usual = null, compact = false, first = null, hint = null }: Props) {
+export function GameChart({ g, trouble, cursor, setCursor, names, segments, readout, usual = null, compact = false, first = null, hint = null, board = false }: Props) {
   const phone = usePhone();
   // RK-28: on a computer the name column fits the longest name of the game (no "…"); a phone wraps names instead.
   const leftW = useMemo(() => nameColWidth(g.players.map((p) => p.name), compact ? 12 : 15), [g, compact]);
-  const cols = phone ? COLS.phone : { left: leftW, pf: COLS.desktop.pf };
+  const cols = useMemo(() => (board ? boardCols(g) : phone ? COLS.phone : { left: leftW, pf: COLS.desktop.pf }), [board, phone, g, leftW]);
   const [boxRef, boxW] = useWidth<HTMLDivElement>();
   const total = gameLength(g.periods);
-  const W = timelineWidth(g.periods, Math.max(0, boxW - cols.left - cols.pf));
+  const room = Math.max(0, boxW - cols.left - cols.pf);
+  const W = board ? Math.max(boardTimeline(g), room) : timelineWidth(g.periods, room);
   const k = W / total;
   const blowout = useMemo(() => blowoutIntervals(g), [g]);
   const ticks = useMemo(() => axisTicks(g.periods), [g.periods]);
@@ -226,7 +235,7 @@ export function GameChart({ g, trouble, cursor, setCursor, names, segments, read
 
   return (
     <div
-      className={`gc-box${compact ? ' gc-compact' : ''}`}
+      className={`gc-box${compact ? ' gc-compact' : ''}${board ? ' gc-board' : ''}`}
       ref={boxRef}
       data-testid="game-chart"
       data-compact={compact}
@@ -265,11 +274,11 @@ export function GameChart({ g, trouble, cursor, setCursor, names, segments, read
         }}
       >
         <div className="gc-row gc-margin-row" data-testid="margin-row">
-          <div className="gc-left gc-sticky">
+          <div className="gc-left gc-sticky" title={board ? `Who was ahead: blue = ${g.away.tri}, orange = ${g.home.tri}. The taller, the bigger the lead.` : undefined}>
             <MarginLabel g={g} />
           </div>
           <div className="gc-track" style={{ width: W }}>
-            <MarginSvg g={g} width={W} {...(compact ? { height: 18 } : {})} />
+            <MarginSvg g={g} width={W} {...(compact || board ? { height: 18 } : {})} />
           </div>
           <div className="gc-pf gc-sticky-r" />
         </div>
@@ -278,7 +287,8 @@ export function GameChart({ g, trouble, cursor, setCursor, names, segments, read
             key={team.tri}
             side={team.tri === g.home.tri ? 'home' : 'away'}
             compact={compact}
-            axis={!compact || i === 0}
+            board={board}
+            axis={!(compact || board) || i === 0}
             g={g}
             team={team}
             W={W}
@@ -347,6 +357,7 @@ function TeamRows({
   team,
   side,
   compact,
+  board,
   axis,
   W,
   k,
@@ -363,7 +374,8 @@ function TeamRows({
   team: TeamInfo;
   side: 'home' | 'away';
   compact: boolean;
-  /** Show the clock axis row (compact: only above the first team, shared by both). */
+  board: boolean;
+  /** Show the clock axis row (compact, whiteboard: only above the first team, shared by both). */
   axis: boolean;
   W: number;
   k: number;
@@ -377,7 +389,7 @@ function TeamRows({
   usual: Map<number, Usual> | null;
   hint: React.ReactNode;
 }) {
-  const geo: ChartGeo = compact ? CHART_COMPACT : CHART;
+  const geo: ChartGeo = board ? CHART_BOARD : compact ? CHART_COMPACT : CHART;
   const [dnpOpen, setDnpOpen] = useState(false);
   const players = g.players.filter((p) => p.team === team.tri);
   const inactive = (g.inactive ?? []).filter((p) => p.team === team.tri);
@@ -411,8 +423,14 @@ function TeamRows({
     return (
       <span className="gc-name" title={name}>
         <PlayerLink id={id} team={team.tri} season={seasonOf(g.id)}>
-          <span className="full">{name}</span>
-          <span className={`short${longWord ? ' long' : ''}`}>{short}</span>
+          {board ? (
+            short
+          ) : (
+            <>
+              <span className="full">{name}</span>
+              <span className={`short${longWord ? ' long' : ''}`}>{short}</span>
+            </>
+          )}
         </PlayerLink>
       </span>
     );
@@ -449,22 +467,33 @@ function TeamRows({
               {periodName(i + 1)}
             </span>
           ))}
-          {ticks.map((x) => (
+          {!board && ticks.map((x) => (
             <span key={x.t} className="gc-clock" style={{ left: x.t * k }}>
               {x.label}
             </span>
           ))}
         </div>
-        <div className="gc-pf gc-sticky-r gc-colhead">PF</div>
+        <div className="gc-pf gc-sticky-r gc-colhead" title={board ? 'Fouls' : undefined}>PF</div>
       </div>}
       {starters.map((p) => (
-        <PlayerRow key={p.id} p={p} g={g} W={W} k={k} trouble={trouble} points={points} compact={compact} band={band} show={show} leave={leave} usual={usual?.get(p.id) ?? null} name={<Name id={p.id} name={p.name} />} />
+        <PlayerRow key={p.id} p={p} g={g} W={W} k={k} trouble={trouble} points={points} compact={compact} board={board} band={band} show={show} leave={leave} usual={usual?.get(p.id) ?? null} name={<Name id={p.id} name={p.name} />} />
       ))}
       {bench.length > 0 && <div className="gc-bench-divider" aria-hidden />}
       {bench.map((p) => (
-        <PlayerRow key={p.id} p={p} g={g} W={W} k={k} trouble={trouble} points={points} compact={compact} band={band} show={show} leave={leave} usual={usual?.get(p.id) ?? null} name={<Name id={p.id} name={p.name} />} />
+        <PlayerRow key={p.id} p={p} g={g} W={W} k={k} trouble={trouble} points={points} compact={compact} board={board} band={band} show={show} leave={leave} usual={usual?.get(p.id) ?? null} name={<Name id={p.id} name={p.name} />} />
       ))}
-      {compact && dnp.length > 0 && (
+      {board && dnp.length > 0 && (
+        <p className="gc-board-dnp" data-testid="board-dnp">
+          Did not play:{' '}
+          {dnp.map((p, i) => (
+            <span key={p.id} title={`${p.name}: ${p.label.tag}${p.label.detail ? ` · ${p.label.detail}` : ''}`}>
+              {i > 0 && ', '}
+              {names.get(p.id) ?? p.name}
+            </span>
+          ))}
+        </p>
+      )}
+      {compact && !board && dnp.length > 0 && (
         <button type="button" className="gc-dnp-fold" aria-expanded={dnpOpen} onClick={(e) => (e.stopPropagation(), setDnpOpen(!dnpOpen))} data-testid="dnp-fold">
           {dnpOpen ? '▾' : '▸'} Did not play: {dnp.length} <HelpLink section="dnp" />{' '}
           {!dnpOpen &&
@@ -475,12 +504,12 @@ function TeamRows({
             ))}
         </button>
       )}
-      {!compact && dnp.length > 0 && (
+      {!compact && !board && dnp.length > 0 && (
         <div className="gc-dnp-head muted">
           Did not play <HelpLink section="dnp" />
         </div>
       )}
-      {(!compact || dnpOpen) && dnp.map((p) => (
+      {!board && (!compact || dnpOpen) && dnp.map((p) => (
         <div className="gc-row gc-dnp" key={p.id} data-testid="dnp-row" data-kind={p.label.kind}>
           <div className="gc-left gc-sticky">
             <Headshot id={p.id} name={p.name} />
@@ -512,6 +541,7 @@ function PlayerRow({
   trouble,
   points,
   compact,
+  board,
   band,
   show,
   leave,
@@ -525,18 +555,19 @@ function PlayerRow({
   trouble: boolean;
   points: boolean;
   compact: boolean;
+  board: boolean;
   band: React.ReactNode;
   show: (text: string) => (e: React.PointerEvent | React.MouseEvent) => void;
   leave: () => void;
   name: React.ReactNode;
 }) {
-  const geo: ChartGeo = compact ? CHART_COMPACT : CHART;
-  const r: RowLayout = useMemo(() => layoutRow(p, g.periods, W, { trouble, points, compact }), [p, g.periods, W, trouble, points, compact]);
+  const geo: ChartGeo = board ? CHART_BOARD : compact ? CHART_COMPACT : CHART;
+  const r: RowLayout = useMemo(() => layoutRow(p, g.periods, W, { trouble, points, compact, board }), [p, g.periods, W, trouble, points, compact, board]);
   const y = { top: 0, bar: geo.laneTopPx, bottom: geo.laneTopPx + geo.barPx };
   return (
     <div className="gc-row" data-testid="gc-player-row" data-player={p.id}>
       <div className="gc-left gc-sticky">
-        <Headshot id={p.id} name={p.name} />
+        {!board && <Headshot id={p.id} name={p.name} />}
         {name}
         <span className="gc-min" data-testid="gc-min">
           {formatMin(totalPlayed(p))}
@@ -545,7 +576,7 @@ function PlayerRow({
       <div className="gc-track" style={{ width: W, height: r.height }}>
         {band}
         {/* Usual stints: behind the bars, never taking pointer events or space. */}
-        {usual?.stints.map((u) => (
+        {!board && usual?.stints.map((u) => (
           <i
             key={`u${u.start}`}
             className="gc-usual"
@@ -570,6 +601,8 @@ function PlayerRow({
             ))}
           </div>
         ))}
+        {/* the whiteboard's rows have no lane for foul numbers: a mark on the bar, as on a player's bars */}
+        {board && (p.fouls ?? []).map(([t], i) => <i key={`f${i}`} className="gc-foul-mark" style={{ left: t * k }} data-testid="foul-mark" data-t={t} />)}
         {r.bars.map((b, i) => (
           <span
             key={`l${i}`}

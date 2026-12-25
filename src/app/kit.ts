@@ -37,9 +37,12 @@ export function popRoot(): HTMLElement {
 const own = (e: SyntheticEvent) => e.stopPropagation();
 export const POP_EVENTS = IN_KIT ? { onPointerDown: own, onPointerUp: own, onClick: own, onDoubleClick: own } : {};
 
+/** Inside a widget's root: its content, scaled to the box it is given (RK-49, src/rotakit/kit.tsx). */
+export const ROTAKIT_IN = 'rotakit-in';
+
 /** How large the widget holding `el` is drawn (the whiteboard scales widgets and zooms); 1 on the site. */
 export function drawnScale(el: Element | null | undefined): number {
-  const root = IN_KIT ? el?.closest<HTMLElement>(`.${ROTAKIT_ROOT}`) : null;
+  const root = IN_KIT ? el?.closest<HTMLElement>(`.${ROTAKIT_IN}`) : null;
   return root?.offsetWidth ? root.getBoundingClientRect().width / root.offsetWidth : 1;
 }
 

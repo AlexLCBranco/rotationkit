@@ -59,6 +59,8 @@ interface Props {
   active?: Stint | null;
   /** RK-45: 14 px labels, inside and outside the bars (the row's height comes from `.big-bars` in styles.css). */
   big?: boolean;
+  /** RK-49 (the whiteboard's rows): 12 px text everywhere, and a stint's words come up over it (no readout line there). */
+  board?: boolean;
 }
 
 const LABEL_PX = 40;
@@ -80,9 +82,11 @@ const labelSizes = (px: number, small: number) => {
 const NORMAL = labelSizes(12, 10);
 /** RK-45: big bars have one text size everywhere, above the bars too. */
 const BIG = labelSizes(14, 14);
+/** RK-49: nothing under 12 px on the whiteboard. */
+const BOARD = labelSizes(12, 12);
 
-export function StintBars({ stints: raw, total, periods, blowout = [], labels = false, pts: rawPts = null, barPoints = false, onHover, active, big = false }: Props) {
-  const { textPx, outPx, smallPx } = big ? BIG : NORMAL;
+export function StintBars({ stints: raw, total, periods, blowout = [], labels = false, pts: rawPts = null, barPoints = false, onHover, active, big = false, board = false }: Props) {
+  const { textPx, outPx, smallPx } = board ? BOARD : big ? BIG : NORMAL;
   const [ref, width] = useWidth<HTMLDivElement>();
   const { stints, pts } = useMemo(() => mergeContinuousPts(raw, rawPts), [raw, rawPts]);
   const pct = (t: number) => `${(t / total) * 100}%`;
@@ -125,6 +129,7 @@ export function StintBars({ stints: raw, total, periods, blowout = [], labels = 
               onHover?.(s, p);
             }}
             aria-label={describeStint(s, p)}
+            title={board ? describeStint(s, p) : undefined}
             data-testid="pl-stint"
             data-parts={lab.parts.length}
             {...(p !== null ? { 'data-pts': p } : {})}

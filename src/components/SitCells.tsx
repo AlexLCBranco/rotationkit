@@ -2,8 +2,7 @@
 // and / or "in 8:10" (first time he comes in), one per line; "—" when nothing was seen in 3+ games. Hover (tap on a
 // phone, TapTips) gives the full sentence with the count. Same numbers as `sitPattern`.
 
-import { sitCells, sitPattern, type QuarterAverages, type Selection, type SitCell } from '../domain/patterns.ts';
-import { PlayerName } from './PlayerName.tsx';
+import { sitCells, sitPattern, type Selection, type SitCell } from '../domain/patterns.ts';
 
 /** Every player's four boxes over a selection. */
 export const sitOf = (sel: Selection, players: readonly { id: number }[]) => new Map(players.map((p) => [p.id, sitCells(sitPattern(sel, p.id))]));
@@ -43,34 +42,6 @@ export function SitHeads() {
           {q}
         </th>
       ))}
-    </>
-  );
-}
-
-/** RK-48: only the first changes of a team's players, in the order of the "Minutes & fouls" table (most minutes first). */
-export function FirstChangeTable({ sel, qa, names }: { sel: Selection; qa: QuarterAverages[]; names: Map<number, string> }) {
-  const sit = sitOf(sel, qa);
-  return (
-    <>
-      <table className="tbl" data-testid="first-change-table">
-        <thead>
-          <tr>
-            <th className="name-col">Player</th>
-            <SitHeads />
-          </tr>
-        </thead>
-        <tbody>
-          {qa.map((p) => (
-            <tr key={p.id} data-testid="first-change-row" data-player={p.id}>
-              <td className="name-cell">
-                <PlayerName id={p.id} name={p.name} short={names.get(p.id) ?? p.name} team={sel.team} season={sel.season} />
-              </td>
-              <SitTds cells={sit.get(p.id)!} />
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <SitKey cells={qa.flatMap((p) => sit.get(p.id)!)} />
     </>
   );
 }

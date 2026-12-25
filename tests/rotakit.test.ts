@@ -1,5 +1,6 @@
 // RK-48: the whiteboard's widget kit: its manifest and size, its styles staying inside it, the headers that let the
-// whiteboard (and nobody else) read it, and each widget drawn the same as the site's own page from the same data.
+// whiteboard (and nobody else) read it, and each widget saying the same as the site's own page from the same data, in its
+// own look (RK-49).
 
 import { createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -53,9 +54,21 @@ describe('the kit files', () => {
   it('every style rule is under .rotakit', () => {
     const out: string[] = [];
     postcss.parse(text(m.css)).walkRules((r) => void out.push(...r.selectors));
-    expect(out.length).toBeGreaterThan(150);
+    expect(out.length).toBeGreaterThan(100);
     expect(out.filter((s) => !/^\.rotakit(?![\w-])/.test(s))).toEqual([]);
   });
+});
+
+it("RK-49: the widgets' look is in the kit's stylesheet only, never in the site's", () => {
+  const own = /\.(wb-|gc-board|gc-foul-mark|rotakit)/;
+  expect(readFileSync('src/rotakit/kit.css', 'utf8')).toMatch(own);
+  expect(readFileSync('src/styles.css', 'utf8')).not.toMatch(own);
+});
+
+it('RK-49: no text of the widgets is under 12 px (the Slate widget has 11)', () => {
+  const sizes = [...readFileSync('src/rotakit/kit.css', 'utf8').matchAll(/font-size:\s*([\d.]+)px/g)].map((m) => Number(m[1]));
+  expect(sizes.length).toBeGreaterThan(10);
+  expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12);
 });
 
 describe('scopeCss', () => {
@@ -137,7 +150,13 @@ function part(html: string, mark: string): string {
   throw new Error(`not closed: ${mark}`);
 }
 
-describe('each widget is the site’s own view of the same data', () => {
+const text = (html: string) => html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+const all = (html: string, re: RegExp) => [...html.matchAll(re)].map((m) => m[1]!);
+/** What the site's page has around its blocks: none of it is in a widget (RK-49). */
+const FURNITURE = ['data-testid="player-head"', 'data-testid="readout"', 'data-testid="player-bar"', 'based on', 'data-testid="game-head"', 'data-testid="chart-legend"', 'data-testid="sit-key"', 'class="headshot', 'data-testid="help-q'];
+const noFurniture = (html: string) => expect(FURNITURE.filter((f) => html.includes(f))).toEqual([]);
+
+describe('each widget says what the site’s own view of the same data says', () => {
   const season = '2025-26';
   const team = 'ORL';
   const player = 1630532;
@@ -164,14 +183,53 @@ describe('each widget is the site’s own view of the same data', () => {
   };
 
   it.each(PICKS)('PlayerBars and his FirstChange: %s', async (_, filters) => {
-    const { PlayerBlock, data, page } = await kit();
+    const { PlayerBarsBlock, PlayerFirstChange, data, page } = await kit();
     const { PlayerView } = await import('../src/components/PlayerView.tsx');
+    const { playerSelection } = await import('../src/components/PlayerGames.tsx');
+    const { describeSelection } = await import('../src/app/labels.ts');
     const site = await draw(page(createElement(PlayerView, { ...base, route: { view: 'player', team, player, season, filters } }), filters));
-    const bars = await draw(createElement(PlayerBlock, { data, season, team, filters, player, bars: true }));
-    const change = await draw(createElement(PlayerBlock, { data, season, team, filters, player, bars: false }));
-    for (const mark of ['data-testid="player-grid"', 'data-testid="player-avg-top"', 'data-testid="selection-label"', 'data-testid="player-title"']) expect(part(bars, mark), mark).toBe(part(site, mark));
-    expect(bars.match(/data-testid="(game|out)-row"/g)!.length).toBeGreaterThan(2);
-    expect(part(change, 'data-testid="sit-line"')).toBe(part(site, 'data-testid="sit-line"'));
+    const c = playerSelection(data, season, team, player, filters);
+    const bars = await draw(createElement(PlayerBarsBlock, { c, season, team, filters, player }));
+    const change = await draw(createElement(PlayerFirstChange, { c, season, team, filters, player }));
+    // the title line: who, the team, which games
+    for (const [html, what] of [[bars, ''], [change, 'First changes · ']] as const) {
+      expect(html.match(/<h1/g)).toHaveLength(1);
+      expect(text(part(html, 'data-testid="widget-who"'))).toBe('Franz Wagner');
+      expect(text(part(html, 'data-testid="widget-team"'))).toBe('ORL');
+      expect(text(part(html, 'data-testid="widget-range"'))).toBe(what + describeSelection(c.sel, c.names));
+      noFurniture(html);
+    }
+    // the same averages, games, bars and numbers
+    expect(text(part(bars, 'data-testid="player-avg-top"'))).toBe(text(part(site, 'data-testid="player-avg-top"')));
+    const rows = (html: string) => html.split(/(?=data-testid="(?:game|out)-row")/).slice(1);
+    const [mine, theirs] = [rows(bars), rows(site)];
+    expect(mine.length).toBeGreaterThan(2);
+    expect(mine.map((r) => r.slice(13, 21))).toEqual(theirs.map((r) => r.slice(13, 21)));
+    const stints = (html: string) => all(html, /aria-label="(In [^"]*)"/g);
+    const stats = (html: string) => all(html, /class="num(?: pv-stat)?"[^>]*>([^<]*)</g).slice(0, 4);
+    const day = (html: string) => all(html, /<a class="link"[^>]*>([^<]*)</g)[0]!.slice(0, 6);
+    for (const of of [stints, stats, day]) expect(mine.map((r) => of(r))).toEqual(theirs.map((r) => of(r)));
+    expect(mine.flatMap(stints).length).toBeGreaterThan(5);
+    // his boxes are the page's
+    expect(part(change, 'data-testid="sit-boxes"')).toBe(part(site, 'data-testid="sit-boxes"'));
+  }, 60_000);
+
+  it('a whole season stands in columns side by side, every game once', async () => {
+    const { PlayerBarsBlock, barsWidth, data } = await kit();
+    const { playerListRows, playerSelection } = await import('../src/components/PlayerGames.tsx');
+    const drawn = async (filters: Filters) => {
+      const c = playerSelection(data, season, team, player, filters);
+      const html = await draw(createElement(PlayerBarsBlock, { c, season, team, filters, player }));
+      return { n: playerListRows(c).length, columns: html.split('data-testid="player-grid"').slice(1).map((g) => g.match(/data-testid="(game|out)-row"/g)!.length), width: barsWidth(c) };
+    };
+    const ten = await drawn({ ...DEFAULT_FILTERS, window: 10 });
+    const all = await drawn(DEFAULT_FILTERS);
+    expect(ten.columns).toEqual([ten.n]);
+    expect(all.n).toBeGreaterThan(56);
+    expect(all.columns).toHaveLength(3);
+    expect(Math.max(...all.columns)).toBeLessThanOrEqual(28);
+    expect(all.columns.reduce((a, b) => a + b)).toBe(all.n);
+    expect(all.width).toBeGreaterThan(3 * ten.width);
   }, 60_000);
 
   it.each(PICKS)('a team’s FirstChange: %s', async (_, filters) => {
@@ -184,19 +242,29 @@ describe('each widget is the site’s own view of the same data', () => {
     const want = rows(site, 'avg-row');
     expect(want.length).toBeGreaterThan(8);
     expect(rows(mine, 'first-change-row')).toEqual(want);
-    expect(part(mine, 'data-testid="selection-label"')).toBe(part(site, 'data-testid="selection-label"'));
+    expect(text(part(mine, 'data-testid="widget-who"'))).toBe('Orlando Magic');
+    expect(text(part(mine, 'data-testid="widget-range"'))).toMatch(/^First changes · (All 2025-26|Last \d+) /);
+    noFurniture(mine);
   }, 60_000);
 
   it('GameChart', async () => {
-    const { GameBlock, page } = await kit();
+    const { GameBlock, gameWidth, page } = await kit();
     const { GameView } = await import('../src/components/GameView.tsx');
-    const { loadGame, loadIndex, loadSchedule } = await import('../src/app/data.ts');
-    const index = await loadIndex(season);
-    const { id } = index.filter((e) => e.home === team && e.periods > 4).at(-1)!; // with an overtime
+    const { loadGame, loadIndex } = await import('../src/app/data.ts');
+    const { id } = (await loadIndex(season)).filter((e) => e.home === team && e.periods > 4).at(-1)!; // with an overtime
+    const g = await loadGame(season, id);
     const site = await draw(page(createElement(GameView, { ...base, route: { view: 'game', game: id, team, season, filters: DEFAULT_FILTERS } }), DEFAULT_FILTERS));
-    const mine = await draw(createElement(GameBlock, { g: await loadGame(season, id), index, schedule: await loadSchedule(season).catch(() => null), team }));
-    for (const mark of ['data-testid="game-chart"', 'data-testid="chart-legend"']) expect(part(mine, mark), mark).toBe(part(site, mark));
-    // the date is a link in the widget, plain text on the page itself
-    expect(part(mine, 'data-testid="game-head"').replace(/<a [^>]*data-testid="game-link">(.*?)<\/a>/, '$1')).toBe(part(site, 'data-testid="game-head"'));
+    const mine = await draw(createElement(GameBlock, { g, team }));
+    expect(text(part(mine, 'data-testid="widget-title"'))).toContain(`${g.away.tri} ${g.away.score} @ `);
+    expect(text(part(mine, 'data-testid="widget-title"'))).toMatch(/, 202\d · Final\/\d?OT/);
+    noFurniture(mine);
+    // the same players in the same order, the same stints, minutes and fouls
+    const chart = (html: string) => part(html, 'data-testid="game-chart"');
+    for (const re of [/data-testid="gc-player-row" data-player="(\d+)"/g, /data-testid="stint" (data-start="\d+" data-end="\d+")/g, /data-testid="gc-min">([^<]*)</g, /data-testid="gc-pf">([^<]*)</g]) {
+      expect(all(chart(site), re).length).toBeGreaterThan(15);
+      expect(all(chart(mine), re)).toEqual(all(chart(site), re));
+    }
+    expect(all(mine, /data-testid="(foul-mark)"/g)).toHaveLength(g.players.reduce((n, p) => n + (p.stints.length ? (p.fouls?.length ?? 0) : 0), 0));
+    expect(gameWidth(g)).toBeLessThan(1100);
   }, 60_000);
 });

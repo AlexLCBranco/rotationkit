@@ -1,7 +1,7 @@
 // Single-game chart logic (pure): foul marks and foul trouble, per-quarter minutes/fouls, game-type badge,
 // lineups and the cursor, and the collision-free label layout of a player row.
 
-import { CHART, CHART_COMPACT, FOUL_TROUBLE, GAME_TYPE, PATTERN_CONFIG } from './config.ts';
+import { CHART, CHART_BOARD, CHART_COMPACT, FOUL_TROUBLE, GAME_TYPE, PATTERN_CONFIG } from './config.ts';
 import { blowoutIntervals } from './patterns.ts';
 import { formatClock, formatDuration, gameLength, periodAt, periodEnd, REG_PERIODS } from './time.ts';
 import type { Game, PlayerGame, Stint } from './types.ts';
@@ -327,8 +327,9 @@ function nearestFree(desired: number, w: number, occ: Occ, min: number, max: num
  * Row layout. `from` (default 0 = whole game) starts the timeline at that elapsed time, at a period start (the Q4
  * view uses from = start of Q4): x is measured from there and only stints, fouls and PF badges from that period on are
  * laid out. Foul numbers stay cumulative over the whole game.
+ * `board` (RK-49, the whiteboard's chart): only bars, with their minutes inside or beside them; no foul numbers or badges.
  */
-export function layoutRow(p: PlayerGame, periods: number, width: number, opts: { trouble?: boolean; from?: number; points?: boolean; compact?: boolean } = {}): RowLayout {
+export function layoutRow(p: PlayerGame, periods: number, width: number, opts: { trouble?: boolean; from?: number; points?: boolean; compact?: boolean; board?: boolean } = {}): RowLayout {
   const from = opts.from ?? 0;
   const firstPeriod = periodAt(from + 0.05);
   const total = gameLength(periods) - from;
@@ -336,7 +337,7 @@ export function layoutRow(p: PlayerGame, periods: number, width: number, opts: {
   const occ: Record<Lane, Occ> = { top: [], bar: [], bottom: [] };
   // One bar per stint as stored: stints never cross a quarter, so bars split at quarter lines like the reference chart.
   const display = from ? p.stints.filter((st) => st[0] >= from) : p.stints;
-  const marks = from ? foulMarks(p).filter((m) => m.period >= firstPeriod) : foulMarks(p);
+  const marks = opts.board ? [] : from ? foulMarks(p).filter((m) => m.period >= firstPeriod) : foulMarks(p);
 
   // Bars (fixed geometry, proportional to time).
   const bars: BarLayout[] = display.map((st) => {
@@ -355,7 +356,7 @@ export function layoutRow(p: PlayerGame, periods: number, width: number, opts: {
   // Per-quarter PF badges, right-aligned at the end of the quarter, in the top lane.
   const badges: BadgeLayout[] = [];
   for (const q of quarterStats(p, periods)) {
-    if (!q.pf || q.period < firstPeriod) continue;
+    if (opts.board || !q.pf || q.period < firstPeriod) continue;
     const x = (periodEnd(q.period) - from) * k - BADGE_W - 1;
     badges.push({ period: q.period, n: q.pf, box: { x, w: BADGE_W, lane: 'top' } });
     occ.top.push([x, x + BADGE_W]);
@@ -399,13 +400,13 @@ export function layoutRow(p: PlayerGame, periods: number, width: number, opts: {
         break;
       }
     }
-    if (!placed) {
+    if (!placed && !opts.board) {
       const center = b.x + b.w / 2 - w / 2;
       const x = nearestFree(center, w, occ.top, Math.max(0, center - 24), Math.min(width, center + w + 24));
       if (x !== null) placed = { x, w, lane: 'top' };
     }
-    if (!placed && opts.compact) {
-      // Compact rows have no bottom lane: no room = no label (the readout still gives the duration).
+    if (!placed && (opts.compact || opts.board)) {
+      // These rows have no bottom lane: no room = no label (the readout still gives the duration).
       b.label = { ...b.label, text: '', x: b.x, w: 0, lane: 'bar', inside: false };
       continue;
     }
@@ -425,7 +426,7 @@ export function layoutRow(p: PlayerGame, periods: number, width: number, opts: {
     ticks,
     badges,
     usesBottom,
-    height: opts.compact ? CHART_COMPACT.laneTopPx + CHART_COMPACT.barPx : CHART.laneTopPx + CHART.barPx + (usesBottom ? CHART.laneBottomPx : 0),
+    height: opts.board ? CHART_BOARD.laneTopPx + CHART_BOARD.barPx + CHART_BOARD.laneBottomPx : opts.compact ? CHART_COMPACT.laneTopPx + CHART_COMPACT.barPx : CHART.laneTopPx + CHART.barPx + (usesBottom ? CHART.laneBottomPx : 0),
   };
 }
 

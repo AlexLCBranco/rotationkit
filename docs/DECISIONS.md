@@ -521,3 +521,8 @@ Scripts route through `HTTPS_PROXY` automatically when it is set (cloud session)
   `data-state` mark. Vercel adds
   `Access-Control-Allow-Origin: *` to every static file by itself, so the header cannot be absent for other sites: it
   always names the gauntlet (v0.30.1), and a browser refuses the file to any other site.
+- 2026-12-25 (RK-49): the whiteboard's widgets no longer copy the site's blocks (the owner: "doesnt work in a gauntlet
+  setting it has to look differently than the website"), so a restyle of the site no longer reaches them by itself; the
+  tests now compare what they say (games, stints, numbers) with the page, not how they look. The box is optional
+  (`width`, `height`), so the kit's number stays 1. Claude's picks, not confirmed by the owner: no foul numbers, legend,
+  "usual" outlines or pinned line-up panel in the game chart, no photos, no rest / TV / box score marks on a player's rows.
