@@ -54,3 +54,6 @@
 .gc-board .margin-final { display: none; }
 .gc-track > i.gc-foul-mark { top: 0; width: 3px; height: 5px; margin-left: -1.5px; border-radius: 1px; background: var(--foul); outline: 1px solid #181818; z-index: 2; }
 .gc-board-dnp { padding-top: 3px; font-size: 12px; color: #b4b4b4; }
+/* the whiteboard moves the widget itself: a column pinned to the window's edge would leave its place in a wide chart */
+.gc-board .gc-sticky, .gc-board .gc-sticky-r, .gc-board .gc-cursor-handle { position: relative; }
+.gc-board .gc-sticky, .gc-board .gc-sticky-r { left: auto; right: auto; }

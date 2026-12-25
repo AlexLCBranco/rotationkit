@@ -40,9 +40,15 @@ const layoutOf = (widget: Locator) =>
       return r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 1 || r.bottom > b.bottom + 1;
     };
     const scrolls = (e: HTMLElement) => /auto|scroll/.test(getComputedStyle(e).overflow) || (e.closest('svg') === null && /hidden|clip/.test(getComputedStyle(e).overflow) && e.scrollWidth > e.clientWidth + 1 && !e.matches('.bar, .gc-bar, .bar-part'));
+    // a chart's rows: name and minutes, then the bars, then the fouls, none over another
+    const over = [...root.querySelectorAll('.gc-row')].filter((r) => {
+      const [left, track, pf] = ['.gc-left', '.gc-track', '.gc-pf'].map((c) => r.querySelector(c)!.getBoundingClientRect());
+      return left!.right > track!.left + 1 || track!.right > pf!.left + 1;
+    });
     const texts = seen.filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()));
     return {
       outside: seen.filter(out).map(name),
+      over: over.map(name),
       scrolls: [root as HTMLElement, ...seen].filter((e) => scrolls(e)).map(name),
       box: [b.width, b.height].map(Math.round),
       fills: [inner.width / b.width, inner.height / b.height],
@@ -73,6 +79,7 @@ for (const [name, what, kind, props] of WIDGETS)
       const l = await layoutOf(w);
       const at = `${width} x ${height}`;
       expect(l.outside, at).toEqual([]);
+      expect(l.over, at).toEqual([]);
       expect(l.scrolls, at).toEqual([]);
       expect(l.smallest, at).toBeGreaterThanOrEqual(12);
       if (width) {
