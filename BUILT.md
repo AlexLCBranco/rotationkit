@@ -8,6 +8,9 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 - RK-49 — Whiteboard widgets: a look made for the whiteboard, not the website's (v0.31.0)
   Nothing changes on the site itself: the player bars, the game chart and the first changes that the gauntlet shows are now compact, with one title line and text you can read.
 
+### Internal
+- Tests of Home and a player's rows no longer fail while a game of today is played but not loaded: their clock stands on the day after the last loaded game
+
 ## 2026-12-24
 - Only the gauntlet can read the whiteboard widgets' files and the rotation data from another site (v0.30.1)
   Until now any website could read them, because the host allows that unless told otherwise.

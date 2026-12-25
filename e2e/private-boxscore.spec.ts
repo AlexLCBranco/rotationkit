@@ -1,6 +1,7 @@
 // RK-41 (desktop, private build): the "Box score ↗" button on a game page and in every games list; the dates and rows
 // keep opening the rotation page here. The public build has none (e2e/sites.spec.ts).
 
+import { nothingMissing } from './notLoadedData.ts';
 import { test, expect } from '@playwright/test';
 import { settle } from './helpers.ts';
 import { checkButton, checkPlayerRows, expectedUrl, GAME, GAME_URL, PLAYER } from './boxscoreHelpers.ts';
@@ -42,6 +43,7 @@ test('a player\'s Game by game list: the button on each row; the date still open
 });
 
 test('Home\'s game cards, the closers and rest-and-return lists, and the schedule pop-up have the button', async ({ page }) => {
+  await nothingMissing(page);
   await page.goto('/');
   await settle(page);
   const cards = page.locator('[data-testid=dv-game][data-finished="1"]');

@@ -5,6 +5,8 @@ import { mkdirSync } from 'node:fs';
 import { CURRENT, expectNoCutText, noSidewaysScroll, settle, trackErrors } from './helpers.ts';
 import { CLE, LINE, NOTE, lastGame, oneGameBehind, player } from './notLoadedData.ts';
 
+// (a team file still on its way when a test ends is no failure)
+test.afterEach(({ page }) => page.unrouteAll({ behavior: 'ignoreErrors' }));
 test.beforeEach(async ({ page }) => {
   mkdirSync('screenshots', { recursive: true });
   await oneGameBehind(page);

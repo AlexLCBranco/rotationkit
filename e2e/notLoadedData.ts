@@ -18,6 +18,12 @@ export const lastGame = index.filter((e) => e.home === 'ORL' || e.away === 'ORL'
 const orl = read(`data/${CURRENT}/games/${lastGame.id}.json`) as Game;
 export const player = orl.players.find((p) => p.team === 'ORL' && p.played && p.stints.length)!;
 
+/** The clock stands at noon (UTC) after the last day in the data: a game played today with no data yet (RK-47) is not there. */
+export async function nothingMissing(page: Page) {
+  const last = (read(`data/${CURRENT}/index.json`) as GameIndexEntry[]).map((e) => e.date.slice(0, 10)).sort().at(-1)!;
+  await page.clock.setFixedTime(new Date(Date.parse(`${last}T12:00:00Z`) + 86_400_000));
+}
+
 export async function oneGameBehind(page: Page) {
   await page.clock.setFixedTime(new Date('2026-12-17T05:00:00Z'));
   const json = (path: string, body: unknown) => page.route(`**/data/${CURRENT}/${path}`, (r) => r.fulfill({ json: body }));

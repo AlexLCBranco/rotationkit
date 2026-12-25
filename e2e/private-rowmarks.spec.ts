@@ -4,6 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { expectNoCutText, noSidewaysScroll, settle, trackErrors } from './helpers.ts';
+import { nothingMissing } from './notLoadedData.ts';
 import { BRUNSON, CHI_B2B } from './rowMarks.ts';
 
 for (const width of [1280, 1900])
@@ -11,6 +12,7 @@ for (const width of [1280, 1900])
     const errors = trackErrors(page);
     mkdirSync('screenshots', { recursive: true });
     await page.setViewportSize({ width, height: 900 });
+    await nothingMissing(page);
     await page.goto(BRUNSON);
     await settle(page);
     const row = page.getByTestId('game-row').filter({ has: page.locator(`a[href*="${CHI_B2B}"]`) });

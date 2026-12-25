@@ -6,6 +6,7 @@
 import { test, expect } from '@playwright/test';
 import { existsSync } from 'node:fs';
 import { settle } from './helpers.ts';
+import { nothingMissing } from './notLoadedData.ts';
 
 const isPrivate = () => test.info().project.name.startsWith('private');
 
@@ -19,6 +20,7 @@ const PAGES: [string, string][] = [
 
 for (const [name, path] of PAGES)
   test(`${name}: private-only things only on the private build`, async ({ page }) => {
+    await nothingMissing(page);
     await page.goto(path);
     await settle(page);
     await expect(page.getByTestId('footer')).toBeVisible();
