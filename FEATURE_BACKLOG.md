@@ -184,7 +184,8 @@ The player page, from the same walk-through (owner, 2026-12-27, with pictures of
 2. Home, over "Latest games": "My players", one line each, newest game first: photo, name, team, his last game ("Dec 26 @ BOS"), Min with 1st / 2nd half, his 4th-quarter bar drawn small, and the tag of a missed game with its reason. A click opens his page. No star yet: one line saying how to add one.
 3. Leaders: a "My players" switch beside the team picker, on every view (RK-50's Last night too).
 4. "Go anywhere" lists the starred players first when its box is empty, before the last five opened.
-5. An "Export / Import my list" pair in the footer's private part writes and reads one small file with the stars and the notes of RK-61, so a cleared browser loses nothing.
+5. No new request per starred player: "My players" is drawn from files Home already loads, or from one small file the data job writes for it. If neither is possible, stop and ask the owner with the count.
+6. An "Export / Import my list" pair in the footer's private part writes and reads one small file with the stars and the notes of RK-61, so a cleared browser loses nothing.
 **Tests:** unit: the list's order, a player traded (both teams, one star). e2e desktop and phone: star on the page → he is on Home and in Leaders' switch; export, clear, import.
 **Estimate:** build ~90 min · suite ~6 min
 
@@ -264,7 +265,7 @@ Blocked: waits for rotationkit RK-55
 2. Until the gauntlet's rewrite exists (gauntlet GT-146) the site keeps answering at rotationkit.vercel.app exactly as today: old addresses (`/?game=`, `/player/…`, `/leaders`) still open the same pages there.
 3. The public build is untouched: it stays at the root of its own address.
 4. Every link the site writes to itself goes through one helper that adds the base, and a test scans the built files for a root-absolute link that would miss it.
-5. Vercel budget: say in the report how many requests one page load costs before and after.
+5. Vercel budget (owner, 2026-12-27: "is anything anywhere costing a lot of requests here"): count the requests of one load of Home, a game, a player page and Leaders at the old address, and say them in the report. This item changes none of them.
 **Tests:** e2e desktop and phone run against the build served under `/rotations/`: every route, a deep link, the widgets' manifest. Unit: the helper.
 **Estimate:** build ~120 min · suite ~6 min
 
@@ -278,6 +279,7 @@ Blocked: waits for gauntlet GT-146
 2. What the browser kept for the old address goes along once: the last team and last players (`rk.team`, `rk.recent`), the readout settings, the stars, names and notes of RK-58 to RK-61. Use the way calendarkit took its notes along; say in the report what was moved.
 3. `SITES.md`: "Private: https://gauntlet-home.vercel.app/rotations".
 4. The widgets' files answer at both addresses until gauntlet GT-146 reads the new one.
+5. Vercel budget: a page reached through the gauntlet's rewrite may count on both projects. Before switching the move on, count one load of Home, a game, a player page and Leaders at the new address against RK-64's numbers. If a page costs more than twice what it did, or more than 60 requests, do not switch it on: leave the item with a `Blocked:` question to the owner that says the numbers.
 **Tests:** e2e: an old address lands on the new one with the same page; the stored keys are there after the move.
 **Estimate:** build ~70 min · suite ~6 min
 
@@ -287,7 +289,7 @@ Blocked: waits for gauntlet GT-146
 Blocked: waits for rotationkit RK-65, bettracker BT-283
 **Sites:** private only
 **What:**
-1. The player page asks bettracker once for this player's bets (BT-283, same address, his login cookie; not logged in or no answer: nothing is shown and nothing breaks, with one quiet line "Log in to BetTracker to see your bets here" and its link).
+1. The player page asks bettracker once per player opened, never again while that page stays open, and not at all for a player the owner has no bet on once a first answer said so that day (kept for the day in the browser). It asks bettracker once for this player's bets (BT-283, same address, his login cookie; not logged in or no answer: nothing is shown and nothing breaks, with one quiet line "Log in to BetTracker to see your bets here" and its link).
 2. On a game row with a bet on him: a small mark after the tags with the pick and how it ended in bettracker's own words and colour ("25 pts · Lost by 1", "4 4q pts · Won"); several bets: one mark each; a click opens that bet in bettracker.
 3. With "Show" on the 4th quarter or 2nd half (RK-53), a bet on that part of the game is marked brighter than the others.
 4. Left column: "Your bets on him: 7 · 3-4 · −1,2u" (bettracker's own count and units, never worked out here), a link to his page in bettracker's "Players & teams".
