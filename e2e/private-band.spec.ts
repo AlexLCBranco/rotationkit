@@ -100,7 +100,7 @@ test('a square goes to its game and marks it; the legend names reasons', async (
   await expect(page.locator(`[data-testid=player-grid] .row[data-game="${id}"]`)).toHaveAttribute('data-marked', '1');
 });
 
-for (const [width, more] of [[1280, ''], [1280, '&show=q4'], [1024, ''], [1900, '&show=h2']] as const)
+for (const [width, more] of [[1280, ''], [1280, '&show=q4'], [1024, ''], [960, ''], [1900, '&show=h2']] as const)
   test(`${width} px${more}: no box is cut or lies over another, no sideways scroll`, async ({ page }) => {
     await open(page, width, 900, more);
     const boxes = page.getByTestId('sit-box');

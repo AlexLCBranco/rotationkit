@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-27
+- Player page: in a narrow window the "OUT" tag no longer sticks out of its place (v0.35.1)
+  On your own copy, the reason he missed a game now breaks onto a second line in a narrow window.
 - RK-54 — Player page: the games start near the top, under one average line and one heading that stays (v0.35.0)
   On your own copy, the long sentences and the empty box over the games are gone, each First change box stands over its own quarter, every row has his minutes per half, and a bar's details pop up over it.
 - RK-53 — Player page: the filters are a bar that stays, and "Show" zooms to the 2nd half or the 4th quarter (v0.34.0)
