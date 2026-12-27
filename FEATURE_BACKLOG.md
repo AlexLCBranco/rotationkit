@@ -173,6 +173,155 @@ The player page, from the same walk-through (owner, 2026-12-27, with pictures of
 **Tests:** unit: the per-stint numbers of a fixture game add up to its box score for every player; a same-clock free throw after a sub lands in the right stint; a stint with no shot. e2e: hover a bar → the three lines; switch "Turnovers" off in Settings → gone.
 **Estimate:** build ~150 min · suite ~6 min
 
+"Going all out" on the private site (owner, 2026-12-27: asked for "a list where going all out would improve stuff", then "all ur suggestions are fine and fuck the prop lines"). Prop lines beside his minutes are not planned: paid odds data. Nothing here is for the public site.
+
+### RK-58 — A watchlist: star the players you follow
+**In short:** A star on any player puts him on your list; Home opens with your players' last games, and Leaders gets a "My players" switch.
+**Batch:** F
+**Sites:** private only
+**What:**
+1. A star beside the player's name on his page, on roster lines (on hover) and on search results. A click adds or removes him; it is kept in the browser (`rk.watch`, by player id) and is in the address of nothing.
+2. Home, over "Latest games": "My players", one line each, newest game first: photo, name, team, his last game ("Dec 26 @ BOS"), Min with 1st / 2nd half, his 4th-quarter bar drawn small, and the tag of a missed game with its reason. A click opens his page. No star yet: one line saying how to add one.
+3. Leaders: a "My players" switch beside the team picker, on every view (RK-50's Last night too).
+4. "Go anywhere" lists the starred players first when its box is empty, before the last five opened.
+5. An "Export / Import my list" pair in the footer's private part writes and reads one small file with the stars and the notes of RK-61, so a cleared browser loses nothing.
+**Tests:** unit: the list's order, a player traded (both teams, one star). e2e desktop and phone: star on the page → he is on Home and in Leaders' switch; export, clear, import.
+**Estimate:** build ~90 min · suite ~6 min
+
+### RK-59 — One click: "without the players out tonight"
+**In short:** A button on the player page applies every teammate who missed the last game as the Without filter at once.
+**Batch:** F
+**Sites:** private only
+**What:**
+1. In the left column's "Missed Dec 25: …" line (RK-52), a small button "See him without them". It sets TEAMMATES to Without those players (RK-33 takes several) and the bar (RK-53) says "Without Goldin +2".
+2. It uses the players who missed the team's last game and have played at least one game this season with him; one he has never shared the floor with is left out and the hover says so.
+3. Fewer than 3 games match: the page's usual "not enough games" words, with the count, and "Reset" takes it off.
+4. The line's own "?" says once that this is the last game's box score, not an injury report: tonight's list may differ.
+**Tests:** unit: the players picked; one with no shared game left out. e2e: the click sets the filter and the address; Reset clears it.
+**Estimate:** build ~40 min · suite ~6 min
+
+### RK-60 — Your own names for the patterns
+**In short:** The patterns in the First change boxes can carry the names you use, starting with "Mitchell minutes" for "starts, rests, finishes".
+**Batch:** F
+Blocked: waits for rotationkit RK-55
+**Sites:** private only
+**Why (owner, 2026-11-21):** "Donovan Mitchell minutes" is his name for a player who plays the start of the quarter, rests in the middle and comes back to finish; he did not want his own names on a public site. 2026-12-27: the site is private, "go all out".
+**What:**
+1. "Settings" gets "My names": one row per pattern of RK-55 with its plain words and a box for his name. "Starts, rests A to B, finishes" comes filled with "Mitchell minutes"; the others are empty. Kept in the browser, and in RK-58's export file.
+2. A pattern with a name is written by it everywhere the plain words stand: the boxes ("Mitchell minutes · 7:00 to 3:30 · 3 games"), the filter chip, the hovers (which still say the plain words under the name).
+3. Leaders' "4th quarter: rest and return" view takes the same name in its title on the private site, its rule unchanged.
+4. "Solo banana minutes" (his name for minutes where a player scores less, 2026-11-21) is not in this item: it has no rule yet. It is idea I-1.
+**Tests:** unit: a named and an unnamed pattern's words. e2e: rename one in Settings → the box and the chip say it.
+**Estimate:** build ~45 min · suite ~6 min
+
+### RK-61 — Your notes on a player
+**In short:** One or more short lines you type about a player show under his name every time you open him, each with the day you wrote it.
+**Batch:** F
+**Sites:** private only
+**What:**
+1. In the left column under the two short lines (RK-52): "+ note". A click opens a one-line box; Enter or a click outside saves it (never lost on a click away); each note shows its text and "Dec 27" in small type, newest first, with a hover "×" to delete and a click to edit. Ctrl+Z right after a delete brings it back.
+2. Kept in the browser by player id (`rk.notes`), in RK-58's export file.
+3. A player with a note has a small dot by his name on roster lines and in "My players" (RK-58); its hover is the newest note.
+4. Long notes wrap in the column; nothing is cut with "…".
+**Tests:** e2e desktop and phone: add, edit by click, click outside saves, delete and undo; the dot on the roster.
+**Estimate:** build ~50 min · suite ~6 min
+
+### RK-62 — No text written for strangers, on every page
+**In short:** Every sentence that explains how to read the site moves behind a "?", on all pages, so each page starts with its content.
+**Batch:** G
+**Sites:** private only
+**What:**
+1. Go through Home, Games (a game, the 4th-quarter view, Full Q4), Averages, Leaders (its three views) and the player page: every line whose job is to explain a rule, a mark or a number ("players with at least 3 of the last 5…", "Each dot is a player…", the garbage-time rule under Leaders' switches, the tagline on Home) leaves the page.
+2. Each goes into the hover of one "?" beside the thing it explains, word for word, and stays on "How to read this". Nothing is deleted from the help page.
+3. What stays visible: names of things, counts, and any words that change with the filters (which games are listed, how many).
+4. The report lists every line moved, page by page, so he can ask for one back.
+5. A test holds the result: on a 1920 × 1080 window the first row of content of each page starts no lower than 300 px from the top of the page area.
+**Tests:** e2e desktop: the 300 px rule on every page; each "?" opens its text. Phone: no sideways scroll.
+**Estimate:** build ~80 min · suite ~6 min
+
+### RK-63 — From a player, one click to your other tools
+**In short:** The player's left column gets a row of small buttons: his page on the StatMuse builder, the team on CalendarKit, tonight's game board on the whiteboard, and the last box score on Hoops Junkie.
+**Batch:** G
+**Sites:** private only
+**What:**
+1. Under his team in the left column (RK-52), small labelled buttons in the order he uses elsewhere (HJ, HR is this site, CAL), each opening a new tab, each with RK-56's hint:
+   - "StatMuse": the StatMuse builder with this player filled in (the address the gauntlet's Rosters widget already builds for a player: its `src/rosters/links.ts`; copy that rule, do not invent one);
+   - "CAL": his team's schedule on the private CalendarKit (gauntlet-home.vercel.app/calendar);
+   - "Board": the whiteboard's board of his next game (`?game=<NBA game id>` on gauntlet-home.vercel.app), only when a next game is scheduled;
+   - "Box": his team's last game on Hoops Junkie (the link game rows already have).
+2. The roster lines get the StatMuse and Box buttons on hover, so a teammate is one click too.
+3. `SITES.md` gains these as private-only lines.
+**Tests:** unit: each address from a fixture player and game. e2e: the four buttons and their hints; no Board button with no next game.
+**Estimate:** build ~50 min · suite ~6 min
+
+### RK-64 — The private site can live at gauntlet-home.vercel.app/rotations
+**In short:** Nothing changes on screen yet: the private site is built so it also works under the same address as your other apps.
+**Batch:** H
+**Sites:** private only
+**Why:** his bets (bettracker) and his injury marks (the whiteboard) live at gauntlet-home.vercel.app, behind his login and in that address's own browser storage. A site at rotationkit.vercel.app can read neither. CalendarKit, footykit and bettracker are already served under that one address by the gauntlet's rewrites.
+**What:**
+1. The private build is served under the path `/rotations/` (Vite `base`, the per-page HTML files of RK-14, the widgets' files under `/rotations/rotakit/`, `version.json`, the data files), as calendarkit is under `/calendar/`. Read how calendarkit and bettracker did it first (calendarkit's `vercel.json` and base; bettracker BT-80 / BT-83) and follow the same shape.
+2. Until the gauntlet's rewrite exists (gauntlet GT-146) the site keeps answering at rotationkit.vercel.app exactly as today: old addresses (`/?game=`, `/player/…`, `/leaders`) still open the same pages there.
+3. The public build is untouched: it stays at the root of its own address.
+4. Every link the site writes to itself goes through one helper that adds the base, and a test scans the built files for a root-absolute link that would miss it.
+5. Vercel budget: say in the report how many requests one page load costs before and after.
+**Tests:** e2e desktop and phone run against the build served under `/rotations/`: every route, a deep link, the widgets' manifest. Unit: the helper.
+**Estimate:** build ~120 min · suite ~6 min
+
+### RK-65 — Hoop Rotations moves to gauntlet-home.vercel.app/rotations
+**In short:** The private site's address becomes gauntlet-home.vercel.app/rotations; the old address sends you there and brings your settings along.
+**Batch:** H
+Blocked: waits for gauntlet GT-146
+**Sites:** private only
+**What:**
+1. A browser on rotationkit.vercel.app is sent to the same page under gauntlet-home.vercel.app/rotations by the page itself (never a server redirect by host: the gauntlet fetches the pages from the old address, as bettracker's BT-83 found), keeping the rest of the address.
+2. What the browser kept for the old address goes along once: the last team and last players (`rk.team`, `rk.recent`), the readout settings, the stars, names and notes of RK-58 to RK-61. Use the way calendarkit took its notes along; say in the report what was moved.
+3. `SITES.md`: "Private: https://gauntlet-home.vercel.app/rotations".
+4. The widgets' files answer at both addresses until gauntlet GT-146 reads the new one.
+**Tests:** e2e: an old address lands on the new one with the same page; the stored keys are there after the move.
+**Estimate:** build ~70 min · suite ~6 min
+
+### RK-66 — Your bets on a player's page
+**In short:** A game row where you had a bet on him shows it ("25 pts · lost by 1"), and the left column says your record on him.
+**Batch:** I
+Blocked: waits for rotationkit RK-65, bettracker BT-283
+**Sites:** private only
+**What:**
+1. The player page asks bettracker once for this player's bets (BT-283, same address, his login cookie; not logged in or no answer: nothing is shown and nothing breaks, with one quiet line "Log in to BetTracker to see your bets here" and its link).
+2. On a game row with a bet on him: a small mark after the tags with the pick and how it ended in bettracker's own words and colour ("25 pts · Lost by 1", "4 4q pts · Won"); several bets: one mark each; a click opens that bet in bettracker.
+3. With "Show" on the 4th quarter or 2nd half (RK-53), a bet on that part of the game is marked brighter than the others.
+4. Left column: "Your bets on him: 7 · 3-4 · −1,2u" (bettracker's own count and units, never worked out here), a link to his page in bettracker's "Players & teams".
+5. No money amount is ever stored by this site; what it shows is what the answer says, for as long as the page is open.
+**Tests:** unit: marks from a fixture answer, a game with two bets, no answer. e2e with a stubbed answer: the marks, the record line, the logged-out line.
+**Estimate:** build ~80 min · suite ~6 min
+
+### RK-67 — Players you marked out on the whiteboard show as out here
+**In short:** A player you marked out or doubtful in the whiteboard's Rosters or Injuries widget carries that mark on rosters and on his own page here.
+**Batch:** I
+Blocked: waits for rotationkit RK-65
+**Sites:** private only
+**What:**
+1. The whiteboard keeps his marks in the browser under `gauntlet:player-marks` (gauntlet `src/rosters/marks.ts`). At the shared address this site can read it. Read the shape there first and copy its reader; this site only reads, never writes it.
+2. A player with a mark for today's app day (or with no day, if the marks have none): the same chip and words as the whiteboard's ("Out", "Maybe") by his name on roster lines, in "My players" (RK-58) and at the top of his own page, with the hover "You marked this on the whiteboard".
+3. RK-59's button uses these marks when there are any for his team today ("See him without the players you marked out"), and the last game's absences otherwise; the button's words say which.
+4. A change made on the whiteboard in another tab shows here without a reload (the browser's storage event).
+**Tests:** unit: the reader on the gauntlet's fixture shapes. e2e: write a mark into storage → the chip on the roster and on his page; RK-59's button names the marked players.
+**Estimate:** build ~60 min · suite ~6 min
+
+### RK-68 — Tonight's game while it is played
+**In short:** A game in progress shows each player's stretches on the floor so far, refreshed about once a minute while you have it open.
+**Batch:** J
+**Sites:** private only
+**What:**
+1. Today the data comes from a job that runs hourly on game nights, so a live game is up to an hour behind. This adds a live read for the one game on screen.
+2. A small server function on this site reads that game's play-by-play from the NBA's feed and answers the stints so far, built by the same code as the finished games (`stintsPbp.ts`), nothing else. The browser asks it once a minute only while a live game's page (or the page of a player whose team is playing) is open and its tab is in view; never in the background, never for finished games.
+3. The page says "LIVE · Q3 4:12 · updated 20 s ago" in red beside the score, the bars grow, and the player on the floor now has his open stint drawn to the current clock. When the game ends the page goes back to the stored data once the job has it, and says "final, full data in up to an hour" until then.
+4. Vercel budget, measured before it ships: the requests one watched game costs (expected about one a minute, so a few hundred a game). Say the number in the report. If one game costs more than 500, stop and ask the owner.
+5. The feed not answering: the last good stints stay, with "live data stopped at Q3 4:12".
+**Chosen in Claude chat, not yet confirmed by the owner:** once a minute; the 500-request stop.
+**Tests:** unit: stints from a half-played fixture play-by-play equal the first half of the finished one. e2e with a stubbed function: the LIVE line, a bar that grows between two answers, no request when the tab is hidden.
+**Estimate:** build ~150 min · suite ~6 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 _(empty)_
