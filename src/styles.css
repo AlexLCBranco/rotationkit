@@ -1479,8 +1479,8 @@ th .help-q { margin-left: 2px; }
 /* (words that lie on the halftime line cover it) */
 .big-bars .pv-statline, .big-bars .strip .dnp-inline { position: relative; z-index: 2; background: var(--bg); }
 .half-line i { position: absolute; top: 0; bottom: 0; border-left: 1px dashed rgba(255, 255, 255, 0.45); }
-.row[data-marked] > * { animation: row-marked 2s ease-out; }
-@keyframes row-marked { 0%, 60% { background-color: rgba(78, 161, 255, 0.35); } 100% { background-color: transparent; } }
+.big-bars .row > * { transition: background-color 0.4s; }
+.big-bars .row[data-marked] > * { background-color: rgba(78, 161, 255, 0.35); }
 .stint-pop { position: fixed; z-index: 60; left: 0; top: 0; max-width: calc(100vw - 16px); background: #05070a; border: 1px solid #3a4150; border-radius: 6px; padding: 4px 10px; font-size: 13px; pointer-events: none; font-variant-numeric: tabular-nums; }
 @media (max-width: 767px) {
   .pl-avg-top, .pl-fourth { margin: 4px 0; }

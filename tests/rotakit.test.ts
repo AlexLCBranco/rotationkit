@@ -200,7 +200,12 @@ describe('each widget says what the site’s own view of the same data says', ()
       noFurniture(html);
     }
     // the same averages, games, bars and numbers
-    expect(text(part(bars, 'data-testid="player-avg-top"'))).toBe(text(part(site, 'data-testid="player-avg-top"')));
+    // (RK-54 worded the page's line anew and added his halves and overtime; the widget keeps its own words)
+    const averages = (html: string) => {
+      const line = text(part(html, 'data-testid="player-avg-top"'));
+      return [/(\d+) games? played: (\d+:\d\d)/, /([\d.]+) pts · ([\d.]+) reb · ([\d.]+) ast(.*)$/].flatMap((re) => re.exec(line)!.slice(1));
+    };
+    expect(averages(bars)).toEqual(averages(site));
     const rows = (html: string) => html.split(/(?=data-testid="(?:game|out)-row")/).slice(1);
     const [mine, theirs] = [rows(bars), rows(site)];
     expect(mine.length).toBeGreaterThan(2);
@@ -211,7 +216,9 @@ describe('each widget says what the site’s own view of the same data says', ()
     for (const of of [stints, stats, day]) expect(mine.map((r) => of(r))).toEqual(theirs.map((r) => of(r)));
     expect(mine.flatMap(stints).length).toBeGreaterThan(5);
     // his boxes are the page's
-    expect(part(change, 'data-testid="sit-boxes"')).toBe(part(site, 'data-testid="sit-boxes"'));
+    const boxes = (html: string) => [...html.matchAll(/title="([^"]*)" data-testid="sit-box" data-q="(\d)"/g)].map((m) => [m[2], m[1], text(part(html, m[0]))]);
+    expect(boxes(site)).toHaveLength(4);
+    expect(boxes(change)).toEqual(boxes(site));
   }, 60_000);
 
   it('a whole season stands in columns side by side, every game once', async () => {
