@@ -17,6 +17,7 @@ import { formatUsg } from '../domain/usage.ts';
 import { Headshot, TeamCellLogo } from './Headshot.tsx';
 import { HelpLink } from './HelpLink.tsx';
 import { PlayerLink, TeamLink } from './Links.tsx';
+import { TwoColumns } from './TwoColumns.tsx';
 
 const TOP_ROWS = 25;
 type Sort = LeaderOpts['sort'];
@@ -92,7 +93,7 @@ export function LeadersNight({ night, season, q, filters, onSort }: { night: Nig
       </a>
     );
   };
-  const props = { rows: list, sort: q.sort, onSort, gameLink };
+  const props = { sort: q.sort, onSort, gameLink };
   return (
     <>
       <p className="muted ld-note" data-testid="leaders-note">
@@ -114,7 +115,7 @@ export function LeadersNight({ night, season, q, filters, onSort }: { night: Nig
       )}
       {rows.length > 0 && (
         <div className="ln-board" data-testid="night-board">
-          {phone ? <PhoneTable key={`${date}`} {...props} /> : <NightTable {...props} />}
+          {phone ? <PhoneTable key={`${date}`} rows={list} {...props} /> : <TwoColumns rows={list} table={(part) => <NightTable rows={part} {...props} />} />}
           {rows.length > TOP_ROWS && (
             <button className="link ln-more" onClick={() => setShowAll(!showAll)} data-testid="night-show-all">
               {showAll ? `Show top ${TOP_ROWS}` : `Show all (${rows.length})`}

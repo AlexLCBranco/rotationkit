@@ -11,20 +11,6 @@ Dropped: RK-64 (2026-12-27, owner: his bets and whiteboard marks do not have to 
 From the owner's walk-through of how he uses Hoop Rotations (2026-12-27, Claude chat). His words are in quotes.
 Every item of this walk-through (RK-50 to RK-57) is for the private site, by his word (2026-12-27): "its the same deal as the other websites if this ever goes live there will be a private version and a public version so go all out here this isnt a public version". The public site keeps what it has until he says otherwise.
 
-### RK-51 — Leaders: the dots chart is gone
-**In short:** The chart of dots at the left of Leaders is removed, and the table takes its place across the page.
-**Batch:** A
-**Sites:** private only
-**Why (owner, 2026-12-27, asked whether he uses the chart):** "bro these charts look fun as a concept but in an everyday setting i need clearer stuff fucking twitter does this all the time \"hEY GuYs lOoK At mY uNnEcEsSeSsArIlY CoMpLicAtEd lOoKiNg gRaPh tHaT iLlUsTrAtEs a vErY SiMpLe IdEa".
-**What:**
-1. In "Minutes & points" the scatter, its caption and its help text are gone for every choice of Games (Last night, Last 5, Last 10, Season). The table starts at the page's left edge.
-2. With the room won, at 1280 px and wider the table runs in two columns side by side with ranks continuing, as Full Q4's season list does (RK-32), so more players fit without scrolling. Narrower: one column.
-3. The chart's code and tests are deleted, not hidden. The public build has no Leaders chart either once this ships there; until the owner says so it stays as it is on the public site (`IS_PRIVATE`), and `SITES.md` says it.
-**Chosen in Claude chat, not yet confirmed by the owner:** gone from the averages too, not only from Last night; the two-column table.
-**Tests:** e2e (desktop and phone): no chart on /leaders; two columns at 1920, one at 390; no sideways scroll.
-**Estimate:** build ~40 min · suite ~6 min
-
-
 The player page, from the same walk-through (owner, 2026-12-27, with pictures of Davion Mitchell's page on his 1900 px screen, where the first game row started two thirds of the way down). How he gets there: "the search player thing". What he looks for: "usually its about his second half and or 4th quarter rotation". Colours are not part of these items: "colors are whatever right now we figure that out later". Sketches were shown in Claude chat and are not in the repo: the words here are what was agreed, and the builder shows him the result.
 
 ### RK-52 — Player page: a fixed left column with the player, his next game and the roster

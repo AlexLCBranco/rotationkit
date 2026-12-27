@@ -76,7 +76,7 @@ test('the switches count for the night and for "usually"; the other choices stil
   await page.getByRole('button', { name: 'Second half' }).click();
   await page.getByRole('checkbox', { name: 'Include overtime' }).check();
   await page.getByRole('checkbox', { name: 'Hide garbage time' }).uncheck();
-  await page.locator('[data-testid=night-table] th.sortable button', { hasText: 'PTS' }).click();
+  await page.locator('[data-testid=night-table] th.sortable button', { hasText: 'PTS' }).first().click();
   const exp = want(last, { part: 'h2', ot: true, noGarbage: false, sort: 'pts' });
   await expect.poll(() => ids(page)).toEqual(exp.slice(0, 25).map((r) => `${r.rank} ${r.id}`));
   await expect(page.getByTestId('night-usual').first()).toHaveText(exp[0]!.usual === null ? 'new' : exp[0]!.usual.toFixed(1));
@@ -92,6 +92,36 @@ test('the switches count for the night and for "usually"; the other choices stil
   await page.reload();
   await expect(games(page).getByRole('button', { name: 'Season' })).toHaveAttribute('aria-pressed', 'true');
 });
+
+// RK-51: no chart of dots, the table from the left edge, two columns with room for them.
+for (const [width, cols] of [[1920, 2], [1280, 2], [1100, 1]] as const)
+  test(`no dots chart at ${width} px; the table in ${cols} column(s), ranks continuing`, async ({ page }) => {
+    await nothingMissing(page);
+    await page.setViewportSize({ width, height: 900 });
+    for (const [name, w, row] of [['night', '', 'night-row'], ['last5', '&w=5', 'leaders-row'], ['last10', '&w=10', 'leaders-row'], ['season', '&w=season', 'leaders-row']] as const) {
+      await page.goto(`/leaders?s=${CURRENT}${w}`);
+      await settle(page);
+      await expect(page.getByTestId(row).first()).toBeVisible();
+      await expect(page.getByTestId('leaders-scatter')).toHaveCount(0);
+      await expect(page.getByTestId('leaders-dot')).toHaveCount(0);
+      const box = page.getByTestId('leaders-cols');
+      await expect(box).toHaveAttribute('data-cols', String(cols));
+      await expect(box.locator('table')).toHaveCount(cols);
+      expect((await box.boundingBox())!.x).toBeLessThanOrEqual(16);
+      // side by side: both start at the same height, and nothing of a table is cut or needs a scroll
+      const tables = await box.locator('.table-wrap').evaluateAll((els) => els.map((e) => ({ top: e.getBoundingClientRect().top, over: e.scrollWidth - e.clientWidth })));
+      for (const t of tables) {
+        expect(t.top).toBe(tables[0]!.top);
+        expect(t.over, name).toBeLessThanOrEqual(0);
+      }
+      if (row === 'leaders-row') {
+        const ranks = await page.getByTestId(row).evaluateAll((els) => els.map((e) => Number(e.querySelector('td')!.textContent)));
+        expect(ranks).toEqual(ranks.map((_, i) => i + 1));
+      }
+      await noSidewaysScroll(page, name);
+      await page.screenshot({ path: `screenshots/rk51-${name}-${width}.png` });
+    }
+  });
 
 test("a row's game link opens that game: the 4th quarter, or the whole game for the second half", async ({ page }) => {
   await nothingMissing(page);

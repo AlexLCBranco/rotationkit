@@ -12,4 +12,5 @@ Public: not live yet
 - Three live widgets for the gauntlet whiteboard (a player's rotation bars, one game's chart, first changes): the site offers their files, and lets only the gauntlet read them
 
 ## Only on the public site
+- On Leaders, the chart of dots beside the table (gone from the private site, where the table takes the whole width)
 - On a wide screen, a player's page has a right column with "Next game" and the "His games" table

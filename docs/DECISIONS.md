@@ -529,3 +529,5 @@ Scripts route through `HTTPS_PROXY` automatically when it is set (cloud session)
 - 2026-12-27 (RK-50): one night shows every game of the day, also a play-in, playoff or Cup final game, and "Usually" always counts
   the regular season, so the "Regular season | Postseason" chips are not drawn there. USG% is the whole game's (the box score has no
   split by quarter). A player who sat the whole part is in the list with 0:00.
+- 2026-12-27 (RK-51): the item says both "deleted, not hidden" and "stays as it is on the public site": the chart's code and its tests
+  stay for the public build, and the private build does not contain them.

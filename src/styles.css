@@ -666,7 +666,12 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
 .gbg-player.rare .gbg-bar { opacity: 0.45; }
 
 /* RK-50: Leaders on one night (LeadersNight.tsx); "usually" is small and grey beside the night's number */
-.ln-board { max-width: 860px; }
+/* RK-51: the tables of Leaders on the private site: one column, or two side by side at 1280 px and wider */
+.ld-cols { max-width: 860px; }
+.ld-cols.two { max-width: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.ld-cols .ld-name { white-space: normal; overflow-wrap: anywhere; }
+.ld-cols.two .tbl th, .ld-cols.two .tbl td { padding-left: 5px; padding-right: 5px; }
+.ld-cols.two .tbl .ln-usual { padding-left: 0; }
 .ln-board .tbl { width: 100%; }
 .ln-board tbody tr:hover td { background: #1a2030; }
 .ln-table th.sortable .link { color: inherit; font: inherit; }

@@ -1,6 +1,7 @@
 // Leaders tab: who averages the most 4th-quarter (or second-half) minutes and points, over each team's last 5 /
 // last 10 games or the season. A scatter (minutes × points per game, with quadrants: who closes, who scores) on top of
 // a ranked table; hovering one highlights the other. RK-50 (private site): opens on one night instead (LeadersNight.tsx).
+// RK-51: the scatter is on the public site only; the private site has the table alone, in two columns when wide.
 
 import { useCallback, useMemo, useState } from 'react';
 import { loadQuarters } from '../app/data.ts';
@@ -16,6 +17,7 @@ import { DateBar, GARBAGE_RULE } from './DateBar.tsx';
 import { LeadersNight, useNight } from './LeadersNight.tsx';
 import { IS_PRIVATE } from '../app/site.ts';
 import { PageRows, Row, SeasonChips, SetChips, Switch } from './PageRows.tsx';
+import { TwoColumns } from './TwoColumns.tsx';
 import { TeamPicker } from './TeamPicker.tsx';
 import { inSet, SET_WORDS, type GameSet } from '../domain/gameSet.ts';
 import { withSet } from '../domain/patterns.ts';
@@ -125,7 +127,10 @@ export function LeadersView({ seasons, season, route, nav }: Props) {
       {!isNight && file.status === 'loading' && <p className="muted">Loading…</p>}
       {!isNight && file.status === 'error' && <p className="error">Could not load: {file.error}</p>}
       {!isNight && file.status === 'ok' && rows.length === 0 && <p className="muted">No player has enough games for this choice yet.</p>}
-      {rows.length > 0 && (
+      {rows.length > 0 && IS_PRIVATE && (
+        <TwoColumns rows={rows.slice(0, TABLE_ROWS)} table={(part, first) => <Table rows={part} first={first} sort={q.sort} hover={hover} setHover={setHover} onSort={(s) => set({ sort: s })} />} />
+      )}
+      {rows.length > 0 && !IS_PRIVATE && (
         <div className="ld-layout">
           <Scatter rows={rows} sort={q.sort} hover={hover} setHover={setHover} partName={partName} maxMin={(q.part === 'q4' ? 12 : 24) * 60} />
           <Table rows={rows.slice(0, TABLE_ROWS)} sort={q.sort} hover={hover} setHover={setHover} onSort={(s) => set({ sort: s })} />
@@ -258,12 +263,15 @@ function Scatter({
 
 function Table({
   rows,
+  first = 0,
   sort,
   hover,
   setHover,
   onSort,
 }: {
   rows: LeaderRow[];
+  /** Rows of the list before this table's first one. */
+  first?: number;
   sort: LeaderOpts['sort'];
   hover: number | null;
   setHover: (id: number | null) => void;
@@ -308,7 +316,7 @@ function Table({
               data-min={r.min}
               data-pts={r.pts}
             >
-              <td className="num muted">{i + 1}</td>
+              <td className="num muted">{first + i + 1}</td>
               <td className="ld-player">
                 <Headshot id={r.id} name={r.name} />
                 <PlayerLink id={r.id} team={r.team} className="ld-name">

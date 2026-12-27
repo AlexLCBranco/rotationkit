@@ -5,6 +5,16 @@ import { mkdirSync } from 'node:fs';
 import { CURRENT, expectNoCutText, noSidewaysScroll, settle, trackErrors } from './helpers.ts';
 import { nothingMissing } from './notLoadedData.ts';
 
+test('phone: the averages have no dots chart either (RK-51), one table, no sideways scroll', async ({ page }) => {
+  await page.goto(`/leaders?s=${CURRENT}&w=season`);
+  await settle(page);
+  await expect(page.getByTestId('leaders-row').first()).toBeVisible();
+  await expect(page.getByTestId('leaders-scatter')).toHaveCount(0);
+  await expect(page.getByTestId('leaders-cols')).toHaveAttribute('data-cols', '1');
+  await noSidewaysScroll(page, 'Leaders, season');
+  await page.screenshot({ path: 'screenshots/phone-rk51-season.png' });
+});
+
 test('phone: Leaders on one night', async ({ page }) => {
   mkdirSync('screenshots', { recursive: true });
   const errors = trackErrors(page);
