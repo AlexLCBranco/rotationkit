@@ -25,9 +25,10 @@ import { restForTeam } from '../domain/rest.ts';
 import { playerRR } from '../domain/restReturn.ts';
 import { scheduleTags, type ScheduleTags } from '../domain/scheduleTags.ts';
 import { seasonOf } from '../domain/season.ts';
-import { periodEnd } from '../domain/time.ts';
+import { PARTS, partAverage, partStints, satTheRest, secondsIn, type ShowPart } from '../domain/showPart.ts';
+import { periodEnd, REG_PERIODS } from '../domain/time.ts';
 import type { Game, ScheduleEntry, Stint } from '../domain/types.ts';
-import { AxisLabels } from './Axis.tsx';
+import { AxisLabels, ZoomAxis } from './Axis.tsx';
 import { BroadcastTags, GameBadge } from './GameBadge.tsx';
 import { BoxScoreButton } from './GameLinks.tsx';
 import { MissedBadge } from './GameSquares.tsx';
@@ -132,11 +133,14 @@ export function PlayerHead({ player, name, tag, team, season, teams }: { player:
 }
 
 /** The readout line, his averages (private site) and one row per game. `tools`: buttons beside the readout. */
-export function PlayerGames({ c, data, team, season, filters, nav, barPoints, tools }: { c: PlayerSelection; data: PlayerData; team: string; season: string; filters: F; nav: (r: Route) => void; barPoints: boolean; tools?: ReactNode }) {
+export function PlayerGames({ c, player, data, team, season, filters, nav, barPoints, tools, show }: { c: PlayerSelection; player: number; data: PlayerData; team: string; season: string; filters: F; nav: (r: Route) => void; barPoints: boolean; tools?: ReactNode; /** RK-53 (private site): only this part of each game. */ show?: ShowPart | undefined }) {
   const phone = usePhone();
   const [hover, setHover] = useState<{ game: string; stint: Stint; pts: number | null } | null>(null);
 
-  const total = periodEnd(c.periods);
+  // RK-53: a zoomed part is drawn over the whole width; its Min and average count that part only.
+  const part = show ? PARTS[show] : null;
+  const total = part ? part.to : periodEnd(c.periods);
+  const byId = new Map(c.sel.games.map((g) => [g.id, g]));
   const opp = (tri: string, cls?: string) => (
     <TeamLink team={tri} className={cls}>
       {tri}
@@ -160,16 +164,17 @@ export function PlayerGames({ c, data, team, season, filters, nav, barPoints, to
             <strong>
               Average · {c.avg.games} game{c.avg.games === 1 ? '' : 's'} played:
             </strong>{' '}
-            {formatMin(c.avg.min)} min · {oneDecimal(c.avg.pts)} pts · {oneDecimal(c.avg.reb)} reb · {oneDecimal(c.avg.ast)} ast
+            {part ? `${formatMin(partAverage(c.sel.games, player, team, part.from, part.to) ?? 0)} ${part.words} minutes · whole game: ` : `${formatMin(c.avg.min)} min · `}
+            {oneDecimal(c.avg.pts)} pts · {oneDecimal(c.avg.reb)} reb · {oneDecimal(c.avg.ast)} ast
             <NotInNumbers n={c.noData.length} />
           </p>
         )}
-        <div className={`grid player-grid${IS_PRIVATE ? ' big-bars' : ''}`} data-testid="player-grid">
+        <div className={`grid player-grid${IS_PRIVATE ? ' big-bars' : ''}${part ? ' zoomed' : ''}`} data-testid="player-grid">
           <div className="gh name">Game{IS_PRIVATE && <> <HelpLink section="schedule" /></>}</div>
           <div className="gh strip">
-            <AxisLabels periods={c.periods} />
+            {part ? <ZoomAxis periods={part.periods} /> : <AxisLabels periods={c.periods} />}
           </div>
-          <div className="gh num">MIN</div>
+          <div className="gh num" data-testid="min-head" title={part ? `Minutes he played in the ${part.words} of this game` : undefined}>{part ? `${part.words} min` : 'MIN'}</div>
           {/* RK-39: his box-score line for each game */}
           {(['PTS', 'REB', 'AST'] as const).map((k) => (
             <div key={k} className="gh num pv-stat" title={STAT_TITLES[k]}>
@@ -223,12 +228,13 @@ export function PlayerGames({ c, data, team, season, filters, nav, barPoints, to
               <div className="strip">
                 {r.played ? (
                   <StintBars
-                    stints={r.stints}
+                    stints={part && show ? partStints(r.stints, null, show).stints : r.stints}
                     total={total}
-                    periods={c.periods}
+                    {...(part ? { from: part.from, closing: satTheRest(byId.get(r.gameId)!, team, r.stints) } : {})}
+                    periods={part ? REG_PERIODS : c.periods}
                     labels
                     big={IS_PRIVATE && !phone}
-                    pts={c.sel.games.find((x) => x.id === r.gameId)?.stintPts ? (r.ptsS ?? r.stints.map(() => 0)) : null}
+                    pts={stintPtsOf(byId.get(r.gameId), r, show)}
                     barPoints={barPoints}
                     active={hover?.game === r.gameId ? hover.stint : null}
                     onHover={(s, pts) => setHover(s ? { game: r.gameId, stint: s, pts } : null)}
@@ -237,7 +243,7 @@ export function PlayerGames({ c, data, team, season, filters, nav, barPoints, to
                   <DnpTag label={dnpLabel(r.reason, r.reasonDetail)} />
                 )}
               </div>
-              <div className="num">{r.played ? formatMin(r.min) : '—'}</div>
+              <div className="num" data-testid="pv-min">{r.played ? formatMin(part ? secondsIn(r.stints, part.from, part.to) : r.min) : '—'}</div>
               <div className="num pv-stat" data-testid="pv-pts">{r.played ? r.pts : '—'}</div>
               <div className="num pv-stat" data-testid="pv-reb">{r.played ? r.reb : '—'}</div>
               <div className="num pv-stat" data-testid="pv-ast">{r.played ? r.ast : '—'}</div>
@@ -250,6 +256,13 @@ export function PlayerGames({ c, data, team, season, filters, nav, barPoints, to
       )}
     </>
   );
+}
+
+/** Points in each of his stints (of the part shown); null = the game file has none. */
+function stintPtsOf(g: Game | undefined, r: PlayerSelection['rows'][number], show: ShowPart | undefined): number[] | null {
+  if (!g?.stintPts) return null;
+  const pts = r.ptsS ?? r.stints.map(() => 0);
+  return show ? partStints(r.stints, pts, show).pts : pts;
 }
 
 /** DNP / inactive reason tag (src/app/dnp.ts) with the source's detail. */

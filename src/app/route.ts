@@ -3,6 +3,7 @@
 // (scripts/lib/pages.ts).
 //   /team/ORL?s=2025-26&w=10&v=home&b=0&p=1630532&m=without&gs=post
 //   /player/ORL/1630532?…same filters
+//   (private site, RK-53: &show=h2 | q4 = only the 2nd half / 4th quarter of each game)
 //   /player?name=Luka%20Don%C4%8Di%C4%87&s=…  a player by full name (other apps): resolved, then replaced by the line above
 //   /game/0022500093?t=ORL&s=2025-26…  main screen: a team's game (t = whose games the picker lists)
 //   /game/0022500093?t=ORL&day=2026-11-12  same, opened from By day (previous / next game of that day, back link)
@@ -23,13 +24,14 @@
 import { useEffect, useState } from 'react';
 import type { Filters, Venue, Window } from '../domain/patterns.ts';
 import { RR_SORTS, type RRSort } from '../domain/restReturn.ts';
+import { isShowPart, type ShowPart } from '../domain/showPart.ts';
 import { BASE } from './kit.ts';
 import { IS_PRIVATE } from './site.ts';
 import { expect as expectUrl, onUrlChange } from './pageHistory.ts';
 
 export type Route =
   | { view: 'team'; team: string | null; season: string | null; filters: Filters; vs?: string | null }
-  | { view: 'player'; team: string; player: number; season: string | null; filters: Filters }
+  | { view: 'player'; team: string; player: number; season: string | null; filters: Filters; /** RK-53 (private site): only this part of each game (`show=h2|q4`); never carried to another player. */ show?: ShowPart | undefined }
   | { view: 'playerName'; name: string; team: null; season: string | null; filters: Filters }
   | { view: 'game'; game: string; team: string | null; season: string | null; filters: Filters; tab?: 'games' | 'q4'; day?: string | null }
   | { view: 'day'; team: string | null; season: string | null; filters: Filters; day: DayQuery }
@@ -111,7 +113,10 @@ export function parse(url: string): Route {
   const season = q.get('s');
   const t = q.get('t');
   const parts = path.split('/').filter(Boolean);
-  if (parts[0] === 'player' && parts[1] && Number(parts[2])) return { view: 'player', team: parts[1], player: Number(parts[2]), season, filters };
+  if (parts[0] === 'player' && parts[1] && Number(parts[2])) {
+    const show = q.get('show');
+    return { view: 'player', team: parts[1], player: Number(parts[2]), season, filters, ...(IS_PRIVATE && isShowPart(show) ? { show } : {}) };
+  }
   if (parts[0] === 'player' && !parts[1]) return { view: 'playerName', name: (q.get('name') ?? '').trim(), team: null, season, filters };
   const day = q.get('day');
   const from = isDate(day) ? { day } : {};
@@ -197,6 +202,7 @@ function pathOf(r: Route): string {
     if (r.q4rest.flip) q.set('flip', '1');
     if (r.q4rest.pick) q.set('pl', r.q4rest.pick);
   }
+  if (r.view === 'player' && r.show) q.set('show', r.show);
   if (r.view === 'help') {
     if (r.team) q.set('t', r.team);
     if (r.section) q.set('sec', r.section);

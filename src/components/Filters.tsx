@@ -3,13 +3,20 @@ import type { Filters as F, Venue, Window } from '../domain/patterns.ts';
 import { Switch } from './PageRows.tsx';
 import { HelpLink } from './HelpLink.tsx';
 import { usePhone } from '../app/phone.ts';
+import { PARTS, type ShowPart } from '../domain/showPart.ts';
 
 interface Props {
   filters: F;
   /** Team-mates for the with/without picker (id → short name), sorted for display. */
   teammates?: { id: number; label: string }[];
   onFilters: (f: F) => void;
+  /** RK-53 (the player page on the private site): "Show" as the first group. */
+  show?: ShowPart | undefined;
+  onShow?: (s: ShowPart | undefined) => void;
 }
+
+/** RK-53: what the rows draw; the whole game is the usual one. */
+export const SHOWS = [[undefined, 'Whole game', 'Every row draws the whole game'], ['h2', PARTS.h2.words, 'Every row draws only the 3rd and 4th quarter'], ['q4', PARTS.q4.words, 'Every row draws only the 4th quarter']] as const;
 
 const WINDOWS: [Window, string][] = [[5, 'Last 5'], [10, 'Last 10'], ['season', 'Season']];
 const VENUES: [Venue, string][] = [['all', 'All'], ['home', 'Home'], ['away', 'Away']];
@@ -44,6 +51,7 @@ export function Filters(props: Props) {
     <div className="filters-fold" data-testid="filter-fold">
       <button type="button" className="filter-line" aria-expanded={open} onClick={() => setOpen(!open)} data-testid="filter-line">
         <span className="filter-words" data-testid="filter-words">
+          {props.show && `Only the ${PARTS[props.show].words} · `}
           {filterWords(props.filters, props.teammates)}
         </span>
         <span className="filter-change">{open ? 'Done' : 'Change'}</span>
@@ -51,6 +59,14 @@ export function Filters(props: Props) {
       {open && (
         <FilterChips
           {...props}
+          {...(props.onShow
+            ? {
+                onShow: (s: ShowPart | undefined) => {
+                  setOpen(false);
+                  props.onShow!(s);
+                },
+              }
+            : {})}
           onFilters={(f) => {
             // the with/without player list opens with "With…" / "Without…": keep it open while players are picked
             // (RK-33: several can be on; "Done" folds it)
@@ -64,10 +80,19 @@ export function Filters(props: Props) {
   );
 }
 
-function FilterChips({ filters, teammates, onFilters }: Props) {
+function FilterChips({ filters, teammates, onFilters, show, onShow }: Props) {
   const ww = filters.withWithout;
   return (
     <div className="filters" data-testid="filter-chips">
+      {onShow && (
+        <div className="seg" role="group" aria-label="Show" data-testid="bar-show">
+          {SHOWS.map(([s, label]) => (
+            <button key={label} aria-pressed={show === s} onClick={() => onShow(s)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="seg" role="group" aria-label="Game window">
         {WINDOWS.map(([w, label]) => (
           <button key={String(w)} aria-pressed={filters.window === w} onClick={() => onFilters({ ...filters, window: w })}>
@@ -120,34 +145,43 @@ function FilterChips({ filters, teammates, onFilters }: Props) {
             }}
           />
           {ww && (
-            <div className="rk-chips" role="group" aria-label="Players (pick one or more)" data-testid="ww-player">
-              {[
-                ...ww.players.filter((id) => !teammates.some((t) => t.id === id)).map((id) => ({ id, label: '(not on roster this season)' })),
-                ...teammates,
-              ].map((t) => {
-                const on = ww.players.includes(t.id);
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    role="checkbox"
-                    aria-checked={on}
-                    className={`rk-chip${on ? ' on' : ''}`}
-                    title={on ? 'Click to take this player out of the pick' : 'Click to add this player to the pick'}
-                    data-value={t.id}
-                    data-text={t.label}
-                    onClick={() =>
-                      onFilters({ ...filters, withWithout: { ...ww, players: on ? ww.players.filter((x) => x !== t.id) : [...ww.players, t.id] } })
-                    }
-                  >
-                    {t.label}
-                  </button>
-                );
-              })}
-            </div>
+            <WwPlayers filters={filters} teammates={teammates} onFilters={onFilters} />
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/** RK-33: the team-mates of "With…" / "Without…", each a chip that can be on; several can be. */
+export function WwPlayers({ filters, teammates, onFilters }: { filters: F; teammates: { id: number; label: string }[]; onFilters: (f: F) => void }) {
+  const ww = filters.withWithout;
+  if (!ww) return null;
+  return (
+    <div className="rk-chips" role="group" aria-label="Players (pick one or more)" data-testid="ww-player">
+      {[
+        ...ww.players.filter((id) => !teammates.some((t) => t.id === id)).map((id) => ({ id, label: '(not on roster this season)' })),
+        ...teammates,
+      ].map((t) => {
+        const on = ww.players.includes(t.id);
+        return (
+          <button
+            key={t.id}
+            type="button"
+            role="checkbox"
+            aria-checked={on}
+            className={`rk-chip${on ? ' on' : ''}`}
+            title={on ? 'Click to take this player out of the pick' : 'Click to add this player to the pick'}
+            data-value={t.id}
+            data-text={t.label}
+            onClick={() =>
+              onFilters({ ...filters, withWithout: { ...ww, players: on ? ww.players.filter((x) => x !== t.id) : [...ww.players, t.id] } })
+            }
+          >
+            {t.label}
+          </button>
+        );
+      })}
     </div>
   );
 }

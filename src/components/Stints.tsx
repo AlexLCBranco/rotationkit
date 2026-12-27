@@ -4,7 +4,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatClock, periodAt, periodEnd, periodStart, REG_PERIODS } from '../domain/time.ts';
 import type { Stint } from '../domain/types.ts';
-import { barLabels, mergeContinuousPts, outsideLabels, ptsText, unlabelled, stintSplitText } from '../domain/stints.ts';
+import { barLabels, closingPlace, lengthWords, mergeContinuousPts, outsideLabels, ptsText, unlabelled, stintSplitText } from '../domain/stints.ts';
+import { clockRange } from '../domain/showPart.ts';
 import { periodLabel } from './Axis.tsx';
 import { signed } from '../app/labels.ts';
 
@@ -32,14 +33,14 @@ function useWidth<T extends HTMLElement>() {
   return [ref, w] as const;
 }
 
-/** Background of a timeline track: quarter/OT dividers, ticks every 3 minutes, OT tint. */
-export function TrackGrid({ periods, total }: { periods: number; total: number }) {
-  const pct = (t: number) => `${(t / total) * 100}%`;
+/** Background of a timeline track: quarter/OT dividers, ticks every 3 minutes, OT tint. `from`: where the track starts. */
+export function TrackGrid({ periods, total, from = 0 }: { periods: number; total: number; from?: number }) {
+  const pct = (t: number) => `${((t - from) / (total - from)) * 100}%`;
   const out = [];
-  for (let p = 1; p <= periods; p++) {
+  for (let p = from ? periodAt(from + 0.05) : 1; p <= periods; p++) {
     const s = periodStart(p);
     for (let t = s + 180; t < periodEnd(p); t += 180) out.push(<i key={`t${t}`} className="tick" style={{ left: pct(t) }} />);
-    if (p > 1) out.push(<i key={`p${p}`} className="divider" style={{ left: pct(s) }} />);
+    if (s > from) out.push(<i key={`p${p}`} className="divider" style={{ left: pct(s) }} />);
   }
   if (periods > REG_PERIODS) out.push(<i key="ot" className="ot" style={{ left: pct(periodEnd(REG_PERIODS)), width: pct(total - periodEnd(REG_PERIODS)) }} />);
   return <>{out}</>;
@@ -61,6 +62,10 @@ interface Props {
   big?: boolean;
   /** RK-49 (the whiteboard's rows): 12 px text everywhere, and a stint's words come up over it (no readout line there). */
   board?: boolean;
+  /** RK-53: only the part of the game from here on is drawn (the stints are that part's), up to `total`; each bar says its clock. */
+  from?: number;
+  /** RK-53: words after his last bar ("sat the rest · up 24"). */
+  closing?: string | null;
 }
 
 const LABEL_PX = 40;
@@ -85,26 +90,34 @@ const BIG = labelSizes(14, 14);
 /** RK-49: nothing under 12 px on the whiteboard. */
 const BOARD = labelSizes(12, 12);
 
-export function StintBars({ stints: raw, total, periods, blowout = [], labels = false, pts: rawPts = null, barPoints = false, onHover, active, big = false, board = false }: Props) {
+export function StintBars({ stints: raw, total, periods, blowout = [], labels = false, pts: rawPts = null, barPoints = false, onHover, active, big = false, board = false, from = 0, closing = null }: Props) {
   const { textPx, outPx, smallPx } = board ? BOARD : big ? BIG : NORMAL;
   const [ref, width] = useWidth<HTMLDivElement>();
   const { stints, pts } = useMemo(() => mergeContinuousPts(raw, rawPts), [raw, rawPts]);
-  const pct = (t: number) => `${(t / total) * 100}%`;
-  const k = total > 0 ? width / total : 0;
+  const pct = (t: number) => `${((t - from) / (total - from)) * 100}%`;
+  const span = (sec: number) => `${(sec / (total - from)) * 100}%`;
+  const k = total > from ? width / (total - from) : 0;
+  const words = from ? clockRange : lengthWords;
   // RK-5: a stint across a quarter break stays one bar, cut by a notch at each break, each quarter's part in its
   // own shade with its own minutes; the total only when no part has room.
   const shownPts = stints.map((_, i) => (barPoints && pts ? pts[i]! : null));
-  const labs = stints.map((s, i) => barLabels(s, k, shownPts[i]!, textPx, LABEL_PX));
+  const labs = stints.map((s, i) => barLabels(s, k, shownPts[i]!, textPx, LABEL_PX, words));
   // RK-38: a bar (or a quarter's part of one) with no room inside gets its time right of it, left of it, or just
   // above it, never overlapping.
-  const outside = labels && width > 0 ? outsideLabels(unlabelled(stints, labs, shownPts), stints, k, outPx, smallPx, width) : [];
-  const hasAbove = outside.some((o) => o.side === 'above');
+  const outside = labels && width > 0 ? outsideLabels(unlabelled(stints, labs, shownPts), stints, k, outPx, smallPx, width, from, words) : [];
+  const end = closing && width > 0 ? closingPlace(((stints.at(-1)?.[1] ?? from) - from) * k, outside, outPx(closing), smallPx(closing), width) : null;
+  const hasAbove = outside.some((o) => o.side === 'above') || end?.side === 'above';
   return (
     <div className={`track${hasAbove ? ' has-above' : ''}${big ? ' big' : ''}`} ref={ref}>
       {blowout.map(([a, b]) => (
-        <i key={`b${a}`} className="blowout" style={{ left: pct(a), width: pct(b - a) }} title="Blowout time" />
+        <i key={`b${a}`} className="blowout" style={{ left: pct(a), width: span(b - a) }} title="Blowout time" />
       ))}
-      <TrackGrid periods={periods} total={total} />
+      <TrackGrid periods={periods} total={total} from={from} />
+      {end && (
+        <span className={`bar-out bar-closing ${end.side}`} style={{ left: end.x }} data-testid="closing-words">
+          {closing}
+        </span>
+      )}
       {outside.map((o) => (
         <span key={`o${o.a}`} className={`bar-out ${o.side}`} style={{ left: o.x, width: o.w }} data-testid="pl-stint-out" data-side={o.side} data-start={o.a}>
           {o.text}
@@ -121,7 +134,7 @@ export function StintBars({ stints: raw, total, periods, blowout = [], labels = 
             key={i}
             type="button"
             className={`bar${active && active[0] === s[0] && active[1] === s[1] ? ' active' : ''}${s[1] === s[0] ? ' zero' : ''}${split ? ' split' : ''}`}
-            style={{ left: pct(s[0]), width: `max(3px, ${pct(s[1] - s[0])})` }}
+            style={{ left: pct(s[0]), width: `max(3px, ${span(s[1] - s[0])})` }}
             onPointerEnter={() => onHover?.(s, p)}
             onFocus={() => onHover?.(s, p)}
             onClick={(e) => {

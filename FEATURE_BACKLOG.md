@@ -13,24 +13,6 @@ Every item of this walk-through (RK-50 to RK-57) is for the private site, by his
 
 The player page, from the same walk-through (owner, 2026-12-27, with pictures of Davion Mitchell's page on his 1900 px screen, where the first game row started two thirds of the way down). How he gets there: "the search player thing". What he looks for: "usually its about his second half and or 4th quarter rotation". Colours are not part of these items: "colors are whatever right now we figure that out later". Sketches were shown in Claude chat and are not in the repo: the words here are what was agreed, and the builder shows him the result.
 
-### RK-53 — Player page: the filters become a fixed bar with a name on each group, and "Show" zooms to the 2nd half or the 4th quarter
-**In short:** The row of filter buttons is a bar that stays at the top, each group has its name, and a new "Show" group draws only the second half or only the 4th quarter across the full width with the clock on every bar.
-**Batch:** B
-**Sites:** private only
-**Why (owner, 2026-12-27, picture of the filter row):** "this thing should be better designed and fixed as like a menu for the page lets say a header or a sub header". On what the page opens with: "season full game i know what i said about the second half and 4th being more important but seeing if they mirror the 1st and 2nd half minutes is importnat now that im thinking about it".
-**What:**
-1. One bar across the area right of the left column (RK-52), sticky under the site's header. On his screen it is one line.
-2. Its groups, each with a small label over it in the style of the page rows' SEASON / VIEW / TEAM labels: SHOW (Whole game · 2nd half · 4th quarter), GAMES (Last 5 · Last 10 · Season), WHERE (All · Home · Away), REST (Any · Back-to-back · Rested), TEAMMATES (Any · With… · Without…), BLOWOUT TIME (Hidden · Shown; today's "Hide blowout time" tick as a two-way switch like the others, its "?" kept). "Settings" and the copy button stand at the right end.
-3. A picked With / Without says who on the button itself ("Without Adebayo"; several: "Without Adebayo +1" with the names in the hover).
-4. "Reset" shows at the end only while a group is off its usual choice, and puts every group back.
-5. The page opens on Whole game and Season. "Show" is in the address (so ← → and a reload keep it) but is not remembered from one player to the next.
-6. "Show" = 2nd half or 4th quarter: every game row draws only that part, stretched over the whole width of the bars; the axis says the clock left (12:00 … 0:00, per quarter for the half); each bar says the clock it ran from and to ("12:00 to 8:38", "5:10 to end") in place of its length, by the same fit rules as today's labels (RK-38); a game he sat the rest of in garbage time says so on the row ("sat the rest · up 24"). The Min column and the average line then count that part only and say so ("4th quarter minutes").
-7. Colours stay today's: the picked button of each group is blue as now.
-8. Phone: the bar is today's folded line of filters (RK-24) with "Show" added as its first group.
-**Chosen in Claude chat, not yet confirmed by the owner:** the group names; the clock range written on bars when zoomed; "Reset"; the zoom not remembered between players.
-**Tests:** unit: the bars and labels of a game for 2nd half and 4th quarter, a stint that crosses into the part, a garbage-time end. e2e desktop: the bar is in view after scrolling; Show › 4th quarter changes the address, the bars and the Min column; Reset appears and clears. e2e phone: Show is in the folded filters.
-**Estimate:** build ~110 min · suite ~6 min
-
 ### RK-54 — Player page: the games start near the top; what stays is in one average line and one heading band
 **In short:** The explanation sentences, the squares of games and the empty readout box are gone, so the game rows begin about a quarter of the way down; minutes are split into 1st and 2nd half on every row.
 **Batch:** B

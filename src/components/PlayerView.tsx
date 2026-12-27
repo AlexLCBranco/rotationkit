@@ -32,6 +32,8 @@ import { playerCopyTitle } from '../domain/copyTitle.ts';
 import { SitLine } from './SitCells.tsx';
 import { IS_PRIVATE } from '../app/site.ts';
 import { PlayerColumns, SoonLines } from './PlayerSide.tsx';
+import { PlayerBar } from './PlayerBar.tsx';
+import { PARTS } from '../domain/showPart.ts';
 
 interface Props {
   seasons: string[];
@@ -77,9 +79,36 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
   const nextBox = !IS_PRIVATE && sideW !== null && data.status === 'ok' && (
     <NextGameBox missing={data.value.missing} games={data.value.games} schedule={data.value.schedule} played={data.value.played} team={team} season={season} filters={route.filters} nav={nav} />
   );
+  const tools = c && (
+    <>
+      <SettingsMenu
+        barsOnly
+        value={readout}
+        onChange={(r) => {
+          setReadout(r);
+          saveReadout(r);
+        }}
+      />
+      {/* RK-36: copy his chart (the game rows below) */}
+      {c.rows.length + c.outRows.size > 0 && (
+        <CopyButton
+          className="copy-inline"
+          label="Copy his chart as a picture"
+          of={(b) => b.closest<HTMLElement>('.page')?.querySelector<HTMLElement>('[data-testid=player-grid]') ?? null}
+          title={playerCopyTitle(c.fullName, teamName(team), season, c.sel.games.map((x) => x.date)) + (route.show ? ` · ${PARTS[route.show].words}` : '')}
+          day={c.sel.games.map((x) => x.date).sort().at(-1)}
+          testId="copy-player"
+        />
+      )}
+    </>
+  );
   const main = (
     <>
-      <Filters filters={route.filters} {...(c ? { teammates: c.teammates } : {})} onFilters={(f) => go({ filters: f })} />
+      {IS_PRIVATE ? (
+        <PlayerBar filters={route.filters} show={route.show} {...(c ? { teammates: c.teammates } : {})} onChange={(s) => nav({ ...route, season, filters: s.filters, show: s.show })} tools={tools} />
+      ) : (
+        <Filters filters={route.filters} {...(c ? { teammates: c.teammates } : {})} onFilters={(f) => go({ filters: f })} />
+      )}
       {data.status === 'loading' && <p className="muted">Loading…</p>}
       {data.status === 'error' && <p className="error">Could not load games: {data.error}</p>}
       {c && data.status === 'ok' && (
@@ -121,35 +150,15 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
           )}
           <PlayerGames
             c={c}
+            player={player}
             data={data.value}
             team={team}
             season={season}
             filters={route.filters}
             nav={nav}
             barPoints={readout.barPoints}
-            tools={
-              <>
-                <SettingsMenu
-                  barsOnly
-                  value={readout}
-                  onChange={(r) => {
-                    setReadout(r);
-                    saveReadout(r);
-                  }}
-                />
-                {/* RK-36: copy his chart (the game rows below) */}
-                {c.rows.length + c.outRows.size > 0 && (
-                  <CopyButton
-                    className="copy-inline"
-                    label="Copy his chart as a picture"
-                    of={(b) => b.closest<HTMLElement>('.page')?.querySelector<HTMLElement>('[data-testid=player-grid]') ?? null}
-                    title={playerCopyTitle(c.fullName, teamName(team), season, c.sel.games.map((x) => x.date))}
-                    day={c.sel.games.map((x) => x.date).sort().at(-1)}
-                    testId="copy-player"
-                  />
-                )}
-              </>
-            }
+            show={route.show}
+            tools={IS_PRIVATE && !phone ? null : tools}
           />
           {c.avg && (
             <p className="pv-averages" data-testid="player-averages" data-games={c.avg.games}>

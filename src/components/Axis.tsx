@@ -21,6 +21,33 @@ export function AxisLabels({ periods }: { periods: number }) {
   );
 }
 
+/** RK-53: the axis of a zoomed part: each quarter's name, and under it the clock left, 12:00 to 0:00. */
+export function ZoomAxis({ periods, names = true }: { periods: number[]; names?: boolean }) {
+  const w = 100 / periods.length;
+  return (
+    <div data-testid="zoom-axis" aria-hidden>
+      {names && (
+        <div className="axis-labels">
+          {periods.map((p, i) => (
+            <span key={p} style={{ left: `${i * w}%`, width: `${w}%` }}>
+              {periodLabel(p)}
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="axis-clock">
+        {periods.map((p) => (
+          <div key={p}>
+            {['12:00', '9:00', '6:00', '3:00', '0:00'].map((t) => (
+              <span key={t}>{t}</span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** SVG grid lines in a viewBox of width `total` seconds and height h. */
 export function Grid({ periods, h }: { periods: number; h: number }) {
   const lines = [];

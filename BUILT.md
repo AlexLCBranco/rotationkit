@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-27
+- RK-53 — Player page: the filters are a bar that stays, and "Show" zooms to the 2nd half or the 4th quarter (v0.34.0)
+  On your own copy, the filter buttons are one bar that stays at the top with a name on each group, and "Show" draws only the 2nd half or the 4th quarter of every game, with the clock on every bar.
 - RK-52 — Player page: a left column that stays, with the player, his next game and the roster (v0.33.0)
   On your own copy, his photo, name, team, season, next game, who missed the last game and the roster stand in one column at the left that stays on screen while the games scroll.
 - RK-51 — Leaders: the dots chart is gone (v0.32.1)

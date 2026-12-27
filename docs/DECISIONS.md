@@ -534,3 +534,6 @@ Scripts route through `HTTPS_PROXY` automatically when it is set (cloud session)
 - 2026-12-27 (RK-52): today's game is "tonight" from 5:00 PM on (his time), "today" before that. Right under the player the roster does not
   write the team's name again, only when it is another team's (a traded player's old page). On a phone, which has no hover, the "?" after
   "Missed" also lists each one's reason. A last game that was played but is not loaded says so in place of the "Missed" line (RK-47).
+- 2026-12-27 (RK-53): "2nd half" and "4th quarter" end with the 4th quarter: overtime is drawn only in the whole game. "sat the rest · up 24"
+  gives the lead when he sat down; when it was under 20 then, the lead when garbage time began. While zoomed, PTS / REB / AST stay the
+  whole game's (the data has no rebounds or assists by quarter) and the average line says so.

@@ -74,6 +74,10 @@ export function stintSplitText(st: Stint): string {
   return parts.length < 2 ? total : `${total} — ${parts.map((p) => `${periodName(p.period)} ${formatDuration(p.b - p.a)}`).join(', ')}`;
 }
 
+/** What a bar (or a quarter's part of it) says: how long it is, or (RK-53, zoomed) the clock it ran from and to. */
+export type BarWords = (a: number, b: number) => string;
+export const lengthWords: BarWords = (a, b) => formatDuration(b - a);
+
 /** Labels on a stint bar: one per part (null = too narrow, the notch still shows), or the total when no part fits. */
 export interface BarLabels {
   /** Same order and length as stintParts(st). */
@@ -86,11 +90,11 @@ export interface BarLabels {
  * `pxPerSec` = bar scale; `textPx(text)` = width a label needs; `minPx` = narrowest bar that gets any label. Points
  * (`pts`, shown when not null) go once, after the last part's minutes ("12:00 · 17p") when that fits, else are left off.
  */
-export function barLabels(st: Stint, pxPerSec: number, pts: number | null, textPx: (t: string) => number, minPx: number): BarLabels {
+export function barLabels(st: Stint, pxPerSec: number, pts: number | null, textPx: (t: string) => number, minPx: number, words: BarWords = lengthWords): BarLabels {
   const fits = (sec: number, text: string) => sec * pxPerSec >= Math.max(minPx, textPx(text));
   const withPts = (min: string) => (pts === null ? null : `${min} · ${pts}p`);
   const parts = stintParts(st).map((p, i, all) => {
-    const min = formatDuration(p.b - p.a);
+    const min = words(p.a, p.b);
     const long = i === all.length - 1 && all.length > 1 ? withPts(min) : null;
     const text = long && fits(p.b - p.a, long) ? long : fits(p.b - p.a, min) ? min : null;
     return { ...p, text };
@@ -98,7 +102,7 @@ export function barLabels(st: Stint, pxPerSec: number, pts: number | null, textP
   if (parts.length > 1 && parts.some((p) => p.text !== null)) return { parts, total: null };
   // As before RK-5: the total (with points when they fit) on any bar at least minPx wide.
   const px = (st[1] - st[0]) * pxPerSec;
-  const min = formatDuration(st[1] - st[0]);
+  const min = words(st[0], st[1]);
   const long = withPts(min);
   // RK-30: the total too is drawn only when its text fits inside the bar.
   const total = px < Math.max(minPx, textPx(min)) ? null : long && px >= textPx(long) ? long : min;
@@ -157,17 +161,20 @@ export function outsideLabels(
   textPx: (t: string) => number,
   smallPx: (t: string) => number,
   width: number,
+  /** RK-53: where the drawn part starts (seconds since tip-off), and what a label says. */
+  from = 0,
+  words: BarWords = lengthWords,
 ): OutLabel[] {
-  const row: [number, number][] = stints.map(([a, b]) => [a * pxPerSec, a * pxPerSec + Math.max(3, (b - a) * pxPerSec)]);
+  const row: [number, number][] = stints.map(([a, b]) => [(a - from) * pxPerSec, (a - from) * pxPerSec + Math.max(3, (b - a) * pxPerSec)]);
   const above: [number, number][] = [];
   const free = (x: number, w: number, occ: [number, number][]) => x >= 0 && x + w <= width && occ.every(([a, b]) => x + w + OUT_GAP <= a || x >= b + OUT_GAP);
   const out: OutLabel[] = [];
   for (const it of items) {
     const dur = it.b - it.a;
     if (dur < OUTSIDE_MIN_SECONDS) continue;
-    const min = formatDuration(dur);
+    const min = words(it.a, it.b);
     const texts = it.pts === null ? [min] : [`${min} · ${it.pts}p`, min];
-    const x0 = it.a * pxPerSec;
+    const x0 = (it.a - from) * pxPerSec;
     const w0 = Math.max(3, dur * pxPerSec);
     const place = (side: OutLabel['side'], text: string, x: number, w: number, occ: [number, number][]) => {
       occ.push([x, x + w]);
@@ -195,4 +202,16 @@ export function outsideLabels(
     }
   }
   return out;
+}
+
+/**
+ * RK-53: where a row's closing words ("sat the rest · up 24") go: right after the last bar and its label, else above
+ * the bars at the right end, clear of the labels there; null when neither has room.
+ */
+export function closingPlace(lastEndPx: number, labels: OutLabel[], w: number, smallW: number, width: number): { x: number; side: 'row' | 'above' } | null {
+  const x = Math.max(0, lastEndPx, ...labels.filter((l) => l.side !== 'above').map((l) => l.x + l.w)) + 8;
+  if (x + w <= width) return { x, side: 'row' };
+  let y = width - smallW;
+  for (const l of labels.filter((o) => o.side === 'above').sort((p, q) => q.x - p.x)) if (l.x + l.w + OUT_GAP > y) y = Math.min(y, l.x - OUT_GAP - smallW);
+  return y >= 0 ? { x: y, side: 'above' } : null;
 }
