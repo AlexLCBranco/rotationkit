@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-27
+- Averages: every row of "Minutes & fouls" stays two lines high, also with wider letters (v0.36.1)
+  On your own copy, the First change boxes in the table get all the room that is left, so their words do not take a third line.
 - RK-55 — First change boxes say his real patterns, each with its count (v0.36.0)
   On your own copy, each quarter's box lists what he really does in it, most common first, like "Starts, rests 7:10 to 3:20, finishes · 14 games", and a click on a line shows only those games; Averages and the gauntlet's first changes say it the same way.
 - Player page: in a narrow window the "OUT" tag no longer sticks out of its place (v0.35.1)
