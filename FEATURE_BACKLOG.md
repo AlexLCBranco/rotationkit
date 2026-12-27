@@ -133,6 +133,23 @@ The player page, from the same walk-through (owner, 2026-12-27, with pictures of
 **Tests:** unit: each pattern from fixture stints, a rest that ends exactly at 0:00, blowout time hidden and shown, the counts adding up, the 3-game rule, the medians. e2e: the picture's case no longer has "in" and "sits" on two lines of one box; a click on a line filters the rows and the chip clears it.
 **Estimate:** build ~120 min · suite ~6 min
 
+### RK-56 — Pointing at anything clickable says where the click goes
+**In short:** Every link, bar, square, name and button shows a small message while you point at it that ends with what a click does, like "Click: open this game's rotation chart".
+**Batch:** D
+**Sites:** private only
+**Why (owner, 2026-12-27, in Claude chat, on the player page):** "hovering over stuff and clicking has to be clearer like gimme a little message as im hovering to know where that would lead me to".
+**What:**
+1. One hint for the whole site, drawn by the site's own hover texts (`TapTips.tsx` and the `title`s in use today: find every kind and make them one look): it appears about a third of a second after the pointer rests, near the pointer, never under it, never off the screen, and goes when the pointer leaves. It never moves anything on the page.
+2. What it says, in this order, short lines: what the thing is, if its own words do not already say it ("Dec 23 vs CHI · L 98-101"); then, always last, what a click does, starting "Click:" ("Click: open this game's rotation chart", "Click: go to Bam Adebayo's page", "Click: show only these 3 games", "Click: scroll to this game below", "Click: open the box score on Hoops Junkie in a new tab"). A link that leaves the site says "in a new tab" and names the site.
+3. Every clickable thing has one, on every page: game dates and rows, bars and stints, the squares of games, players' and teams' names and logos, the roster, tags and chips that open something, table heads that sort ("Click: sort by minutes"), the First change lines (RK-55), counts that are links ("1 of 13 close games"), buttons with only an icon, the breadcrumb's parts.
+4. A thing that shows a hover text but does nothing on a click says nothing about a click, and has no pointer hand. A thing that is clickable always has the pointer hand and a light hover tint.
+5. Where a bar already shows the readout on hover (RK-54), the "Click:" line is the readout pop-up's last line: one pop-up, never two.
+6. A guard so it stays true: a test walks each page and fails for any element with a click handler, `href` or `role="button"` that has no hint ending in a "Click:" line (a short allow-list for form controls whose label says it: switches, the date box, text boxes).
+7. Phone: no hover there, so nothing changes; a tap does what the hint says.
+**Chosen in Claude chat, not yet confirmed by the owner:** the "Click:" wording and its place as the last line; the third of a second; that it covers the whole site, not only the player page.
+**Tests:** unit: the hint's text for a game link, a player link, an outside link, a sort head. e2e desktop: the guard of point 6 on Home, a game, a player, a team, Leaders; hover a game date → its hint ends "Click: open this game's rotation chart"; one pop-up over a bar.
+**Estimate:** build ~110 min · suite ~6 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 _(empty)_
