@@ -43,6 +43,93 @@ From the owner's walk-through of how he uses Hoop Rotations (2026-12-27, Claude 
 **Estimate:** build ~40 min · suite ~6 min
 
 
+The player page, from the same walk-through (owner, 2026-12-27, with pictures of Davion Mitchell's page on his 1900 px screen, where the first game row started two thirds of the way down). How he gets there: "the search player thing". What he looks for: "usually its about his second half and or 4th quarter rotation". Colours are not part of these items: "colors are whatever right now we figure that out later". Sketches were shown in Claude chat and are not in the repo: the words here are what was agreed, and the builder shows him the result.
+
+### RK-52 — Player page: a fixed left column with the player, his next game and the roster
+**In short:** His photo, name, team, season, next game and the team's roster stand in one column at the left that stays on screen while the games scroll.
+**Batch:** B
+**Sites:** private only
+**Why (owner, 2026-12-27, picture of the page's top left):** "first of all i want the player name picture and team usual minutes to stay fixed on screen on the left side". On the "Next game" box with "Missed the last game": "this thing stays just not as a big ass box ntaking up this much space".
+**What:**
+1. Where: `PlayerView.tsx`, `RosterPanel.tsx`, `.pl-top`. On a computer the page is two parts: the left column and, right of it, everything about his rotations (RK-53, RK-54). The player no longer has a band across the top.
+2. The column, top to bottom: photo and full name (the page's h1, wrapping on two lines if it must, never cut), team logo and name (its link as today; the switch between his teams of the season as today), the season chips, then two short lines, then the roster (`RosterPanel`: names, minutes per game, him highlighted, links keep the filters).
+3. The two lines replace the "Next game" box:
+   - "Next: tonight 8:00 PM vs CHA (home)" (today / tomorrow / "Sun, Dec 27" by the site's date words; his time). No game scheduled: the line is left out.
+   - "Missed Dec 25: Goldin · Donaldson · Johnson": the teammates who missed the team's last game, last names, each one's reason ("DNP", "DNP – CD", the injury words) in its hover; a small "?" at the end says "From the last game's box score. This is not an injury report." Nobody missed it: the line is left out.
+4. The column is sticky under the site's header and never scrolls away. If it is taller than the window, the roster scrolls inside it and the player's block stays at its top.
+5. Its width is the roster's today, wide enough for the longest roster name with its minutes on one line.
+6. Phone: unchanged in shape (the player on top, the "Roster" toggle), with the two short lines under the team in place of the box.
+7. The public site keeps today's page until the owner says otherwise; `SITES.md` gets the line.
+**Chosen in Claude chat, not yet confirmed by the owner:** the two lines live in the left column (the other choice shown was one thin line over the filters); private only.
+**Tests:** e2e desktop: scroll the games to the bottom, the name, the roster and "Next:" are still in view; a long roster scrolls inside the column; hover of a missed player says his reason. e2e phone: no sideways scroll, the two lines show.
+**Estimate:** build ~70 min · suite ~6 min
+
+### RK-53 — Player page: the filters become a fixed bar with a name on each group, and "Show" zooms to the 2nd half or the 4th quarter
+**In short:** The row of filter buttons is a bar that stays at the top, each group has its name, and a new "Show" group draws only the second half or only the 4th quarter across the full width with the clock on every bar.
+**Batch:** B
+**Sites:** private only
+**Why (owner, 2026-12-27, picture of the filter row):** "this thing should be better designed and fixed as like a menu for the page lets say a header or a sub header". On what the page opens with: "season full game i know what i said about the second half and 4th being more important but seeing if they mirror the 1st and 2nd half minutes is importnat now that im thinking about it".
+**What:**
+1. One bar across the area right of the left column (RK-52), sticky under the site's header. On his screen it is one line.
+2. Its groups, each with a small label over it in the style of the page rows' SEASON / VIEW / TEAM labels: SHOW (Whole game · 2nd half · 4th quarter), GAMES (Last 5 · Last 10 · Season), WHERE (All · Home · Away), REST (Any · Back-to-back · Rested), TEAMMATES (Any · With… · Without…), BLOWOUT TIME (Hidden · Shown; today's "Hide blowout time" tick as a two-way switch like the others, its "?" kept). "Settings" and the copy button stand at the right end.
+3. A picked With / Without says who on the button itself ("Without Adebayo"; several: "Without Adebayo +1" with the names in the hover).
+4. "Reset" shows at the end only while a group is off its usual choice, and puts every group back.
+5. The page opens on Whole game and Season. "Show" is in the address (so ← → and a reload keep it) but is not remembered from one player to the next.
+6. "Show" = 2nd half or 4th quarter: every game row draws only that part, stretched over the whole width of the bars; the axis says the clock left (12:00 … 0:00, per quarter for the half); each bar says the clock it ran from and to ("12:00 to 8:38", "5:10 to end") in place of its length, by the same fit rules as today's labels (RK-38); a game he sat the rest of in garbage time says so on the row ("sat the rest · up 24"). The Min column and the average line then count that part only and say so ("4th quarter minutes").
+7. Colours stay today's: the picked button of each group is blue as now.
+8. Phone: the bar is today's folded line of filters (RK-24) with "Show" added as its first group.
+**Chosen in Claude chat, not yet confirmed by the owner:** the group names; the clock range written on bars when zoomed; "Reset"; the zoom not remembered between players.
+**Tests:** unit: the bars and labels of a game for 2nd half and 4th quarter, a stint that crosses into the part, a garbage-time end. e2e desktop: the bar is in view after scrolling; Show › 4th quarter changes the address, the bars and the Min column; Reset appears and clears. e2e phone: Show is in the folded filters.
+**Estimate:** build ~110 min · suite ~6 min
+
+### RK-54 — Player page: the games start near the top; what stays is in one average line and one heading band
+**In short:** The explanation sentences, the squares of games and the empty readout box are gone, so the game rows begin about a quarter of the way down; minutes are split into 1st and 2nd half on every row.
+**Batch:** B
+**Sites:** private only
+**Why (owner, 2026-12-27, picture of the whole page):** "ok back up first of all the focus of this page is about his rotations theres a lot of stupid text before that cut everything non essential". On "All 2026-27 games · based on 31 games · regular season" and the First change boxes: "these 2 stay very important just better positioning". On the "Full Q4s" and "Rest and return in the 4th" lines: "sure now this can stay but like worded and placed better its not very clear". On minutes split by half: "yeah sure lets see how it looks".
+**What:**
+1. Right of the left column, top to bottom: the bar (RK-53), the average line, the 4th-quarter line, the heading band, the game rows. Nothing else stands over the rows.
+2. The average line: "Average, 30 games played: 34:36 · 1st half 17:20 · 2nd half 17:16 · 14.9 pts · 2.6 reb · 8.7 ast" (his real numbers; halves are regulation, overtime said apart when he played any).
+3. The 4th-quarter line, right under it, in place of today's two sentences: "4th quarter: played all 12 minutes in 12 of 30 games · rested and came back to finish in 1 of 13 close games". The second count keeps its link to those games (RK-34's rule, unchanged). One "?" at the end holds what was cut from the sentences: regulation only, what a close game is, which games are counted.
+4. The heading band, the chart's heading, sticky under the bar:
+   - at the left, over the column of dates: the sentence that says which games are listed, as today ("All 2026-27 games · based on 31 games · regular season"), following the filters;
+   - over the bars: the four First change boxes, each standing over its own quarter of the bars and as wide as it, in place of the plain "Q1 Q2 Q3 Q4" labels (their wording: RK-55). With "Show" zoomed (RK-53) only the boxes of the shown quarters stand there;
+   - at the right: the column heads Min · 1st · 2nd · PTS · REB · AST.
+5. Gone from the page: the sentence that explains "sits 5:00" (it is the hover of a "?" by "First change"), the "Games: played 30 of 31" squares with their legend (every game is a row below, a missed one its own "OUT" row), and the readout box.
+6. The readout (today's line "In Q1 12:00 → out Q1 5:47 · 6:13 · +/- −7 · 0 pts · foul at Q1 9:11") shows only while a bar is pointed at or tapped, in a small pop-up right over that bar, never moving the rows. Its settings stay behind "Settings".
+7. Every game row: after Min, two small numbers "1st" and "2nd", his minutes in each half. A thin dashed line runs down all rows at halftime.
+8. Everything else on a row stays: the minutes on each bar, the box-score button, the busy marks, the Blowout / Competitive, garbage-time, TV and Q4 tags, "Did not play" rows.
+9. Target on a 1920 × 1080 window with the favourites bar on: the first game row's top is no lower than 300 px from the top of the page area, and a test holds it.
+10. Phone: the same cuts; the average and 4th-quarter lines wrap; the boxes keep today's place (a line of four) since the bars scroll sideways in their own box.
+**Chosen in Claude chat, not yet confirmed by the owner:** the wording of point 3 (he asked for better words and place, and has not seen these); the readout as a pop-up; the halftime line; the squares of games cut.
+**Tests:** unit: 1st / 2nd half minutes of a game with a stint across halftime and with overtime; the 4th-quarter line's counts equal today's two. e2e desktop: no readout box until a bar is hovered; each First change box is over its quarter (their left edges match the quarters'); the first row's top ≤ 300 px; band and bar still in view after scrolling. e2e phone: no sideways scroll.
+**Estimate:** build ~120 min · suite ~6 min
+
+### RK-55 — First change boxes say his real patterns, each with its count
+**In short:** Each quarter's box lists what he actually does in it, most common first, like "Starts, rests 7:00 to 3:30, finishes · 3 games", and never two numbers that come from different games.
+**Batch:** C
+**Sites:** private only
+**Why (owner, 2026-12-27, picture of the Q4 box reading "in 7:00 / sits 7:00"):** "but it cant be wrong u know like what does this square even mean the wording has to be better". Then: "whab about situations like the donovan mitchell minutes where he plays the start of the quarter then gets a rest in the middleish then comes back and plays the end of the quarter".
+**What:**
+1. Read in the code (`sitPattern`, `sitCells` in `src/domain/patterns.ts`): "sits" is the median clock of his first exit in the quarter over the games he left in it, "in" the median clock of his first entry over the games he came in during it. The two come from different games, their counts are only in the hover, and stacked they read as one sequence ("in 7:00, sits 7:00"; "sits 6:50, in 6:20"). That is the fault.
+2. New rule: every game he played is put in exactly one pattern per regulation quarter, by his stints in it (blowout time left out when the filter hides it, as today):
+   - "Whole quarter": on the floor from 12:00 to 0:00;
+   - "Starts, rests A to B, finishes": on the floor at 12:00, leaves, comes back, on the floor at 0:00 (one rest; A = the clock he sits, B = the clock he is back);
+   - "Starts, sits at A": on the floor at 12:00, leaves and does not come back in the quarter;
+   - "Comes in at A, finishes": on the bench at 12:00, comes in, on the floor at 0:00;
+   - "Comes in at A, sits at B": on the bench at 12:00, comes in, leaves again and stays out;
+   - "Did not play it": no time in the quarter;
+   - anything else (two rests and so on): "Other".
+3. A and B are the median clock left over the games of that pattern only, rounded to 0:10 as today.
+4. A box shows up to three lines: the patterns with the most games, each with 3 games or more, most common first, written as above and ending "· n games". The rest is one line "Other · n games" whose hover lists them with their counts. The counts of a box always add up to the games he played in the selection. Fewer than 3 games played: "—" as today.
+5. The clock is time left in the quarter; the box's "?" says so once in one sentence, with one worked example from his own numbers.
+6. A click on a line shows only those games in the list under it (a filter chip "Q4: starts, rests, finishes ×" over the rows takes it off); in the address, so ← → works.
+7. The same rule and words wherever the boxes are: the player page (RK-54 places them), Averages' "Minutes & fouls" table (there each cell shows the first line only, the rest in its hover, so the table keeps its row height), and the gauntlet's "first changes" widget (RK-48, `src/rotakit/blocks.tsx`); the widget's contract number goes up if its data shape changes, said in the report so the gauntlet can follow.
+8. The Leaders view "4th quarter: rest and return" (RK-34) keeps its own stricter rule (close games, on the floor for the last 2:00) and its name. The help page says how the two differ in two short sentences.
+**Chosen in Claude chat, not yet confirmed by the owner:** three lines a box; the short form in the Averages table; the click that filters the games.
+**Tests:** unit: each pattern from fixture stints, a rest that ends exactly at 0:00, blowout time hidden and shown, the counts adding up, the 3-game rule, the medians. e2e: the picture's case no longer has "in" and "sits" on two lines of one box; a click on a line filters the rows and the chip clears it.
+**Estimate:** build ~120 min · suite ~6 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 _(empty)_
