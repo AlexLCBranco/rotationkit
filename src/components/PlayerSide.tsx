@@ -63,7 +63,7 @@ export function SoonLines({ data, names, team, season }: { data: PlayerData; nam
 /** A small "?" that says its words on hover (a tap on a phone, TapTips); it opens nothing. */
 export function TipQ({ text, testId }: { text: string; testId?: string }) {
   return (
-    <span className="help-q" role="note" tabIndex={0} title={text} aria-label={text} data-testid={testId}>
+    <span className="help-q" role="note" tabIndex={0} title={text} aria-label={text} data-capture-exclude="true" data-testid={testId}>
       ?
     </span>
   );

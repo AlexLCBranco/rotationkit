@@ -65,7 +65,7 @@ test('the bar is one line on his screen and stays; Show › 4th quarter changes 
   await page.getByTestId('bar-reset').click();
   await expect(page).toHaveURL(new RegExp(`${MITCHELL.replace('?', '\\?')}$`));
   await expect(page.getByTestId('bar-reset')).toHaveCount(0);
-  await expect(page.getByTestId('min-head')).toHaveText('MIN');
+  await expect(page.getByTestId('min-head')).toHaveText('Min');
   expect(errors).toEqual([]);
 });
 

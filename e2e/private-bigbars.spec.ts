@@ -57,25 +57,27 @@ test('1900 x 870: the bars take the whole width, twice as tall, 14 px, nothing c
   for (const h of await page.getByTestId('player-grid').locator('.track').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) expect(h).toBeGreaterThanOrEqual(OLD.track * 2);
   expect(await badLabels(page)).toEqual([]);
 
-  // the averages, right above the bars' header, same numbers as the line under the list
+  // the averages (RK-54: one line, over the 4th-quarter line and the rows)
   const avg = page.getByTestId('player-avg-top');
-  await expect(avg).toHaveText(/^Average · \d+ games played: \d+:\d\d min · [\d.]+ pts · [\d.]+ reb · [\d.]+ ast$/);
-  await expect(avg).toContainText(await page.getByTestId('avg-pts').innerText());
+  await expect(avg).toHaveText(/^Average, \d+ games played: \d+:\d\d · 1st half \d+:\d\d · 2nd half \d+:\d\d( · overtime \d+:\d\d( a game)? \(\d+ games?\))? · [\d.]+ pts · [\d.]+ reb · [\d.]+ ast$/);
   const a = (await avg.boundingBox())!;
   expect(a.y + a.height).toBeLessThanOrEqual(grid.y);
-  expect(grid.y - (a.y + a.height)).toBeLessThan(20);
+  expect(grid.y - (a.y + a.height)).toBeLessThan(40);
   await page.screenshot({ path: 'screenshots/rk45-big-bars.png' });
   expect(errors).toEqual([]);
 });
 
 for (const width of [1280, 1900])
-  test(`${width} px: date, box score button and tags stay on one line in every row`, async ({ page }) => {
+  test(`${width} px: date and box score button stay on one line in every row (1900: the tags too)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(URL);
     await settle(page);
     await expect(page.getByTestId('game-row').first()).toBeVisible();
     const heights = await page.locator('.pv-game').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
-    expect(Math.max(...heights)).toBeLessThan(32);
+    // RK-54: under 1500 px the badges stand under the busy marks
+    expect(Math.max(...heights)).toBeLessThan(width < 1500 ? 52 : 32);
+    const when = await page.locator('.row .pv-when').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+    expect(Math.max(...when)).toBeLessThan(32);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await expect(page.getByTestId('player-table')).toHaveCount(0);
   });

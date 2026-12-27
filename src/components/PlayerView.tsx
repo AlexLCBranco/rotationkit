@@ -33,6 +33,7 @@ import { SitLine } from './SitCells.tsx';
 import { IS_PRIVATE } from '../app/site.ts';
 import { PlayerColumns, SoonLines } from './PlayerSide.tsx';
 import { PlayerBar } from './PlayerBar.tsx';
+import { AverageLine, FourthLine } from './PlayerBand.tsx';
 import { PARTS } from '../domain/showPart.ts';
 
 interface Props {
@@ -102,6 +103,9 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
       )}
     </>
   );
+  const summary = c && (
+    <SelectionSummary short={IS_PRIVATE} sel={c.sel} missing={c.noData.length} names={c.names} seasons={seasons} onSwitchSeason={(s) => go({ season: s })} onClearWW={() => go({ filters: withoutWW(route.filters) })} />
+  );
   const main = (
     <>
       {IS_PRIVATE ? (
@@ -113,7 +117,14 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
       {data.status === 'error' && <p className="error">Could not load games: {data.error}</p>}
       {c && data.status === 'ok' && (
         <>
-          <SelectionSummary sel={c.sel} missing={c.noData.length} names={c.names} seasons={seasons} onSwitchSeason={(s) => go({ season: s })} onClearWW={() => go({ filters: withoutWW(route.filters) })} />
+          {IS_PRIVATE ? (
+            <>
+              <AverageLine c={c} player={player} team={team} show={route.show} />
+              <FourthLine c={c} player={player} team={team} season={season} filters={route.filters} />
+            </>
+          ) : (
+          <>
+          {summary}
           <SitLine cells={c.sit} />
           <p className="fq-counter" data-testid="fq-counter">
             <strong>Full Q4s:</strong> {c.fullQ4.full.size} of {c.fullQ4.played} game{c.fullQ4.played === 1 ? '' : 's'}
@@ -148,6 +159,8 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
               <SquaresLegend />
             </div>
           )}
+          </>
+          )}
           <PlayerGames
             c={c}
             player={player}
@@ -158,9 +171,10 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
             nav={nav}
             barPoints={readout.barPoints}
             show={route.show}
+            summary={summary}
             tools={IS_PRIVATE && !phone ? null : tools}
           />
-          {c.avg && (
+          {!IS_PRIVATE && c.avg && (
             <p className="pv-averages" data-testid="player-averages" data-games={c.avg.games}>
               <strong>Averages over {c.avg.games} game{c.avg.games === 1 ? '' : 's'} played:</strong> <span title="Minutes per game he played">{formatMin(c.avg.min)} min</span> ·{' '}
               <span title="Points per game" data-testid="avg-pts">{oneDecimal(c.avg.pts)} pts</span> · <span title="Rebounds per game (missed shots he caught)">{oneDecimal(c.avg.reb)} reb</span> ·{' '}

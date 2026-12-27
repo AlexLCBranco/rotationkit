@@ -56,7 +56,9 @@ interface Props {
   pts?: number[] | null;
   /** Show points on the bars ("12:00 · 8p") where they fit. */
   barPoints?: boolean;
-  onHover?: (s: Stint | null, pts: number | null) => void;
+  onHover?: (s: Stint | null, pts: number | null, bar?: Element) => void;
+  /** RK-54: the mouse (or the keyboard) left the bar. */
+  onLeave?: () => void;
   active?: Stint | null;
   /** RK-45: 14 px labels, inside and outside the bars (the row's height comes from `.big-bars` in styles.css). */
   big?: boolean;
@@ -90,7 +92,7 @@ const BIG = labelSizes(14, 14);
 /** RK-49: nothing under 12 px on the whiteboard. */
 const BOARD = labelSizes(12, 12);
 
-export function StintBars({ stints: raw, total, periods, blowout = [], labels = false, pts: rawPts = null, barPoints = false, onHover, active, big = false, board = false, from = 0, closing = null }: Props) {
+export function StintBars({ stints: raw, total, periods, blowout = [], labels = false, pts: rawPts = null, barPoints = false, onHover, onLeave, active, big = false, board = false, from = 0, closing = null }: Props) {
   const { textPx, outPx, smallPx } = board ? BOARD : big ? BIG : NORMAL;
   const [ref, width] = useWidth<HTMLDivElement>();
   const { stints, pts } = useMemo(() => mergeContinuousPts(raw, rawPts), [raw, rawPts]);
@@ -135,11 +137,13 @@ export function StintBars({ stints: raw, total, periods, blowout = [], labels = 
             type="button"
             className={`bar${active && active[0] === s[0] && active[1] === s[1] ? ' active' : ''}${s[1] === s[0] ? ' zero' : ''}${split ? ' split' : ''}`}
             style={{ left: pct(s[0]), width: `max(3px, ${span(s[1] - s[0])})` }}
-            onPointerEnter={() => onHover?.(s, p)}
-            onFocus={() => onHover?.(s, p)}
+            onPointerEnter={(e) => onHover?.(s, p, e.currentTarget)}
+            onPointerLeave={(e) => e.pointerType === 'mouse' && onLeave?.()}
+            onFocus={(e) => onHover?.(s, p, e.currentTarget)}
+            onBlur={() => onLeave?.()}
             onClick={(e) => {
               e.stopPropagation();
-              onHover?.(s, p);
+              onHover?.(s, p, e.currentTarget);
             }}
             aria-label={describeStint(s, p)}
             title={board ? describeStint(s, p) : undefined}

@@ -537,3 +537,7 @@ Scripts route through `HTTPS_PROXY` automatically when it is set (cloud session)
 - 2026-12-27 (RK-53): "2nd half" and "4th quarter" end with the 4th quarter: overtime is drawn only in the whole game. "sat the rest · up 24"
   gives the lead when he sat down; when it was under 20 then, the lead when garbage time began. While zoomed, PTS / REB / AST stay the
   whole game's (the data has no rebounds or assists by quarter) and the average line says so.
+- 2026-12-27 (RK-54): the line "Averages over N games played" under the list is gone on the private site: the average line says the same. A missed
+  game with no reason given is "healthy, not used", as the item says; its hover adds "(no reason given)". Under 1500 px a row's badges
+  stand under its busy marks, and where a quarter is under 70 px wide the First change boxes get a line of their own, so no box is cut. A copied
+  picture's title no longer stretches the dates' column (it squeezed the bars and moved their labels since RK-46).

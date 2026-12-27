@@ -9,7 +9,7 @@ import { formatMin, shortDate } from '../app/labels.ts';
 import { playerHref } from '../app/links.ts';
 import { newestFirst } from '../app/listOrder.ts';
 import { missingGames } from '../app/notLoaded.ts';
-import { usePhone } from '../app/phone.ts';
+import { usePhone, useTapOutside } from '../app/phone.ts';
 import { format, type Route } from '../app/route.ts';
 import { IS_PRIVATE } from '../app/site.ts';
 import { teamName } from '../app/teams.ts';
@@ -20,12 +20,12 @@ import { inSet } from '../domain/gameSet.ts';
 import { gameMarks, missedTag, type GameMark, type MissedTag } from '../domain/missedGames.ts';
 import { missingFrom, NOT_LOADED } from '../domain/notLoaded.ts';
 import { minutesTrend, playerGames, selectGames, sitCells, sitPattern, type Filters as F } from '../domain/patterns.ts';
-import { oneDecimal, playerAverages, STAT_TITLES } from '../domain/playerLine.ts';
+import { playerAverages, STAT_TITLES } from '../domain/playerLine.ts';
 import { restForTeam } from '../domain/rest.ts';
 import { playerRR } from '../domain/restReturn.ts';
 import { scheduleTags, type ScheduleTags } from '../domain/scheduleTags.ts';
 import { seasonOf } from '../domain/season.ts';
-import { PARTS, partAverage, partStints, satTheRest, secondsIn, type ShowPart } from '../domain/showPart.ts';
+import { halves, PARTS, partStints, satTheRest, secondsIn, type ShowPart } from '../domain/showPart.ts';
 import { periodEnd, REG_PERIODS } from '../domain/time.ts';
 import type { Game, ScheduleEntry, Stint } from '../domain/types.ts';
 import { AxisLabels, ZoomAxis } from './Axis.tsx';
@@ -36,7 +36,9 @@ import { Headshot, TeamLogo } from './Headshot.tsx';
 import { HelpLink } from './HelpLink.tsx';
 import { TeamLink, useLinkContext } from './Links.tsx';
 import { ScheduleChips } from './ScheduleChips.tsx';
-import { NotInNumbers, rosterOf } from './SelectionSummary.tsx';
+import { FirstChangeLine, PlayerBand, PlayerSquares } from './PlayerBand.tsx';
+import { StintPop } from './StintPop.tsx';
+import { rosterOf } from './SelectionSummary.tsx';
 import { describeStint, StintBars } from './Stints.tsx';
 
 /** His team's season and everything the rows need, loaded once per player. */
@@ -133,9 +135,10 @@ export function PlayerHead({ player, name, tag, team, season, teams }: { player:
 }
 
 /** The readout line, his averages (private site) and one row per game. `tools`: buttons beside the readout. */
-export function PlayerGames({ c, player, data, team, season, filters, nav, barPoints, tools, show }: { c: PlayerSelection; player: number; data: PlayerData; team: string; season: string; filters: F; nav: (r: Route) => void; barPoints: boolean; tools?: ReactNode; /** RK-53 (private site): only this part of each game. */ show?: ShowPart | undefined }) {
+export function PlayerGames({ c, player, data, team, season, filters, nav, barPoints, tools, show, summary }: { c: PlayerSelection; player: number; data: PlayerData; team: string; season: string; filters: F; nav: (r: Route) => void; barPoints: boolean; tools?: ReactNode; /** RK-53 (private site): only this part of each game. */ show?: ShowPart | undefined; /** RK-54 (private site): the sentence that says which games are listed; it stands in the heading band. */ summary?: ReactNode }) {
   const phone = usePhone();
-  const [hover, setHover] = useState<{ game: string; stint: Stint; pts: number | null } | null>(null);
+  const [hover, setHover] = useState<{ game: string; stint: Stint; pts: number | null; bar?: Element | undefined } | null>(null);
+  useTapOutside(IS_PRIVATE && !!hover, () => [hover?.bar], () => setHover(null));
 
   // RK-53: a zoomed part is drawn over the whole width; its Min and average count that part only.
   const part = show ? PARTS[show] : null;
@@ -148,28 +151,35 @@ export function PlayerGames({ c, player, data, team, season, filters, nav, barPo
   );
   return (
     <>
+      {IS_PRIVATE ? (
+        <>
+          {hover?.bar && <StintPop over={hover.bar} text={describeStint(hover.stint, hover.pts)} />}
+          {phone && (
+            <>
+              {summary}
+              <FirstChangeLine c={c} />
+              <PlayerSquares c={c} player={player} team={team} />
+              <div className="pl-readout-bar">{tools}</div>
+            </>
+          )}
+        </>
+      ) : (
       <div className="pl-readout-bar" data-testid="player-bar">
         <div className="readout" aria-live="polite" data-testid="readout">
           {hover ? describeStint(hover.stint, hover.pts) : <span className="muted">Hover or tap a stint for details. Click a game to open it.</span>}
         </div>
         {tools}
       </div>
+      )}
       {c.rows.length === 0 && c.outRows.size === 0 && c.noData.length === 0 ? (
-        <p className="muted">He has no games in this selection.</p>
-      ) : (
         <>
-        {/* RK-45 (private site): the old "His games" table's last line, right above the bars */}
-        {IS_PRIVATE && !phone && c.avg && (
-          <p className="pl-avg-top" data-testid="player-avg-top">
-            <strong>
-              Average · {c.avg.games} game{c.avg.games === 1 ? '' : 's'} played:
-            </strong>{' '}
-            {part ? `${formatMin(partAverage(c.sel.games, player, team, part.from, part.to) ?? 0)} ${part.words} minutes · whole game: ` : `${formatMin(c.avg.min)} min · `}
-            {oneDecimal(c.avg.pts)} pts · {oneDecimal(c.avg.reb)} reb · {oneDecimal(c.avg.ast)} ast
-            <NotInNumbers n={c.noData.length} />
-          </p>
-        )}
+          {IS_PRIVATE && !phone && summary}
+          <p className="muted">He has no games in this selection.</p>
+        </>
+      ) : (
         <div className={`grid player-grid${IS_PRIVATE ? ' big-bars' : ''}${part ? ' zoomed' : ''}`} data-testid="player-grid">
+          {IS_PRIVATE && !phone ? <PlayerBand c={c} player={player} team={team} show={show} summary={summary} /> : (
+          <>
           <div className="gh name">Game{IS_PRIVATE && <> <HelpLink section="schedule" /></>}</div>
           <div className="gh strip">
             {part ? <ZoomAxis periods={part.periods} /> : <AxisLabels periods={c.periods} />}
@@ -181,6 +191,10 @@ export function PlayerGames({ c, player, data, team, season, filters, nav, barPo
               {k}
             </div>
           ))}
+          </>
+          )}
+          {/* RK-54: one dashed line at halftime, down all rows */}
+          {IS_PRIVATE && !part && <div className="half-line" aria-hidden data-testid="half-line"><i style={{ left: `${(PARTS.h2.from / total) * 100}%` }} /></div>}
           {playerListRows(c).map((r) => 'noData' in r ? (
             <NoDataRow key={r.noData.id} e={r.noData} tags={data.tags.get(r.noData.id)} team={team} opp={opp} />
           ) : 'out' in r ? (
@@ -190,6 +204,7 @@ export function PlayerGames({ c, player, data, team, season, filters, nav, barPo
               className="row clickable"
               key={r.gameId}
               data-testid="game-row"
+              data-game={r.gameId}
               onClick={() => nav({ view: 'game', game: r.gameId, team, season, filters: filters })}
             >
               <span className="name pv-game">
@@ -237,23 +252,37 @@ export function PlayerGames({ c, player, data, team, season, filters, nav, barPo
                     pts={stintPtsOf(byId.get(r.gameId), r, show)}
                     barPoints={barPoints}
                     active={hover?.game === r.gameId ? hover.stint : null}
-                    onHover={(s, pts) => setHover(s ? { game: r.gameId, stint: s, pts } : null)}
+                    onHover={(s, pts, bar) => setHover(s ? { game: r.gameId, stint: s, pts, bar } : null)}
+                    {...(IS_PRIVATE ? { onLeave: () => setHover(null) } : {})}
                   />
                 ) : (
                   <DnpTag label={dnpLabel(r.reason, r.reasonDetail)} />
                 )}
               </div>
               <div className="num" data-testid="pv-min">{r.played ? formatMin(part ? secondsIn(r.stints, part.from, part.to) : r.min) : '—'}</div>
+              {IS_PRIVATE && <Halves of={r.played ? halves(r.stints) : null} />}
               <div className="num pv-stat" data-testid="pv-pts">{r.played ? r.pts : '—'}</div>
               <div className="num pv-stat" data-testid="pv-reb">{r.played ? r.reb : '—'}</div>
               <div className="num pv-stat" data-testid="pv-ast">{r.played ? r.ast : '—'}</div>
               {/* phone: the three numbers fold into one line under the row */}
-              {r.played && <div className="pv-statline muted" data-testid="pv-statline">{r.pts} pts · {r.reb} reb · {r.ast} ast</div>}
+              {r.played && <div className="pv-statline muted" data-testid="pv-statline">{IS_PRIVATE && `1st half ${formatMin(halves(r.stints)[0])} · 2nd half ${formatMin(halves(r.stints)[1])} · `}{r.pts} pts · {r.reb} reb · {r.ast} ast</div>}
             </div>
           ))}
         </div>
-        </>
       )}
+    </>
+  );
+}
+
+/** RK-54 (private site, a computer): his minutes in each half, small, after Min. */
+function Halves({ of }: { of: [number, number] | null }) {
+  return (
+    <>
+      {([0, 1] as const).map((i) => (
+        <div key={i} className="num pv-half" data-testid={`pv-half-${i + 1}`}>
+          {of ? formatMin(of[i]) : '—'}
+        </div>
+      ))}
     </>
   );
 }
@@ -332,6 +361,7 @@ function OutRow({ m, tags, team, season, filters, nav, opp }: { m: GameMark; tag
         </span>
       </div>
       <div className="num">—</div>
+      {IS_PRIVATE && <Halves of={null} />}
       <div className="num pv-stat">—</div>
       <div className="num pv-stat">—</div>
       <div className="num pv-stat">—</div>

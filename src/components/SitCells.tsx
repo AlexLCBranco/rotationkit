@@ -7,7 +7,7 @@ import { sitCells, sitPattern, type Selection, type SitCell } from '../domain/pa
 /** Every player's four boxes over a selection. */
 export const sitOf = (sel: Selection, players: readonly { id: number }[]) => new Map(players.map((p) => [p.id, sitCells(sitPattern(sel, p.id))]));
 
-function Lines({ cell }: { cell: SitCell }) {
+export function SitLines({ cell }: { cell: SitCell }) {
   if (!cell.lines.length) return <span className="muted">—</span>;
   return (
     <>
@@ -26,7 +26,7 @@ export function SitTds({ cells }: { cells: SitCell[] }) {
     <>
       {cells.map((c) => (
         <td key={c.period} className={`sit-cell${c.period === 1 ? ' qgroup-start' : ''}`} title={c.title} data-testid="sit-cell" data-q={c.period}>
-          <Lines cell={c} />
+          <SitLines cell={c} />
         </td>
       ))}
     </>
@@ -64,11 +64,24 @@ export function SitBoxes({ cells }: { cells: SitCell[] }) {
       {cells.map((c) => (
         <div key={c.period} className="sit-box" title={c.title} data-testid="sit-box" data-q={c.period}>
           <span className="sit-q">Q{c.period}</span>
-          <Lines cell={c} />
+          <SitLines cell={c} />
         </div>
       ))}
     </div>
   );
+}
+
+/** RK-54 (private site): the same words for the "?" by "First change". */
+export function sitKeyText(cells: SitCell[]): string {
+  const lines = cells.flatMap((c) => c.lines);
+  const [out, inn] = [lines.find((l) => l.kind === 'out'), lines.find((l) => l.kind === 'in')];
+  const clock = (t: string) => t.replace(/^\S+ /, '');
+  return [
+    'The first time he usually sits down or comes in, in each quarter. The clock says the time left.',
+    ...(out ? [`"${out.text}" = he usually leaves the court for the first time in that quarter with ${clock(out.text)} left.`] : []),
+    ...(inn ? [`"${inn.text}" = he usually comes in with ${clock(inn.text)} left.`] : []),
+    '"—" = no change seen in 3 or more games. Hover or tap a box for the full sentence.',
+  ].join('\n');
 }
 
 /** What the boxes mean, with real examples from the cells shown (first "sits" and first "in" found). */

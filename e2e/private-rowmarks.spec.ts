@@ -23,7 +23,7 @@ for (const width of [1280, 1900])
       els.map((r) => {
         const x = (s: string) => r.querySelector(s)?.getBoundingClientRect();
         const chips = r.querySelector('.sched-chips')?.getBoundingClientRect();
-        return { strip: x('.strip')!.left, marks: x('.pv-marks')!, when: x('.pv-when')!.right, tags: x('.pv-tags')?.left ?? Infinity, chips: chips ? [chips.left, chips.right] : null };
+        return { strip: x('.strip')!.left, marks: x('.pv-marks')!, when: x('.pv-when')!.right, tags: x('.pv-tags .badge')?.left ?? Infinity, tagsTop: x('.pv-tags .badge')?.top ?? Infinity, chips: chips ? [chips.left, chips.right, chips.bottom] : null };
       }),
     );
     expect(rows.length).toBeGreaterThan(10);
@@ -32,7 +32,11 @@ for (const width of [1280, 1900])
     expect(rows.some((r) => !r.chips), 'a game with no mark leaves the column empty').toBe(true);
     for (const r of rows) {
       expect(r.when).toBeLessThanOrEqual(r.marks.left);
-      if (r.chips) expect(r.chips[1]).toBeLessThanOrEqual(Math.min(r.tags, r.strip));
+      if (!r.chips) continue;
+      expect(r.chips[1]).toBeLessThanOrEqual(r.strip);
+      // RK-54: under 1500 px the badges stand under the marks, else right of them
+      if (width < 1500) expect(r.chips[2]).toBeLessThanOrEqual(r.tagsTop + 1);
+      else expect(r.chips[1]).toBeLessThanOrEqual(r.tags);
     }
     // two badges side by side do not touch
     const gaps = await page.locator('.pv-tags').evaluateAll((els) => els.flatMap((e) => [...e.querySelectorAll(':scope > .badges + .badges')].map((c) => c.getBoundingClientRect().left - c.previousElementSibling!.getBoundingClientRect().right)));

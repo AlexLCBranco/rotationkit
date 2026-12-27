@@ -5,7 +5,7 @@ Public: not live yet
 - "Private copy" in small type at the bottom of every page
 - On a game's score line, the calendar icon that opens the game in the gauntlet (calendarkit)
 - "Box score ↗" buttons that open a played game's box score on Hoops Junkie: on a game's score line, Home's game cards, a team's games list, a player's games list, the closers and rest-and-return game lists, and the schedule pop-up
-- On a player's page, the big rotation bars: twice as tall and as wide as the page, with his averages right above the bars
+- On a player's page, the big rotation bars: twice as tall and as wide as the page, with a line at halftime; his averages, his 4th quarters, the squares of his games and the first changes stand in a few lines right over them; minutes per half on every row; a bar's details in a small pop-up over it
 - On a player's page, a left column that stays on screen: the player, his seasons, his next game and who missed the last one in two short lines, and the roster
 - On a player's page, the filters as a bar that stays at the top, with a name on each group, "Reset", and "Show": only the 2nd half or only the 4th quarter of every game, with the clock on every bar
 - On a player's page, small marks on each game row: back-to-back, 3 games in 4 nights (or a longer busy stretch), and long rest

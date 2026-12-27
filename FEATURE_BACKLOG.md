@@ -13,32 +13,6 @@ Every item of this walk-through (RK-50 to RK-57) is for the private site, by his
 
 The player page, from the same walk-through (owner, 2026-12-27, with pictures of Davion Mitchell's page on his 1900 px screen, where the first game row started two thirds of the way down). How he gets there: "the search player thing". What he looks for: "usually its about his second half and or 4th quarter rotation". Colours are not part of these items: "colors are whatever right now we figure that out later". Sketches were shown in Claude chat and are not in the repo: the words here are what was agreed, and the builder shows him the result.
 
-### RK-54 — Player page: the games start near the top; what stays is in one average line and one heading band
-**In short:** The explanation sentences, the squares of games and the empty readout box are gone, so the game rows begin about a quarter of the way down; minutes are split into 1st and 2nd half on every row.
-**Batch:** B
-**Sites:** private only
-**Why (owner, 2026-12-27, picture of the whole page):** "ok back up first of all the focus of this page is about his rotations theres a lot of stupid text before that cut everything non essential". On "All 2026-27 games · based on 31 games · regular season" and the First change boxes: "these 2 stay very important just better positioning". On the "Full Q4s" and "Rest and return in the 4th" lines: "sure now this can stay but like worded and placed better its not very clear". On minutes split by half: "yeah sure lets see how it looks".
-**What:**
-1. Right of the left column, top to bottom: the bar (RK-53), the average line, the 4th-quarter line, the heading band, the game rows. Nothing else stands over the rows.
-2. The average line: "Average, 30 games played: 34:36 · 1st half 17:20 · 2nd half 17:16 · 14.9 pts · 2.6 reb · 8.7 ast" (his real numbers; halves are regulation, overtime said apart when he played any).
-3. The 4th-quarter line, right under it, in place of today's two sentences: "4th quarter: played all 12 minutes in 12 of 30 games · rested and came back to finish in 1 of 13 close games". The second count keeps its link to those games (RK-34's rule, unchanged). One "?" at the end holds what was cut from the sentences: regulation only, what a close game is, which games are counted.
-4. The heading band, the chart's heading, sticky under the bar:
-   - at the left, over the column of dates: the sentence that says which games are listed, as today ("All 2026-27 games · based on 31 games · regular season"), following the filters;
-   - over the bars: the four First change boxes, each standing over its own quarter of the bars and as wide as it, in place of the plain "Q1 Q2 Q3 Q4" labels (their wording: RK-55). With "Show" zoomed (RK-53) only the boxes of the shown quarters stand there;
-   - at the right: the column heads Min · 1st · 2nd · PTS · REB · AST;
-   - under the sentence, still at the left and starting on the same left edge as the game dates below: the squares of games (point 5a).
-5a. The squares stay (owner, 2026-12-27, picture of "Games: played 30 of 31" with its squares: "very important has to stay better positioning too but this is key information also has to be aligned with stuff but like did not play and out being different is wiord"). One line: "Played 30 of 31", then one square per game of the selection, newest first, all in the left part of the band (never over the bars; a long season wraps to a second line of squares there). A square's hover says the game and, for a missed one, its reason in the site's own words (`src/app/dnp.ts`); a click scrolls the list to that game's row and marks it for a moment.
-   The legend no longer says "did not play" against "out". It names the reason, from the NBA's own reason codes as today, never a guess: "played" (filled), "healthy, not used" (hollow: coach's decision, or no reason given), "injured or away" (the red mark: injury, illness, and every other reason such as G League, personal, suspension). The words "newest first · bars: games played only" go into the "?" of that line.
-5. Gone from the page: the sentence that explains "sits 5:00" (it is the hover of a "?" by "First change") and the readout box.
-6. The readout (today's line "In Q1 12:00 → out Q1 5:47 · 6:13 · +/- −7 · 0 pts · foul at Q1 9:11") shows only while a bar is pointed at or tapped, in a small pop-up right over that bar, never moving the rows. Its settings stay behind "Settings".
-7. Every game row: after Min, two small numbers "1st" and "2nd", his minutes in each half. A thin dashed line runs down all rows at halftime.
-8. Everything else on a row stays: the minutes on each bar, the box-score button, the busy marks, the Blowout / Competitive, garbage-time, TV and Q4 tags, "Did not play" rows.
-9. Target on a 1920 × 1080 window with the favourites bar on: the first game row's top is no lower than 300 px from the top of the page area, and a test holds it.
-10. Phone: the same cuts; the average and 4th-quarter lines wrap; the boxes keep today's place (a line of four) since the bars scroll sideways in their own box.
-**Chosen in Claude chat, not yet confirmed by the owner:** the wording of point 3 (he asked for better words and place, and has not seen these); the readout as a pop-up; the halftime line; the squares' new legend words ("healthy, not used", "injured or away"), their place in the band and the click that scrolls to the game.
-**Tests:** unit: 1st / 2nd half minutes of a game with a stint across halftime and with overtime; the 4th-quarter line's counts equal today's two. e2e desktop: no readout box until a bar is hovered; each First change box is over its quarter (their left edges match the quarters'); the first row's top ≤ 300 px; band and bar still in view after scrolling. e2e phone: no sideways scroll.
-**Estimate:** build ~120 min · suite ~6 min
-
 ### RK-55 — First change boxes say his real patterns, each with its count
 **In short:** Each quarter's box lists what he actually does in it, most common first, like "Starts, rests 7:00 to 3:30, finishes · 3 games", and never two numbers that come from different games.
 **Batch:** C

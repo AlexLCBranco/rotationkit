@@ -43,6 +43,15 @@ export function partAverage(games: Game[], player: number, team: string, from: n
   return played.length ? played.reduce((x, p) => x + secondsIn(p.stints, from, to), 0) / played.length : null;
 }
 
+/** RK-54: his overtime: seconds in all, and in how many games; null when he played none. */
+export function overtime(games: Game[], player: number, team: string): { seconds: number; games: number } | null {
+  const secs = games.flatMap((g) => g.players.filter((p) => p.id === player && p.team === team && p.played).map((p) => secondsIn(p.stints, REGULATION_LEN, Infinity))).filter((s) => s > 0);
+  return secs.length ? { seconds: secs.reduce((x, s) => x + s, 0), games: secs.length } : null;
+}
+
+/** RK-54: seconds in each regulation half; overtime is in neither. */
+export const halves = (stints: readonly Stint[]): [number, number] => [secondsIn(stints, 0, PARTS.h2.from), secondsIn(stints, PARTS.h2.from, REGULATION_LEN)];
+
 /**
  * He sat the rest of the game in garbage time: he left (or never came back) before the 4th quarter ended and the blowout
  * rule's time ran while he sat. The lead is the one when he sat down, or, if it was not a blowout yet, when garbage time

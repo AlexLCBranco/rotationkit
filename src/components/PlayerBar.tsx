@@ -107,13 +107,24 @@ function Teammates({ filters, teammates = [], onFilters }: { filters: F; teammat
   );
 }
 
+/** RK-54: the bar's height (it can be two lines) as --bar-h on the block it stands in: the heading band pins right under it. */
+function barHeight(el: HTMLDivElement | null) {
+  const block = el?.parentElement;
+  if (!el || !block) return;
+  const put = () => block.style.setProperty('--bar-h', `${el.offsetHeight}px`);
+  put();
+  const ro = new ResizeObserver(put);
+  ro.observe(el);
+  return () => ro.disconnect();
+}
+
 export function PlayerBar({ filters, show, teammates, onChange, tools }: Props) {
   const phone = usePhone();
   const set = (f: F) => onChange({ filters: f, show });
   if (phone) return <Filters filters={filters} {...(teammates ? { teammates } : {})} onFilters={set} show={show} onShow={(s) => onChange({ filters, show: s })} />;
   const usual = !show && filters.window === 'season' && filters.venue === 'all' && !filters.rest && !filters.withWithout && filters.blowout;
   return (
-    <div className="pb" data-testid="filter-chips">
+    <div className="pb" data-testid="filter-chips" ref={barHeight}>
       <Group label="Show" name="show">
         <Pick value={show} options={SHOWS} onPick={(s) => onChange({ filters, show: s })} />
       </Group>

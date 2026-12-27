@@ -38,6 +38,7 @@ export function SelectionSummary({
   seasons,
   onSwitchSeason,
   onClearWW,
+  short = false,
 }: {
   sel: Selection;
   /** RK-47: played games of this selection with no data yet. */
@@ -48,6 +49,8 @@ export function SelectionSummary({
   onSwitchSeason?: (s: string) => void;
   /** RK-33: the "Show all games" button when no game matches the with/without pick. */
   onClearWW?: () => void;
+  /** RK-54: games with a data note as a small "⚠ 2" behind the sentence (each row has its own ⚠). */
+  short?: boolean;
 }) {
   const n = sel.games.length;
   const older = seasons[seasons.indexOf(sel.season) - 1];
@@ -70,6 +73,12 @@ export function SelectionSummary({
       <p className="label" data-testid="selection-label">
         <strong>{describeSelection(sel, names)}</strong> <span className="based">· {basedOn(n, sel.filters.set)}</span>
         <NotInNumbers n={missing} />
+        {short && flagged > 0 && (
+          <span className="warn" title={`${games(flagged)} here ${flagged === 1 ? 'has' : 'have'} a data note: the row has a ⚠`} data-testid="flag-summary">
+            {' '}
+            ⚠ {flagged}
+          </span>
+        )}
       </p>
       {mode && !ww && (
         <p className="groups" data-testid="ww-groups">
@@ -116,7 +125,7 @@ export function SelectionSummary({
           </button>
         </p>
       )}
-      {flagged > 0 && (
+      {!short && flagged > 0 && (
         <p className="warn" data-testid="flag-summary">
           ⚠ {flagged} game{flagged === 1 ? '' : 's'} in this selection {flagged === 1 ? 'has' : 'have'} a data note (shown in the player and game views).
         </p>

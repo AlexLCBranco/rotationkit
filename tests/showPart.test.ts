@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { format, parse } from '../src/app/route.ts';
-import { clockRange, partAverage, partStints, PARTS, satTheRest, secondsIn } from '../src/domain/showPart.ts';
+import { clockRange, halves, overtime, partAverage, partStints, PARTS, satTheRest, secondsIn } from '../src/domain/showPart.ts';
 import { barLabels, closingPlace, mergeContinuousPts, outsideLabels, unlabelled } from '../src/domain/stints.ts';
 import type { Game, Stint } from '../src/domain/types.ts';
 
@@ -33,6 +33,22 @@ describe('partStints: the stints of a part', () => {
   it('the average of a part is over every game he played, also one he sat that part of', () => {
     expect(partAverage([IND, CHI, CLE], HIM, 'MIA', PARTS.q4.from, PARTS.q4.to)).toBeCloseTo((467 + 328 + 0) / 3);
     expect(partAverage([IND], 1, 'MIA', 0, 2880)).toBeNull();
+  });
+});
+
+describe('RK-54: minutes in each half', () => {
+  const sum = (g: Game) => his(g).stints.reduce((x, [a, b]) => x + b - a, 0);
+  it('a stint across halftime counts on both sides', () => {
+    expect(halves([[1200, 1500, 0], [2800, 2880, 0]])).toEqual([240, 60 + 80]);
+  });
+  it('overtime is in neither half, and said apart', () => {
+    const [h1, h2] = halves(his(LAC).stints);
+    expect(h2).toBe(526 + 128 + 720);
+    const ot = overtime([LAC, IND], HIM, 'MIA')!;
+    expect(ot.games).toBe(1);
+    expect(h1 + h2 + ot.seconds).toBe(sum(LAC));
+    expect(halves(his(IND).stints).reduce((a, b) => a + b)).toBe(sum(IND));
+    expect(overtime([IND], HIM, 'MIA')).toBeNull();
   });
 });
 

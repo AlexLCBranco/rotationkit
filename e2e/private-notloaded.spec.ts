@@ -64,7 +64,7 @@ test('team page: the note, "Next game" and the last game name it', async ({ page
 });
 
 for (const width of [1280, 1900])
-  test(`player page, ${width} px: his row, both average lines and "Next game"`, async ({ page }) => {
+  test(`player page, ${width} px: his row, the average line and "Next game"`, async ({ page }) => {
     const errors = trackErrors(page);
     await page.setViewportSize({ width, height: 900 });
     await page.goto(`/player/ORL/${player.id}?s=${CURRENT}`);
@@ -73,7 +73,7 @@ for (const width of [1280, 1900])
     await expect(row).toContainText('Dec 16 vs CLE');
     await expect(row).toContainText(LINE);
     await expect(page.getByTestId('player-grid').locator('.row').first()).toHaveAttribute('data-id', CLE);
-    for (const id of ['selection-label', 'player-avg-top', 'player-averages']) await expect(page.getByTestId(id)).toContainText(NOTE);
+    for (const id of ['selection-label', 'player-avg-top']) await expect(page.getByTestId(id)).toContainText(NOTE);
     // the line starts where the bars start
     const [a, b] = [(await row.locator('.no-data-text').boundingBox())!, (await page.getByTestId('game-row').first().locator('.strip').boundingBox())!];
     expect(Math.abs(a.x - b.x)).toBeLessThanOrEqual(1);

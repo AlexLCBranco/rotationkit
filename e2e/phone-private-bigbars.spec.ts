@@ -13,7 +13,7 @@ test('phone: taller bars, the numbers line under each row, no sideways scroll', 
   expect(h).toBeGreaterThanOrEqual(44); // 22 before
   await expect(page.getByTestId('pv-statline').first()).toBeVisible();
   await expect(page.getByTestId('player-table')).toHaveCount(0);
-  await expect(page.getByTestId('player-avg-top')).toHaveCount(0);
+  await expect(page.getByTestId('player-avg-top')).toHaveCount(1); // RK-54: the one average line, here too
   await noSidewaysScroll(page, 'player page');
   await page.getByTestId('player-grid').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'screenshots/phone-rk45-big-bars.png' });

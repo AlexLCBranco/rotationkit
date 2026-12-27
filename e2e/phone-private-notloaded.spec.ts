@@ -21,7 +21,7 @@ test('phone: games list, player page, team page and Home say it', async ({ page 
   await settle(page);
   const row = page.getByTestId('missing-row');
   await expect(row).toContainText(LINE);
-  await expect(page.getByTestId('player-averages')).toContainText(NOTE);
+  await expect(page.getByTestId('player-avg-top')).toContainText(NOTE);
   const [a, b] = [(await row.locator('.no-data-text').boundingBox())!, (await page.getByTestId('game-row').first().locator('.strip').boundingBox())!];
   expect(Math.abs(a.x - b.x)).toBeLessThanOrEqual(1);
   await noSidewaysScroll(page, 'player page');
