@@ -5,6 +5,8 @@
 import { scheduleTags, type ScheduleTags } from './scheduleTags.ts';
 import { notPlayedIn, teamGamesNewest, type NotPlayed } from './sideColumn.ts';
 import type { Game, ScheduleEntry } from './types.ts';
+import { easternToday } from './today.ts';
+import { dayShort, localTime } from '../app/labels.ts';
 
 export interface NextGame {
   id: string;
@@ -34,6 +36,24 @@ export function nextGame(schedule: ScheduleEntry[], team: string, played: Readon
   if (!e) return null;
   const home = e.home === team;
   return { id: e.id, date: e.date, ...(e.tip ? { tip: e.tip } : {}), opp: home ? e.away : e.home, home, live: e.status === 'live', tags: scheduleTags(schedule, team).get(e.id) };
+}
+
+const isoDay = (d: Date, timeZone?: string) => d.toLocaleDateString('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
+/** From this hour on (his time) today's game is "tonight". */
+const EVENING_HOUR = 17;
+
+/**
+ * RK-52: when the next game is, short and in his own time: "tonight 8:00 PM", "today 1:00 PM", "tomorrow 7:30 PM",
+ * "Sun, Dec 27 6:00 PM"; "playing now"; with no start time yet the day (US Eastern) and "time not set yet".
+ */
+export function nextGameWords(n: NextGame, now: Date, timeZone?: string): string {
+  if (n.live) return 'playing now';
+  const day = n.tip ? isoDay(new Date(n.tip), timeZone) : n.date;
+  const today = n.tip ? isoDay(now, timeZone) : easternToday(now);
+  const tomorrow = new Date(Date.parse(`${today}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+  const hour = n.tip ? Number(new Date(n.tip).toLocaleTimeString('en-GB', { timeZone, hour: '2-digit' }).slice(0, 2)) : 0;
+  const word = day === today ? (hour >= EVENING_HOUR ? 'tonight' : 'today') : day === tomorrow ? 'tomorrow' : dayShort(day);
+  return `${word}${n.tip ? ` ${localTime(n.tip, timeZone)}` : ', time not set yet,'}`;
 }
 
 export interface MissedLast {

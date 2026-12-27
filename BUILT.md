@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-27
+- RK-52 — Player page: a left column that stays, with the player, his next game and the roster (v0.33.0)
+  On your own copy, his photo, name, team, season, next game, who missed the last game and the roster stand in one column at the left that stays on screen while the games scroll.
 - RK-51 — Leaders: the dots chart is gone (v0.32.1)
   On your own copy, the chart of dots on Leaders is gone and the table starts at the left edge, in two columns side by side on a computer.
 - RK-50 — Leaders opens on one night: who played the most 4th quarter or second half (v0.32.0)

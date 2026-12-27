@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { missedLastGame, nextGame } from '../src/domain/nextGame.ts';
+import { missedLastGame, nextGame, nextGameWords } from '../src/domain/nextGame.ts';
 import { playerSideWidth, SIDE } from '../src/domain/sideColumn.ts';
 import { localDay, localTime } from '../src/app/labels.ts';
 import type { Game, ScheduleEntry } from '../src/domain/types.ts';
@@ -38,6 +38,27 @@ describe('nextGame (RK-44): ORL, 2026-27 schedule', () => {
   it('a finished game is never next; no schedule: none', () => {
     expect(nextGame(schedule, 'ORL', new Set(), '2026-12-14')?.id).toBe('0022600372');
     expect(nextGame([], 'ORL', played, '2026-12-15')).toBeNull();
+  });
+});
+
+describe('nextGameWords (RK-52): when, in his own time', () => {
+  const g = { id: '1', date: '2026-12-27', tip: '2026-12-28T01:00:00Z', opp: 'CHA', home: true, live: false, tags: undefined };
+  const ny = 'America/New_York';
+  const at = (iso: string, x: Partial<typeof g> = {}, tz = ny) => nextGameWords({ ...g, ...x }, new Date(iso), tz);
+  it('tonight, today, tomorrow, later', () => {
+    expect(at('2026-12-27T15:00:00Z')).toBe('tonight 8:00 PM');
+    expect(at('2026-12-27T15:00:00Z', { tip: '2026-12-27T18:00:00Z' })).toBe('today 1:00 PM');
+    expect(at('2026-12-27T04:59:00Z')).toBe('tomorrow 8:00 PM'); // still Dec 26 in New York
+    expect(at('2026-12-24T15:00:00Z')).toBe('Sun, Dec 27 8:00 PM');
+    expect(at('2026-12-31T15:00:00Z', { tip: '2027-01-02T00:00:00Z' })).toBe('tomorrow 7:00 PM'); // over a month and a year
+  });
+  it('his time, not the arena\'s: 8:00 PM in New York is after midnight in Lisbon', () => {
+    expect(at('2026-12-27T15:00:00Z', {}, 'Europe/Lisbon')).toBe('tomorrow 1:00 AM');
+  });
+  it('no start time yet: the day only; being played: says so', () => {
+    const { tip: _, ...noTip } = g;
+    expect(nextGameWords(noTip, new Date('2026-12-26T15:00:00Z'), ny)).toBe('tomorrow, time not set yet,');
+    expect(at('2026-12-28T02:00:00Z', { live: true })).toBe('playing now');
   });
 });
 

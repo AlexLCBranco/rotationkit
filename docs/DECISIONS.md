@@ -531,3 +531,6 @@ Scripts route through `HTTPS_PROXY` automatically when it is set (cloud session)
   split by quarter). A player who sat the whole part is in the list with 0:00.
 - 2026-12-27 (RK-51): the item says both "deleted, not hidden" and "stays as it is on the public site": the chart's code and its tests
   stay for the public build, and the private build does not contain them.
+- 2026-12-27 (RK-52): today's game is "tonight" from 5:00 PM on (his time), "today" before that. Right under the player the roster does not
+  write the team's name again, only when it is another team's (a traded player's old page). On a phone, which has no hover, the "?" after
+  "Missed" also lists each one's reason. A last game that was played but is not loaded says so in place of the "Missed" line (RK-47).

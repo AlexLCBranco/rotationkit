@@ -5,7 +5,8 @@ Public: not live yet
 - "Private copy" in small type at the bottom of every page
 - On a game's score line, the calendar icon that opens the game in the gauntlet (calendarkit)
 - "Box score ↗" buttons that open a played game's box score on Hoops Junkie: on a game's score line, Home's game cards, a team's games list, a player's games list, the closers and rest-and-return game lists, and the schedule pop-up
-- On a player's page, the big rotation bars: twice as tall and as wide as the page, with "Next game" beside his name and his averages right above the bars
+- On a player's page, the big rotation bars: twice as tall and as wide as the page, with his averages right above the bars
+- On a player's page, a left column that stays on screen: the player, his seasons, his next game and who missed the last one in two short lines, and the roster
 - On a player's page, small marks on each game row: back-to-back, 3 games in 4 nights (or a longer busy stretch), and long rest
 - "Game played, data not available yet" wherever a played game is still missing: a team's and a player's games lists, their averages, the "Next game" and "Last game" boxes, and Home
 - Leaders opens on "Last night": one line per player and game of the newest day (arrows for other days), with his usual number beside it. The help page has a part about it

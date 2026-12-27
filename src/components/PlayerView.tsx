@@ -31,6 +31,7 @@ import { CopyButton } from './CopyButton.tsx';
 import { playerCopyTitle } from '../domain/copyTitle.ts';
 import { SitLine } from './SitCells.tsx';
 import { IS_PRIVATE } from '../app/site.ts';
+import { PlayerColumns, SoonLines } from './PlayerSide.tsx';
 
 interface Props {
   seasons: string[];
@@ -73,29 +74,11 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
       }
     />
   );
-  const nextBox = sideW !== null && data.status === 'ok' && (
-    <NextGameBox wide={IS_PRIVATE} missing={data.value.missing} games={data.value.games} schedule={data.value.schedule} played={data.value.played} team={team} season={season} filters={route.filters} nav={nav} />
+  const nextBox = !IS_PRIVATE && sideW !== null && data.status === 'ok' && (
+    <NextGameBox missing={data.value.missing} games={data.value.games} schedule={data.value.schedule} played={data.value.played} team={team} season={season} filters={route.filters} nav={nav} />
   );
-  const body = (
+  const main = (
     <>
-      {/* RK-45 (private site): "Next game" lies beside the name; the page has no right column */}
-      {IS_PRIVATE && nextBox ? (
-        <div className="pl-top">
-          <div>
-            {head}
-            {seasonRow}
-          </div>
-          {nextBox}
-        </div>
-      ) : (
-        <>
-          {head}
-          {seasonRow}
-        </>
-      )}
-      <div className="pl-layout">
-      <RosterPanel season={season} team={team} player={player} />
-      <div className="pl-main">
       <Filters filters={route.filters} {...(c ? { teammates: c.teammates } : {})} onFilters={(f) => go({ filters: f })} />
       {data.status === 'loading' && <p className="muted">Loading…</p>}
       {data.status === 'error' && <p className="error">Could not load games: {data.error}</p>}
@@ -194,18 +177,37 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
           )}
         </>
       )}
+    </>
+  );
+  // RK-52 (private site): the player, his next game and the roster in a left column that stays; the rest right of it.
+  if (IS_PRIVATE)
+    return (
+      <div className="page player-page" ref={pageRef}>
+        <PlayerColumns
+          head={head}
+          seasons={seasonRow}
+          lines={c && data.status === 'ok' && <SoonLines data={data.value} names={c.names} team={team} season={season} />}
+          roster={<RosterPanel season={season} team={team} player={player} underPlayer />}
+        >
+          {main}
+        </PlayerColumns>
       </div>
+    );
+  const body = (
+    <>
+      {head}
+      {seasonRow}
+      <div className="pl-layout">
+        <RosterPanel season={season} team={team} player={player} />
+        <div className="pl-main">{main}</div>
       </div>
     </>
   );
-  // RK-45: on the private site the content (the bars) takes the whole width.
   // Public site, RK-44 / RK-43: the right column on a wide screen (the page keeps its old width; the column uses the room after it):
   // "Next game", then his game table.
   return (
     <div className="page player-page" ref={pageRef}>
-      {IS_PRIVATE ? (
-        body
-      ) : sideW !== null && data.status === 'ok' ? (
+      {sideW !== null && data.status === 'ok' ? (
         <div className="side-wrap pl-side-wrap" style={{ '--side-w': `${sideW}px` } as React.CSSProperties}>
           <div className="pl-body">{body}</div>
           <aside className="side-col" data-testid="side-column">

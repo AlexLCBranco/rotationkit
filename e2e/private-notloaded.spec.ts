@@ -77,7 +77,7 @@ for (const width of [1280, 1900])
     // the line starts where the bars start
     const [a, b] = [(await row.locator('.no-data-text').boundingBox())!, (await page.getByTestId('game-row').first().locator('.strip').boundingBox())!];
     expect(Math.abs(a.x - b.x)).toBeLessThanOrEqual(1);
-    if (width === 1900) await expect(page.getByTestId('next-game').getByTestId('missed-last-missing')).toHaveText(LINE);
+    await expect(page.getByTestId('missed-line')).toHaveText(`Dec 16 vs CLE: ${LINE}`);
     await noSidewaysScroll(page, 'player page');
     await page.screenshot({ path: `screenshots/rk47-player-${width}.png` });
     expect(errors).toEqual([]);

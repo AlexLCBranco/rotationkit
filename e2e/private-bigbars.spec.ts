@@ -1,5 +1,5 @@
-// RK-45 (private build): the player page's rotation bars are the page. No "His games" table, no right column; "Next
-// game" beside his name; bars twice as tall, 14 px text. The public build keeps the old page (playertable, nextgame).
+// RK-45 (private build): the player page's rotation bars are the page. No "His games" table, no right
+// column ("Next game": private-playercolumn, RK-52); bars twice as tall, 14 px text. The public build keeps the old page (playertable, nextgame).
 
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
@@ -50,20 +50,12 @@ test('1900 x 870: the bars take the whole width, twice as tall, 14 px, nothing c
   await expect(page.getByTestId('side-column')).toHaveCount(0);
 
   // the content is wider than the old page by at least the side column
-  const layout = (await page.locator('.pl-layout').boundingBox())!;
+  const layout = (await page.getByTestId('player-columns').boundingBox())!;
   expect(layout.width).toBeGreaterThanOrEqual(OLD.content + OLD.side);
   const grid = (await page.getByTestId('player-grid').boundingBox())!;
   expect(grid.x + grid.width).toBeGreaterThan(1900 - 40);
   for (const h of await page.getByTestId('player-grid').locator('.track').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) expect(h).toBeGreaterThanOrEqual(OLD.track * 2);
   expect(await badLabels(page)).toEqual([]);
-
-  // "Next game" is right of his name and above the filters
-  const [name, box, filters] = [(await page.getByTestId('player-title').boundingBox())!, (await page.getByTestId('next-game').boundingBox())!, layout];
-  expect(box.x).toBeGreaterThan(name.x + name.width);
-  expect(box.y).toBeLessThan(name.y + name.height);
-  expect(box.y + box.height).toBeLessThanOrEqual(filters.y);
-  expect(box.x + box.width).toBeLessThanOrEqual(1900);
-  await expect(page.getByTestId('missed-last')).toBeVisible();
 
   // the averages, right above the bars' header, same numbers as the line under the list
   const avg = page.getByTestId('player-avg-top');

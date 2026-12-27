@@ -13,25 +13,6 @@ Every item of this walk-through (RK-50 to RK-57) is for the private site, by his
 
 The player page, from the same walk-through (owner, 2026-12-27, with pictures of Davion Mitchell's page on his 1900 px screen, where the first game row started two thirds of the way down). How he gets there: "the search player thing". What he looks for: "usually its about his second half and or 4th quarter rotation". Colours are not part of these items: "colors are whatever right now we figure that out later". Sketches were shown in Claude chat and are not in the repo: the words here are what was agreed, and the builder shows him the result.
 
-### RK-52 — Player page: a fixed left column with the player, his next game and the roster
-**In short:** His photo, name, team, season, next game and the team's roster stand in one column at the left that stays on screen while the games scroll.
-**Batch:** B
-**Sites:** private only
-**Why (owner, 2026-12-27, picture of the page's top left):** "first of all i want the player name picture and team usual minutes to stay fixed on screen on the left side". On the "Next game" box with "Missed the last game": "this thing stays just not as a big ass box ntaking up this much space".
-**What:**
-1. Where: `PlayerView.tsx`, `RosterPanel.tsx`, `.pl-top`. On a computer the page is two parts: the left column and, right of it, everything about his rotations (RK-53, RK-54). The player no longer has a band across the top.
-2. The column, top to bottom: photo and full name (the page's h1, wrapping on two lines if it must, never cut), team logo and name (its link as today; the switch between his teams of the season as today), the season chips, then two short lines, then the roster (`RosterPanel`: names, minutes per game, him highlighted, links keep the filters).
-3. The two lines replace the "Next game" box:
-   - "Next: tonight 8:00 PM vs CHA (home)" (today / tomorrow / "Sun, Dec 27" by the site's date words; his time). No game scheduled: the line is left out.
-   - "Missed Dec 25: Goldin · Donaldson · Johnson": the teammates who missed the team's last game, last names, each one's reason ("DNP", "DNP – CD", the injury words) in its hover; a small "?" at the end says "From the last game's box score. This is not an injury report." Nobody missed it: the line is left out.
-4. The column is sticky under the site's header and never scrolls away. If it is taller than the window, the roster scrolls inside it and the player's block stays at its top.
-5. Its width is the roster's today, wide enough for the longest roster name with its minutes on one line.
-6. Phone: unchanged in shape (the player on top, the "Roster" toggle), with the two short lines under the team in place of the box.
-7. The public site keeps today's page until the owner says otherwise; `SITES.md` gets the line.
-**Chosen in Claude chat, not yet confirmed by the owner:** the two lines live in the left column (the other choice shown was one thin line over the filters).
-**Tests:** e2e desktop: scroll the games to the bottom, the name, the roster and "Next:" are still in view; a long roster scrolls inside the column; hover of a missed player says his reason. e2e phone: no sideways scroll, the two lines show.
-**Estimate:** build ~70 min · suite ~6 min
-
 ### RK-53 — Player page: the filters become a fixed bar with a name on each group, and "Show" zooms to the 2nd half or the 4th quarter
 **In short:** The row of filter buttons is a bar that stays at the top, each group has its name, and a new "Show" group draws only the second half or only the 4th quarter across the full width with the clock on every bar.
 **Batch:** B

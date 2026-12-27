@@ -1379,12 +1379,25 @@ th .help-q { margin-left: 2px; }
   .pv-marks:empty { display: none; }
   .pv-marks .sched-chips { flex-wrap: wrap; gap: 3px; }
 }
-/* "Next game" lying down in the empty space right of the player's name */
-.pl-top { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 40px; align-items: start; }
-.next-game.ng-wide { justify-self: start; display: flex; gap: 28px; margin: 4px 0 8px; padding: 8px 12px; }
-.ng-wide > div:first-child { flex: none; }
-.ng-wide .ng-missed { margin: 0; min-width: 0; }
-.ng-wide .side-sub { margin-top: 0; }
-.ng-wide .side-note { margin-top: 2px; }
-.ng-wide .lg-list { columns: var(--ng-cols); column-gap: 28px; }
-.ng-wide .lg-list li { break-inside: avoid; }
+
+/* RK-52 (private site): the player page's left column: the player, two short lines, the roster (PlayerSide.tsx) */
+.pc-lines { font-size: 13px; line-height: 1.4; margin: 6px 0; }
+.pc-lines p { margin: 0 0 4px; }
+.pc-lines .help-q { cursor: help; }
+@media (min-width: 768px) {
+  .pc-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 16px; align-items: start; }
+  .pc-side { position: sticky; top: calc(var(--header-h) + 8px); max-height: calc(100vh - var(--header-h) - 16px); display: flex; flex-direction: column; overflow-y: auto; }
+  .pc-player { flex: none; }
+  .pc-side .pl-head { flex-direction: column; align-items: flex-start; gap: 6px; margin: 0 0 6px; }
+  .pc-side .pl-name { font-size: 21px; }
+  .pc-side .pl-team-line { font-size: 14px; }
+  .pc-side .rk-prows { margin: 0; }
+  .pc-side .rk-prow { flex-wrap: wrap; gap: 4px 6px; }
+  .pc-side .rk-prow-label { flex-basis: 100%; }
+  .pc-side .rk-chip { height: 26px; padding: 0 9px; font-size: 13px; }
+  .pc-side .pl-roster { position: static; flex: 0 1 auto; min-height: 130px; max-height: none; }
+  .pc-side .pl-roster-list li a { white-space: nowrap; }
+}
+@media (max-width: 767px) {
+  .pc-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}

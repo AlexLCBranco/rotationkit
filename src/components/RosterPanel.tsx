@@ -17,10 +17,13 @@ export function RosterPanel({
   season,
   team: routeTeam,
   player,
+  underPlayer = false,
 }: {
   season: string;
   team: string;
   player: number;
+  /** RK-52: it stands right under his team's name: that name is not written again (a computer). */
+  underPlayer?: boolean;
 }) {
   const phone = usePhone();
   const [open, setOpen] = useState(false);
@@ -33,6 +36,7 @@ export function RosterPanel({
   }, [season, player, routeTeam]);
   const shown = !phone || open;
   const team = data.status === "ok" ? data.value.team : routeTeam;
+  const named = !underPlayer || phone || team !== routeTeam;
   return (
     <aside
       className={`pl-roster${phone ? " phone" : ""}`}
@@ -52,7 +56,7 @@ export function RosterPanel({
       )}
       {shown && (
         <div className="pl-roster-body" data-testid="roster-body">
-          <h2 className="pl-roster-team">
+          {named && <h2 className="pl-roster-team">
             <TeamLogo teamId={TEAM_BY_TRI.get(team)?.id ?? 0} tri={team} />
             <TeamLink
               team={team}
@@ -61,7 +65,7 @@ export function RosterPanel({
             >
               {teamName(team)}
             </TeamLink>
-          </h2>
+          </h2>}
           {data.status === "ok" && data.value.others.length > 0 && (
             <p className="pl-roster-others muted" data-testid="roster-others">
               Also this season:{" "}

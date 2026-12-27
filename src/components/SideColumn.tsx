@@ -147,12 +147,12 @@ export function LastFiveGames({ player, name, pinned, ...c }: Common & { player:
  * RK-44: "Next game" (from the schedule) and who missed the team's last game (its box score). Top of the right column
  * on the team page and the player page.
  */
-export function NextGameBox({ schedule, played, missing = [], wide = false, ...c }: Common & { schedule: ScheduleEntry[]; played: ReadonlySet<string>; /** RK-47: the team's played games with no data yet: never "next", and the newest one is the last game. */ missing?: ScheduleEntry[]; /** RK-45: lying down, beside the player's name. */ wide?: boolean }) {
+export function NextGameBox({ schedule, played, missing = [], ...c }: Common & { schedule: ScheduleEntry[]; played: ReadonlySet<string>; /** RK-47: the team's played games with no data yet: never "next", and the newest one is the last game. */ missing?: ScheduleEntry[] }) {
   const next = nextGame(schedule, c.team, missing.length ? new Set([...played, ...missing.map((e) => e.id)]) : played, easternToday());
   const last = missedLastGame(c.games, c.team, c.season);
   const newer = newerThanLast(missing, last?.game ?? null);
   return (
-    <section className={`side-box next-game${wide ? ' ng-wide' : ''}`} data-testid="next-game" data-game={next?.id ?? ''}>
+    <section className="side-box next-game" data-testid="next-game" data-game={next?.id ?? ''}>
       <div>
       <h3 className="side-head">Next game</h3>
       {next ? (
@@ -205,7 +205,7 @@ export function NextGameBox({ schedule, played, missing = [], wide = false, ...c
             :
           </p>
           {last.out.length ? (
-            <ul className="lg-list" data-testid="missed-last-list" style={{ '--ng-cols': Math.min(3, Math.ceil(last.out.length / 3)) } as React.CSSProperties}>
+            <ul className="lg-list" data-testid="missed-last-list">
               {last.out.map((p) => (
                 <li key={p.id} data-player={p.id}>
                   <PlayerLink id={p.id} team={c.team} season={c.season}>
