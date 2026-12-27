@@ -4,6 +4,8 @@ Planned work only, nothing built. Shipped items move to `BUILT.md` (rules: CLAUD
 Specs are written here from Claude chat. Item IDs are RK-1 and up: a new item takes the highest RK number written anywhere in this file (its Dropped line too) or in BUILT.md, plus 1, so no number is skipped (never reused; RK is this repo's prefix, unique across the owner's repos).
 Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude Code session builds one batch, top batch first (rules: CLAUDE.md, "Batches").
 
+Dropped: RK-64 (2026-12-27, owner: his bets and whiteboard marks do not have to appear on Hoop Rotations too, so the site does not move to gauntlet-home.vercel.app/rotations), RK-65 (2026-12-27, owner: his bets and whiteboard marks do not have to appear on Hoop Rotations too, so the site does not move to gauntlet-home.vercel.app/rotations), RK-66 (2026-12-27, owner: his bets and whiteboard marks do not have to appear on Hoop Rotations too, so the site does not move to gauntlet-home.vercel.app/rotations), RK-67 (2026-12-27, owner: his bets and whiteboard marks do not have to appear on Hoop Rotations too, so the site does not move to gauntlet-home.vercel.app/rotations)
+
 ## Ready
 
 From the owner's walk-through of how he uses Hoop Rotations (2026-12-27, Claude chat). His words are in quotes.
@@ -254,61 +256,6 @@ Blocked: waits for rotationkit RK-55
 3. `SITES.md` gains these as private-only lines.
 **Tests:** unit: each address from a fixture player and game. e2e: the four buttons and their hints; no Board button with no next game.
 **Estimate:** build ~50 min · suite ~6 min
-
-### RK-64 — The private site can live at gauntlet-home.vercel.app/rotations
-**In short:** Nothing changes on screen yet: the private site is built so it also works under the same address as your other apps.
-**Batch:** H
-**Sites:** private only
-**Why:** his bets (bettracker) and his injury marks (the whiteboard) live at gauntlet-home.vercel.app, behind his login and in that address's own browser storage. A site at rotationkit.vercel.app can read neither. CalendarKit, footykit and bettracker are already served under that one address by the gauntlet's rewrites.
-**What:**
-1. The private build is served under the path `/rotations/` (Vite `base`, the per-page HTML files of RK-14, the widgets' files under `/rotations/rotakit/`, `version.json`, the data files), as calendarkit is under `/calendar/`. Read how calendarkit and bettracker did it first (calendarkit's `vercel.json` and base; bettracker BT-80 / BT-83) and follow the same shape.
-2. Until the gauntlet's rewrite exists (gauntlet GT-146) the site keeps answering at rotationkit.vercel.app exactly as today: old addresses (`/?game=`, `/player/…`, `/leaders`) still open the same pages there.
-3. The public build is untouched: it stays at the root of its own address.
-4. Every link the site writes to itself goes through one helper that adds the base, and a test scans the built files for a root-absolute link that would miss it.
-5. Vercel budget (owner, 2026-12-27: "is anything anywhere costing a lot of requests here"): count the requests of one load of Home, a game, a player page and Leaders at the old address, and say them in the report. This item changes none of them.
-**Tests:** e2e desktop and phone run against the build served under `/rotations/`: every route, a deep link, the widgets' manifest. Unit: the helper.
-**Estimate:** build ~120 min · suite ~6 min
-
-### RK-65 — Hoop Rotations moves to gauntlet-home.vercel.app/rotations
-**In short:** The private site's address becomes gauntlet-home.vercel.app/rotations; the old address sends you there and brings your settings along.
-**Batch:** H
-Blocked: waits for gauntlet GT-146
-**Sites:** private only
-**What:**
-1. A browser on rotationkit.vercel.app is sent to the same page under gauntlet-home.vercel.app/rotations by the page itself (never a server redirect by host: the gauntlet fetches the pages from the old address, as bettracker's BT-83 found), keeping the rest of the address.
-2. What the browser kept for the old address goes along once: the last team and last players (`rk.team`, `rk.recent`), the readout settings, the stars, names and notes of RK-58 to RK-61. Use the way calendarkit took its notes along; say in the report what was moved.
-3. `SITES.md`: "Private: https://gauntlet-home.vercel.app/rotations".
-4. The widgets' files answer at both addresses until gauntlet GT-146 reads the new one.
-5. Vercel budget: a page reached through the gauntlet's rewrite may count on both projects. Before switching the move on, count one load of Home, a game, a player page and Leaders at the new address against RK-64's numbers. If a page costs more than twice what it did, or more than 60 requests, do not switch it on: leave the item with a `Blocked:` question to the owner that says the numbers.
-**Tests:** e2e: an old address lands on the new one with the same page; the stored keys are there after the move.
-**Estimate:** build ~70 min · suite ~6 min
-
-### RK-66 — Your bets on a player's page
-**In short:** A game row where you had a bet on him shows it ("25 pts · lost by 1"), and the left column says your record on him.
-**Batch:** I
-Blocked: waits for rotationkit RK-65, bettracker BT-283
-**Sites:** private only
-**What:**
-1. The player page asks bettracker once per player opened, never again while that page stays open, and not at all for a player the owner has no bet on once a first answer said so that day (kept for the day in the browser). It asks bettracker once for this player's bets (BT-283, same address, his login cookie; not logged in or no answer: nothing is shown and nothing breaks, with one quiet line "Log in to BetTracker to see your bets here" and its link).
-2. On a game row with a bet on him: a small mark after the tags with the pick and how it ended in bettracker's own words and colour ("25 pts · Lost by 1", "4 4q pts · Won"); several bets: one mark each; a click opens that bet in bettracker.
-3. With "Show" on the 4th quarter or 2nd half (RK-53), a bet on that part of the game is marked brighter than the others.
-4. Left column: "Your bets on him: 7 · 3-4 · −1,2u" (bettracker's own count and units, never worked out here), a link to his page in bettracker's "Players & teams".
-5. No money amount is ever stored by this site; what it shows is what the answer says, for as long as the page is open.
-**Tests:** unit: marks from a fixture answer, a game with two bets, no answer. e2e with a stubbed answer: the marks, the record line, the logged-out line.
-**Estimate:** build ~80 min · suite ~6 min
-
-### RK-67 — Players you marked out on the whiteboard show as out here
-**In short:** A player you marked out or doubtful in the whiteboard's Rosters or Injuries widget carries that mark on rosters and on his own page here.
-**Batch:** I
-Blocked: waits for rotationkit RK-65
-**Sites:** private only
-**What:**
-1. The whiteboard keeps his marks in the browser under `gauntlet:player-marks` (gauntlet `src/rosters/marks.ts`). At the shared address this site can read it. Read the shape there first and copy its reader; this site only reads, never writes it.
-2. A player with a mark for today's app day (or with no day, if the marks have none): the same chip and words as the whiteboard's ("Out", "Maybe") by his name on roster lines, in "My players" (RK-58) and at the top of his own page, with the hover "You marked this on the whiteboard".
-3. RK-59's button uses these marks when there are any for his team today ("See him without the players you marked out"), and the last game's absences otherwise; the button's words say which.
-4. A change made on the whiteboard in another tab shows here without a reload (the browser's storage event).
-**Tests:** unit: the reader on the gauntlet's fixture shapes. e2e: write a mark into storage → the chip on the roster and on his page; RK-59's button names the marked players.
-**Estimate:** build ~60 min · suite ~6 min
 
 ### RK-68 — Tonight's game while it is played
 **In short:** A game in progress shows each player's stretches on the floor so far, refreshed about once a minute while you have it open.
