@@ -70,6 +70,8 @@ export interface LeaderOpts {
   sort: 'min' | 'pts' | 'usg';
   /** Leave out garbage time (blowout rule): its minutes and the points scored in it. */
   noGarbage?: boolean;
+  /** Everyone with at least one game, not only players with enough games for the ranking (RK-50: "usually"). */
+  everyone?: boolean;
 }
 
 /** Minimum games played in the window to be ranked: 3 of the last 5, 5 of the last 10, 40% of the season. */
@@ -141,7 +143,7 @@ export function leaders(file: QuartersFile, o: LeaderOpts): LeaderRow[] {
       }
     }
     const of = o.window === 'season' ? teamGames.length : Math.min(o.window, teamGames.length);
-    const need = o.window === 'season' ? Math.max(1, Math.ceil(teamGames.length * LEADER_MIN_GAMES.seasonShare)) : Math.min(LEADER_MIN_GAMES[o.window], of);
+    const need = o.everyone ? 1 : o.window === 'season' ? Math.max(1, Math.ceil(teamGames.length * LEADER_MIN_GAMES.seasonShare)) : Math.min(LEADER_MIN_GAMES[o.window], of);
     if (gp < need) continue;
     const [name, short] = file.names[id] ?? [String(id), String(id)];
     rows.push({ id, name, short, team, gp, of, min: min / gp, pts: pts / gp, per12: min > 0 ? (pts / min) * 720 : null, usg: usageRate(usage) });
@@ -150,4 +152,55 @@ export function leaders(file: QuartersFile, o: LeaderOpts): LeaderRow[] {
   return rows.sort(
     (a, b) => (o.sort === 'pts' ? b.pts - a.pts || b.min - a.min : o.sort === 'usg' ? usg(b) - usg(a) || b.min - a.min : b.min - a.min || b.pts - a.pts) || a.name.localeCompare(b.name),
   );
+}
+
+// ---------- One night (RK-50) ----------
+
+/** Fewer games than this in the season: no "usually" number yet ("new"). */
+export const USUAL_MIN_GAMES = 3;
+
+export interface NightRow {
+  /** Standard competition rank (1, 2, 2, 4…): players whose shown number is the same share it. */
+  rank: number;
+  id: number;
+  name: string;
+  short: string;
+  team: string;
+  opp: string;
+  home: boolean;
+  game: string;
+  /** That game's numbers for the chosen part (USG%: the whole game, as everywhere). */
+  min: number;
+  pts: number;
+  per12: number | null;
+  usg: number | null;
+  /** His per-game number of the season for the ranked stat, same part and switches; null = "new". */
+  usual: number | null;
+}
+
+/** What the table shows of the ranked number (minutes in whole seconds, USG% to one decimal). */
+const shown = (sort: LeaderOpts['sort'], r: Pick<NightRow, 'min' | 'pts' | 'usg'>) =>
+  sort === 'min' ? Math.floor(r.min + 1e-6) : sort === 'pts' ? r.pts : r.usg === null ? -1 : Number(r.usg.toFixed(1));
+
+/**
+ * Every player of every game of one day, ranked by that game's number. `season`: the games "usually" counts (one set of
+ * games, RK-13); `file`: every game, so a Cup final or a play-in night shows too.
+ */
+export function nightLeaders(file: QuartersFile, season: QuartersFile, date: string, o: Pick<LeaderOpts, 'part' | 'ot' | 'team' | 'sort' | 'noGarbage'>): NightRow[] {
+  const opts = { ...o, team: null, window: 'season', everyone: true } as const;
+  const usual = new Map(leaders(season, opts).map((r) => [r.id, r]));
+  const rows: Omit<NightRow, 'rank'>[] = [];
+  for (const g of file.games) {
+    if (g[1] !== date) continue;
+    for (const r of leaders({ names: file.names, games: [g] }, opts)) {
+      if (o.team && r.team !== o.team) continue;
+      const u = usual.get(r.id);
+      const home = r.team === g[2];
+      rows.push({ id: r.id, name: r.name, short: r.short, team: r.team, opp: home ? g[3] : g[2], home, game: g[0], min: r.min, pts: r.pts, per12: r.per12, usg: r.usg, usual: u && u.gp >= USUAL_MIN_GAMES ? u[o.sort] : null });
+    }
+  }
+  const key = (r: Omit<NightRow, 'rank'>) => shown(o.sort, r);
+  rows.sort((a, b) => key(b) - key(a) || (o.sort === 'min' ? b.pts - a.pts : b.min - a.min) || a.name.localeCompare(b.name));
+  let rank = 0;
+  return rows.map((r, i) => ({ ...r, rank: i > 0 && key(rows[i - 1]!) === key(r) ? rank : (rank = i + 1) }));
 }

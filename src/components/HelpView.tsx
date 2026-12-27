@@ -3,13 +3,15 @@
 // sentence is written from its setting in code (src/app/help.ts). `?sec=<id>` opens the page at that part.
 
 import { useEffect, useMemo } from 'react';
-import { loadGame, loadIndex } from '../app/data.ts';
+import { loadGame, loadIndex, loadQuarters } from '../app/data.ts';
 import { dnpLabel } from '../app/dnp.ts';
-import { foulRules, fullQ4Rule, garbageRule, HELP_SECTIONS, insideLabelRule, isHelpSection, usualRule, type HelpSection } from '../app/help.ts';
+import { foulRules, fullQ4Rule, garbageRule, HELP_SECTIONS, insideLabelRule, isHelpSection, nightRule, usualRule, type HelpSection } from '../app/help.ts';
 import { useAsync } from '../app/hooks.ts';
 import { formatMin, shortDate } from '../app/labels.ts';
 import type { Route } from '../app/route.ts';
-import { SITE_NAME, SITE_TAGLINE } from '../app/site.ts';
+import { IS_PRIVATE, SITE_NAME, SITE_TAGLINE } from '../app/site.ts';
+import { inSet } from '../domain/gameSet.ts';
+import { nightLeaders } from '../domain/leaders.ts';
 import { gameBadge } from '../domain/gameChart.ts';
 import { gameLength } from '../domain/time.ts';
 import { formatUsg, gameUsage, playsOf } from '../domain/usage.ts';
@@ -41,6 +43,16 @@ export function HelpView({ route, season }: { route: Extract<Route, { view: 'hel
     return last ? loadGame(season, last.id) : null;
   }, [season]);
   const g = ex.status === 'ok' ? ex.value : null;
+  // RK-50 (private site): the newest day's longest 4th quarter by someone with a "usually".
+  const nightEx = useAsync(async () => {
+    if (!IS_PRIVATE || !season) return null;
+    const f = await loadQuarters(season);
+    const date = f.games.at(-1)?.[1];
+    const rows = date ? nightLeaders(f, { ...f, games: f.games.filter((x) => inSet(x[0], 'regular')) }, date, { part: 'q4', ot: false, sort: 'min', noGarbage: true }) : [];
+    const r = rows.find((x) => x.usual !== null);
+    return r && date ? { ...r, date } : null;
+  }, [season]);
+  const ln = nightEx.status === 'ok' ? nightEx.value : null;
   const p = useMemo(() => (g ? examplePlayer(g) : null), [g]);
   // Open at the asked part (again once the example has loaded and moved things).
   useEffect(() => {
@@ -241,6 +253,27 @@ export function HelpView({ route, season }: { route: Extract<Route, { view: 'hel
           </p>
         </>,
       )}
+
+      {IS_PRIVATE &&
+        part(
+          'lastnight',
+          <>
+            <ul data-testid="help-night-rule">
+              {nightRule().map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+            {ln && ln.usual !== null && (
+              <p data-testid="help-example-night">
+                Real example: on {shortDate(ln.date)}, {ln.home ? 'against' : 'at'} {ln.opp},{' '}
+                <PlayerLink id={ln.id} team={ln.team}>
+                  {ln.name}
+                </PlayerLink>{' '}
+                ({ln.team}) played {formatMin(ln.min)} in the 4th quarter. He usually plays {formatMin(ln.usual)} of it.
+              </p>
+            )}
+          </>,
+        )}
 
       {part(
         'datanote',

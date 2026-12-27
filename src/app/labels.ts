@@ -69,6 +69,9 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 /** "Sat · Dec 12, 2026" (Home's date box). */
 export const dayLabel = (iso: string) => `${WEEKDAYS[new Date(`${iso.slice(0, 10)}T12:00:00Z`).getUTCDay()]} · ${longDate(iso)}`;
 
+/** "Sat, Dec 26" (RK-50: the day in Leaders' Games switch). */
+export const dayShort = (iso: string) => `${dayLabel(iso).slice(0, 3)}, ${shortDate(iso)}`;
+
 /** Hover text of every USG% column. */
 export const USG_TITLE =
   'Usage rate: share of his team\'s plays he finishes while on court, 100 × (FGA + 0.44×FTA + TOV) × (team MIN / 5) / (MIN × team (FGA + 0.44×FTA + TOV)). Whole games (box score); over several games weighted by minutes.';

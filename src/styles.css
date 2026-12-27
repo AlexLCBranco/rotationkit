@@ -665,6 +665,24 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
 .gbg-min { font-size: 12px; }
 .gbg-player.rare .gbg-bar { opacity: 0.45; }
 
+/* RK-50: Leaders on one night (LeadersNight.tsx); "usually" is small and grey beside the night's number */
+.ln-board { max-width: 860px; }
+.ln-board .tbl { width: 100%; }
+.ln-board tbody tr:hover td { background: #1a2030; }
+.ln-table th.sortable .link { color: inherit; font: inherit; }
+.ln-table th.sorted { color: var(--text); }
+.ln-table td.ln-usual { color: var(--muted); font-size: 12px; text-align: left; padding-left: 0; }
+.ln-table th.ln-usual { padding-left: 0; }
+.ln-missing { margin: 8px 0; }
+.ln-more { margin-top: 10px; }
+.ln-under { display: block; font-size: 12px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+.ln-table.phone { width: 100%; white-space: normal; }
+.ln-table.phone tr.ln-row { cursor: pointer; }
+.ln-table.phone td { padding: 6px 4px; }
+.ln-table.phone td.ln-game { white-space: nowrap; }
+.ln-table.phone td.num { white-space: nowrap; }
+.ln-table.phone .ld-name { overflow-wrap: anywhere; }
+.ln-extra { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 /* Averages "Closers" table. */
 .closers .tbl td.num, .closers .tbl th.num { min-width: 64px; }
 

@@ -10,6 +10,8 @@
 //   The old By day address /games?view=day&date=… opens the same page.
 //   /q4/0022500093?t=ORL…               same game, 4th quarter + OT only
 //   /leaders?s=2025-26&w=10&part=h2&ot=1&sort=pts|usg&lt=ORL&gt=1   Leaders (lt = team filter, gt=1 keeps garbage time)
+//   Private site (RK-50): /leaders?s=2026-27 = one night (the latest day with data), &date=2026-12-26 = that day, w=5 | 10 |
+//   season = the averages (on the public site no w = the season)
 //   /fullq4?s=2026-27&th=11&nb=1   Full Q4 (th=11 → 11:00+, nb=1 → exclude blowouts)
 //   /q4rest?s=2026-27&lt=CLE&all=1&sort=sit&flip=1&pl=CLE-1628378   RK-34 rest and return (lt = team filter, all=1 =
 //   everyone, not only main players; sort + flip = the column order; pl = the row whose games are shown)
@@ -22,6 +24,7 @@ import { useEffect, useState } from 'react';
 import type { Filters, Venue, Window } from '../domain/patterns.ts';
 import { RR_SORTS, type RRSort } from '../domain/restReturn.ts';
 import { BASE } from './kit.ts';
+import { IS_PRIVATE } from './site.ts';
 import { expect as expectUrl, onUrlChange } from './pageHistory.ts';
 
 export type Route =
@@ -67,7 +70,7 @@ export interface Q4RestQuery {
 }
 export const DEFAULT_Q4REST: Q4RestQuery = { only: null, all: false, sort: 'hits', flip: false, pick: null };
 
-export const DEFAULT_LEADERS: LeadersQuery = { part: 'q4', ot: false, sort: 'min', only: null, noGarbage: true };
+export const DEFAULT_LEADERS: LeadersQuery = { part: 'q4', ot: false, sort: 'min', only: null, noGarbage: true, ...(IS_PRIVATE ? { night: true } : {}) };
 
 /** Leaders tab settings (window comes from filters.window). */
 export interface LeadersQuery {
@@ -78,6 +81,10 @@ export interface LeadersQuery {
   only: string | null;
   /** Leave out garbage time (default on; `gt=1` in the URL keeps it). */
   noGarbage: boolean;
+  /** RK-50 (private site only): one night's games instead of averages; `filters.window` is not used then. */
+  night?: boolean;
+  /** That night, YYYY-MM-DD; none = the latest day with data. */
+  date?: string | null;
 }
 
 /** A route from an address: the path form ("/game/1?t=ORL") or the old hash form ("#/game/1?t=ORL"). */
@@ -115,14 +122,18 @@ export function parse(url: string): Route {
     if (q.get('view') === 'day') return { view: 'day', team: t, season, filters, day: { date: isDate(date) ? date : null, noBlowouts: q.get('nb') === '1' } };
     return { view: 'game', game: 'latest', team: t, season, filters };
   }
-  if (parts[0] === 'leaders')
+  if (parts[0] === 'leaders') {
+    // RK-50: no "w" in the address = Last night (private site)
+    const date = q.get('date');
+    const night = IS_PRIVATE && w !== '5' && w !== '10' && w !== 'season' ? { night: true, ...(isDate(date) ? { date } : {}) } : {};
     return {
       view: 'leaders',
       team: t,
       season,
       filters,
-      leaders: { part: q.get('part') === 'h2' ? 'h2' : 'q4', ot: q.get('ot') === '1', sort: q.get('sort') === 'pts' ? 'pts' : q.get('sort') === 'usg' ? 'usg' : 'min', only: q.get('lt'), noGarbage: q.get('gt') !== '1' },
+      leaders: { part: q.get('part') === 'h2' ? 'h2' : 'q4', ot: q.get('ot') === '1', sort: q.get('sort') === 'pts' ? 'pts' : q.get('sort') === 'usg' ? 'usg' : 'min', only: q.get('lt'), noGarbage: q.get('gt') !== '1', ...night },
     };
+  }
   if (parts[0] === 'fullq4') return { view: 'fullq4', team: t, season, filters, fullq4: { threshold: q.get('th') === '11' ? '11' : 'full', noBlowouts: q.get('nb') === '1' } };
   if (parts[0] === 'q4rest') {
     const sort = RR_SORTS.find((x) => x === q.get('sort')) ?? 'hits';
@@ -147,7 +158,9 @@ function pathOf(r: Route): string {
   if (r.view === 'day' && r.day.date) q.set('date', r.day.date);
   if (r.view === 'playerName') q.set('name', r.name);
   if (r.season) q.set('s', r.season);
-  if (r.filters.window !== 'season') q.set('w', String(r.filters.window));
+  if (r.view === 'leaders' && r.leaders.night) {
+    if (r.leaders.date) q.set('date', r.leaders.date);
+  } else if (r.filters.window !== 'season' || (IS_PRIVATE && r.view === 'leaders')) q.set('w', String(r.filters.window));
   if (r.filters.venue !== 'all') q.set('v', r.filters.venue);
   if (r.filters.rest) q.set('rest', r.filters.rest);
   if (!r.filters.blowout) q.set('b', '0');

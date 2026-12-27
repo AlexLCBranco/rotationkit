@@ -6,8 +6,10 @@ import { FULL_Q4_SECONDS } from '../domain/fullQ4.ts';
 import { formatDuration } from '../domain/time.ts';
 import { DEFAULT_FILTERS } from '../domain/patterns.ts';
 import { format } from './route.ts';
+import { IS_PRIVATE } from './site.ts';
+import { USUAL_MIN_GAMES } from '../domain/leaders.ts';
 
-export type HelpSection = 'bar' | 'numbers' | 'fouls' | 'garbage' | 'usual' | 'fullq4' | 'dnp' | 'schedule' | 'usg' | 'datanote';
+export type HelpSection = 'bar' | 'numbers' | 'fouls' | 'garbage' | 'usual' | 'fullq4' | 'dnp' | 'schedule' | 'usg' | 'lastnight' | 'datanote';
 
 /** Sections in page order: id, heading, and what the small "?" next to the term says on hover. */
 export const HELP_SECTIONS: [HelpSection, string, string][] = [
@@ -20,6 +22,8 @@ export const HELP_SECTIONS: [HelpSection, string, string][] = [
   ['dnp', 'DNP and OUT labels', 'What do DNP and OUT mean?'],
   ['schedule', 'Schedule tags: B2B, 3-in-4, rest days', 'What do B2B, 3in4 and rest days mean?'],
   ['usg', 'USG%', 'What is USG%?'],
+  // RK-50: Leaders on one night is on the private site only
+  ...(IS_PRIVATE ? ([['lastnight', '"Last night" and "Usually" on Leaders', 'What do "Last night" and "Usually" count?']] as [HelpSection, string, string][]) : []),
   ['datanote', '⚠ Data note', 'What is a data note?'],
 ];
 
@@ -55,6 +59,16 @@ export const fullQ4Rule = (s = FULL_Q4_SECONDS) => ({
   full: `He was on the court for all ${clock(s.full)} of the 4th quarter.`,
   almost: `The "${clock(s['11'])}+" switch also counts games where he played ${clock(s['11'])} or more of it.`,
 });
+
+/** RK-50: "Last night" and "Usually", one idea per line (from USUAL_MIN_GAMES). */
+export const nightRule = (n = USUAL_MIN_GAMES) => [
+  '"Last night" is the newest day with games that are in our data. The arrows open other days.',
+  'Each line is one player in one game. The numbers are from that game only.',
+  '"Usually" is what he does in a normal game this season. We add up his regular-season games and divide by how many he played.',
+  'Both numbers count the same part of the game. If you pick "Second half", "Usually" is his usual second half too.',
+  'USG% is always for the whole game.',
+  `"new" means he played fewer than ${n} regular-season games so far. That is too few to say what is usual.`,
+];
 
 /** When a bar's minutes are written inside it (from CHART.insideLabelMinSeconds). */
 export const insideLabelRule = (c = CHART) => `A bar of ${clock(c.insideLabelMinSeconds)} or longer has its number inside. A shorter bar has it right next to it.`;

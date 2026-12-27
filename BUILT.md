@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-27
+- RK-50 — Leaders opens on one night: who played the most 4th quarter or second half (v0.32.0)
+  On your own copy, Leaders opens on "Last night": each line is one player's real minutes in one game, with what he usually plays beside it, and arrows for other days.
+
 ## 2026-12-25
 - RK-49 — Whiteboard widgets: a look made for the whiteboard, not the website's (v0.31.0)
   Nothing changes on the site itself: the player bars, the game chart and the first changes that the gauntlet shows are now compact, with one title line and text you can read.

@@ -526,3 +526,6 @@ Scripts route through `HTTPS_PROXY` automatically when it is set (cloud session)
   tests now compare what they say (games, stints, numbers) with the page, not how they look. The box is optional
   (`width`, `height`), so the kit's number stays 1. Claude's picks, not confirmed by the owner: no foul numbers, legend,
   "usual" outlines or pinned line-up panel in the game chart, no photos, no rest / TV / box score marks on a player's rows.
+- 2026-12-27 (RK-50): one night shows every game of the day, also a play-in, playoff or Cup final game, and "Usually" always counts
+  the regular season, so the "Regular season | Postseason" chips are not drawn there. USG% is the whole game's (the box score has no
+  split by quarter). A player who sat the whole part is in the list with 0:00.

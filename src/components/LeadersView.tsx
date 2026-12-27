@@ -1,18 +1,20 @@
 // Leaders tab: who averages the most 4th-quarter (or second-half) minutes and points, over each team's last 5 /
 // last 10 games or the season. A scatter (minutes × points per game, with quadrants: who closes, who scores) on top of
-// a ranked table; hovering one highlights the other.
+// a ranked table; hovering one highlights the other. RK-50 (private site): opens on one night instead (LeadersNight.tsx).
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { loadQuarters } from '../app/data.ts';
 import { useAsync } from '../app/hooks.ts';
-import { formatMin } from '../app/labels.ts';
+import { dayShort, formatMin } from '../app/labels.ts';
 import type { LeadersQuery, Nav, Route } from '../app/route.ts';
 import { teamColor } from '../app/teams.ts';
 import { LEADER_MIN_GAMES, leaders, type LeaderOpts, type LeaderRow, type LeaderWindow } from '../domain/leaders.ts';
 import { formatUsg } from '../domain/usage.ts';
 import { USG_TITLE } from '../app/labels.ts';
 import type { Window } from '../domain/patterns.ts';
-import { PATTERN_CONFIG } from '../domain/config.ts';
+import { DateBar, GARBAGE_RULE } from './DateBar.tsx';
+import { LeadersNight, useNight } from './LeadersNight.tsx';
+import { IS_PRIVATE } from '../app/site.ts';
 import { PageRows, Row, SeasonChips, SetChips, Switch } from './PageRows.tsx';
 import { TeamPicker } from './TeamPicker.tsx';
 import { inSet, SET_WORDS, type GameSet } from '../domain/gameSet.ts';
@@ -32,24 +34,26 @@ interface Props {
 }
 
 const TOP_LABELS = 12;
-const B = PATTERN_CONFIG.blowout;
-/** The blowout rule in words, from its settings. */
-export const GARBAGE_RULE = `In the 4th quarter and overtime, with under ${B.underSecondsLeft / 60}:00 left in the period, while the margin is ${B.margin}+ (its minutes and the points scored in it). The 3rd quarter never counts as garbage time.`;
 const TABLE_ROWS = 50;
 
 export function LeadersView({ seasons, season, route, nav }: Props) {
   const q = route.leaders;
   const window: LeaderWindow = route.filters.window as Window;
   const all = useAsync(() => loadQuarters(season), [season]);
+  const isNight = IS_PRIVATE && !!q.night;
+  const night = useNight(season, isNight, q.date ?? null);
   // RK-13: one set of games only (regular season unless the Postseason chip is on); the Cup final is in neither.
   const gset: GameSet = route.filters.set ?? 'regular';
   const file = useMemo(() => (all.status === 'ok' ? { status: 'ok' as const, value: { ...all.value, games: all.value.games.filter((g) => inSet(g[0], gset)) } } : all), [all, gset]);
   const set = (patch: Partial<LeadersQuery>, w?: Window, s?: string) =>
     nav({ ...route, season: s ?? season, filters: { ...route.filters, window: w ?? route.filters.window }, leaders: { ...q, ...patch } });
   const rows = useMemo(
-    () => (file.status === 'ok' ? leaders(file.value, { part: q.part, ot: q.ot, window, team: q.only, sort: q.sort, noGarbage: q.noGarbage }) : []),
-    [file, q.part, q.ot, window, q.only, q.sort, q.noGarbage],
+    () => (file.status === 'ok' && !isNight ? leaders(file.value, { part: q.part, ot: q.ot, window, team: q.only, sort: q.sort, noGarbage: q.noGarbage }) : []),
+    [file, q.part, q.ot, window, q.only, q.sort, q.noGarbage, isNight],
   );
+  // The night's own first day is not written in the address, so tomorrow's visit opens tomorrow's.
+  const latest = night?.latest ?? null;
+  const onDate = useCallback((d: string) => nav({ ...route, season, leaders: { ...route.leaders, night: true, date: d === latest ? null : d } }), [nav, route, season, latest]);
   const [hover, setHover] = useState<number | null>(null);
   const partName = q.part === 'q4' ? '4th quarter' : 'Second half';
   const need = window === 'season' ? `${Math.round(LEADER_MIN_GAMES.seasonShare * 100)}% of the team's games` : `${LEADER_MIN_GAMES[window]} of the last ${window}`;
@@ -69,8 +73,8 @@ export function LeadersView({ seasons, season, route, nav }: Props) {
         line={
           <>
             <Row label="Season">
-              <SeasonChips seasons={seasons} season={season} onChange={(s) => set({}, undefined, s)} />
-              <SetChips season={season} value={gset} onChange={(s) => nav({ ...route, season, filters: withSet(route.filters, s) })} />
+              <SeasonChips seasons={seasons} season={season} onChange={(s) => set(isNight ? { date: null } : {}, undefined, s)} />
+              {!isNight && <SetChips season={season} value={gset} onChange={(s) => nav({ ...route, season, filters: withSet(route.filters, s) })} />}
             </Row>
             <Row label="View">
               <Switch label="View" testId="how" idPrefix="how" value="leaders" options={LEADERS_HOWS} onChange={(h) => nav(leadersHowRoute({ ...route, season }, h))} />
@@ -92,10 +96,21 @@ export function LeadersView({ seasons, season, route, nav }: Props) {
           <span>Hide garbage time</span>
           <HelpLink section="garbage" />
         </label>
-                {seg('Games', window as Window, [[5, 'Last 5'], [10, 'Last 10'], ['season', 'Season']], (v) => set({}, v))}
+        {IS_PRIVATE ? (
+          seg<Window | 'night'>(
+            'Games',
+            isNight ? 'night' : window,
+            [['night', isNight && night?.date && night.date !== night.latest ? dayShort(night.date) : 'Last night'], [5, 'Last 5'], [10, 'Last 10'], ['season', 'Season']],
+            (v) => (v === 'night' ? !isNight && set({ night: true, date: null }) : set({ night: false, date: null }, v)),
+          )
+        ) : (
+          seg('Games', window as Window, [[5, 'Last 5'], [10, 'Last 10'], ['season', 'Season']], (v) => set({}, v))
+        )}
+        {isNight && night && <DateBar dates={night.dates} date={night.date} asked={q.date ?? null} onDate={onDate} arrowKeys testPrefix="ln" />}
         {seg('Rank by', q.sort, [['min', 'Minutes'], ['pts', 'Points'], ['usg', 'USG%']], (v) => set({ sort: v }))}
       </div>
-      <p className="muted ld-note" data-testid="leaders-note">
+      {isNight && <LeadersNight night={night} season={season} q={q} filters={route.filters} onSort={(s) => set({ sort: s })} />}
+      {!isNight && <p className="muted ld-note" data-testid="leaders-note">
         {partName}
         {q.ot ? ' + overtime' : ''} · per game played · {window === 'season' ? `the ${season} season` : `each team's last ${window} games`} · players with at least {need} ·{' '}
         {rows.length} players · <span data-testid="leaders-set">{SET_WORDS[gset]} games only</span>.{' '}
@@ -106,10 +121,10 @@ export function LeadersView({ seasons, season, route, nav }: Props) {
         ) : (
           <span data-testid="garbage-note">Garbage time included.</span>
         )}
-      </p>
-      {file.status === 'loading' && <p className="muted">Loading…</p>}
-      {file.status === 'error' && <p className="error">Could not load: {file.error}</p>}
-      {file.status === 'ok' && rows.length === 0 && <p className="muted">No player has enough games for this choice yet.</p>}
+      </p>}
+      {!isNight && file.status === 'loading' && <p className="muted">Loading…</p>}
+      {!isNight && file.status === 'error' && <p className="error">Could not load: {file.error}</p>}
+      {!isNight && file.status === 'ok' && rows.length === 0 && <p className="muted">No player has enough games for this choice yet.</p>}
       {rows.length > 0 && (
         <div className="ld-layout">
           <Scatter rows={rows} sort={q.sort} hover={hover} setHover={setHover} partName={partName} maxMin={(q.part === 'q4' ? 12 : 24) * 60} />

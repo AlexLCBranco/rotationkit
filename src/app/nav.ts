@@ -85,6 +85,7 @@ export function leadersHowRoute(r: Extract<Route, { view: 'leaders' | 'fullq4' |
 export function withSeason(r: Route, s: string): Route {
   if (r.view === 'game') return { ...r, game: 'latest', season: s, day: null };
   if (r.view === 'day') return { ...r, season: s, day: { ...r.day, date: null } };
+  if (r.view === 'leaders' && r.leaders.date) return { ...r, season: s, leaders: { ...r.leaders, date: null } };
   return { ...r, season: s } as Route;
 }
 
