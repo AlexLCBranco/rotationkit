@@ -25,6 +25,10 @@ import { GameByGame, GameByGameLegend } from './GameByGame.tsx';
 import { closersTable, type CloserRow } from '../domain/closers.ts';
 import { CLOSE_GAME } from '../domain/config.ts';
 import type { Game as G } from '../domain/types.ts';
+import { IS_PRIVATE } from '../app/site.ts';
+import { boxesHelp } from '../domain/quarterPatterns.ts';
+import { boxesOf, PatternTds } from './PatternBoxes.tsx';
+import { TipQ } from './PlayerSide.tsx';
 import { SitHeads, SitKey, SitTds, sitOf } from './SitCells.tsx';
 import { rosterOf, SelectionSummary, withoutWW } from './SelectionSummary.tsx';
 import { HelpLink } from './HelpLink.tsx';
@@ -436,7 +440,9 @@ function AveragesTable({ qa, sel, names }: { qa: QuarterAverages[]; sel: Selecti
   // Sortable columns: MIN (default), USG%, PF; always biggest first, ties by minutes.
   const [sort, setSort] = useState<'min' | 'usg' | 'pf'>('min');
   const rows = useMemo(() => [...qa].sort((a, b) => (sort === 'usg' ? (b.usg ?? -1) - (a.usg ?? -1) : sort === 'pf' ? b.pf - a.pf : 0) || b.min - a.min), [qa, sort]);
-  const sit = useMemo(() => sitOf(sel, qa), [qa, sel]);
+  // RK-55: the private site says what he does in each quarter, the public one RK-31's two clocks
+  const sit = useMemo(() => (IS_PRIVATE ? null : sitOf(sel, qa)), [qa, sel]);
+  const boxes = useMemo(() => (IS_PRIVATE ? boxesOf(sel, qa) : null), [qa, sel]);
   const th = (key: typeof sort, label: string, title?: string) => (
     <th className={`num sortable${sort === key ? ' sorted' : ''}`} aria-sort={sort === key ? 'descending' : 'none'} title={title}>
       <button onClick={() => setSort(key)}>{label}</button>
@@ -444,19 +450,19 @@ function AveragesTable({ qa, sel, names }: { qa: QuarterAverages[]; sel: Selecti
     </th>
   );
   return (
-    <details className="avg-table" open>
+    <details className={`avg-table${boxes ? ' qp-wide' : ''}`} open>
       <summary>
         Minutes & fouls per game <span className="muted">· {basedOn(sel.games.length, sel.filters.set)}{sel.filters.blowout ? ' · garbage-time minutes excluded (fouls always count)' : ''}</span>
       </summary>
       <div className="table-wrap">
-        <table className="tbl" data-testid="averages-table">
+        <table className={`tbl${boxes ? ' qp-table' : ''}`} data-testid="averages-table">
           <thead>
             <tr>
               <th colSpan={4} />
               <th colSpan={qs.length} className="qgroup qgroup-start">MIN per quarter</th>
               <th colSpan={qs.length + 1} className="qgroup qgroup-start">PF per quarter</th>
-              <th colSpan={4} className="qgroup qgroup-start" title="The usual game clock of his first change in each quarter. Hover or tap a box for the full sentence.">
-                First change (usual clock)
+              <th colSpan={4} className="qgroup qgroup-start" title={boxes ? 'What he does most often in each quarter, and in how many games. Hover or tap a box for the rest.' : 'The usual game clock of his first change in each quarter. Hover or tap a box for the full sentence.'}>
+                {boxes ? <>First change <TipQ text={boxesHelp(rows.flatMap((p) => boxes.get(p.id) ?? []), sel.filters.blowout, ['A box shows what he does most often. Point at it (or tap it) for the rest.'])} testId="sit-key" /></> : 'First change (usual clock)'}
               </th>
             </tr>
             <tr>
@@ -500,13 +506,13 @@ function AveragesTable({ qa, sel, names }: { qa: QuarterAverages[]; sel: Selecti
                   </td>
                 ))}
                 <td className="num strong">{f1(p.pf)}</td>
-                <SitTds cells={sit.get(p.id)!} />
+                {boxes ? <PatternTds boxes={boxes.get(p.id)!} /> : <SitTds cells={sit!.get(p.id)!} />}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <SitKey cells={rows.flatMap((p) => sit.get(p.id) ?? [])} />
+      {sit && <SitKey cells={rows.flatMap((p) => sit.get(p.id) ?? [])} />}
     </details>
   );
 }

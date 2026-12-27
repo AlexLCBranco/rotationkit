@@ -30,8 +30,7 @@
 .wb-table td { padding: 2px 6px; border-top: 1px solid var(--line); vertical-align: middle; }
 .wb-table th:first-child, .wb-table td:first-child { padding-left: 0; }
 .wb-player { font-weight: 600; }
-.wb-table .sit-cell > span { display: inline-block; }
-.wb-table .sit-cell > span + span { margin-left: 8px; }
+.wb-table .qp-cell { min-width: 140px; }
 .sit-boxes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .sit-box .sit-q { font-size: 12px; }
 

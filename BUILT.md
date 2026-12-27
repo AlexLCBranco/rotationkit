@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-27
+- RK-55 — First change boxes say his real patterns, each with its count (v0.36.0)
+  On your own copy, each quarter's box lists what he really does in it, most common first, like "Starts, rests 7:10 to 3:20, finishes · 14 games", and a click on a line shows only those games; Averages and the gauntlet's first changes say it the same way.
 - Player page: in a narrow window the "OUT" tag no longer sticks out of its place (v0.35.1)
   On your own copy, the reason he missed a game now breaks onto a second line in a narrow window.
 - RK-54 — Player page: the games start near the top, under one average line and one heading that stays (v0.35.0)

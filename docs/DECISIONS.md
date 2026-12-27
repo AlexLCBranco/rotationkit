@@ -541,3 +541,8 @@ Scripts route through `HTTPS_PROXY` automatically when it is set (cloud session)
   game with no reason given is "healthy, not used", as the item says; its hover adds "(no reason given)". Under 1500 px a row's badges
   stand under its busy marks, and where a quarter is under 70 px wide the First change boxes get a line of their own, so no box is cut. A copied
   picture's title no longer stretches the dates' column (it squeezed the bars and moved their labels since RK-46).
+- 2026-12-27 (RK-55): hidden blowout time is cut out of the quarter before the pattern is read, so a starter who leaves in it reads "Whole quarter"
+  (the box's "?" says so); shown, the same game reads "Starts, sits at 4:00". Several rests are never a line of their own, always in "Other".
+  The averages and the boxes stay over all games while a line is picked. In Averages and the gauntlet's widget a line opens nothing: there is no
+  list of games under it. The Averages table may be wider than 1,168 px so its rows stay two lines high. The widget's props and files are the
+  same, so `ROTAKIT_API` stays 1 (raising it would make the gauntlet refuse the kit until it is changed).

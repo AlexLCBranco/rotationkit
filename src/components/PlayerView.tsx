@@ -34,6 +34,7 @@ import { IS_PRIVATE } from '../app/site.ts';
 import { PlayerColumns, SoonLines } from './PlayerSide.tsx';
 import { PlayerBar } from './PlayerBar.tsx';
 import { AverageLine, FourthLine } from './PlayerBand.tsx';
+import { pickedName } from '../domain/quarterPatterns.ts';
 import { PARTS } from '../domain/showPart.ts';
 
 interface Props {
@@ -96,7 +97,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
           className="copy-inline"
           label="Copy his chart as a picture"
           of={(b) => b.closest<HTMLElement>('.page')?.querySelector<HTMLElement>('[data-testid=player-grid]') ?? null}
-          title={playerCopyTitle(c.fullName, teamName(team), season, c.sel.games.map((x) => x.date)) + (route.show ? ` · ${PARTS[route.show].words}` : '')}
+          title={playerCopyTitle(c.fullName, teamName(team), season, c.sel.games.map((x) => x.date)) + (route.show ? ` · ${PARTS[route.show].words}` : '') + (route.pattern ? ` · ${pickedName(route.pattern)}` : '')}
           day={c.sel.games.map((x) => x.date).sort().at(-1)}
           testId="copy-player"
         />
@@ -171,6 +172,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
             nav={nav}
             barPoints={readout.barPoints}
             show={route.show}
+            pattern={route.pattern}
             summary={summary}
             tools={IS_PRIVATE && !phone ? null : tools}
           />

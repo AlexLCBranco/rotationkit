@@ -13,31 +13,6 @@ Every item of this walk-through (RK-50 to RK-57) is for the private site, by his
 
 The player page, from the same walk-through (owner, 2026-12-27, with pictures of Davion Mitchell's page on his 1900 px screen, where the first game row started two thirds of the way down). How he gets there: "the search player thing". What he looks for: "usually its about his second half and or 4th quarter rotation". Colours are not part of these items: "colors are whatever right now we figure that out later". Sketches were shown in Claude chat and are not in the repo: the words here are what was agreed, and the builder shows him the result.
 
-### RK-55 — First change boxes say his real patterns, each with its count
-**In short:** Each quarter's box lists what he actually does in it, most common first, like "Starts, rests 7:00 to 3:30, finishes · 3 games", and never two numbers that come from different games.
-**Batch:** C
-**Sites:** private only
-**Why (owner, 2026-12-27, picture of the Q4 box reading "in 7:00 / sits 7:00"):** "but it cant be wrong u know like what does this square even mean the wording has to be better". Then: "whab about situations like the donovan mitchell minutes where he plays the start of the quarter then gets a rest in the middleish then comes back and plays the end of the quarter".
-**What:**
-1. Read in the code (`sitPattern`, `sitCells` in `src/domain/patterns.ts`): "sits" is the median clock of his first exit in the quarter over the games he left in it, "in" the median clock of his first entry over the games he came in during it. The two come from different games, their counts are only in the hover, and stacked they read as one sequence ("in 7:00, sits 7:00"; "sits 6:50, in 6:20"). That is the fault.
-2. New rule: every game he played is put in exactly one pattern per regulation quarter, by his stints in it (blowout time left out when the filter hides it, as today):
-   - "Whole quarter": on the floor from 12:00 to 0:00;
-   - "Starts, rests A to B, finishes": on the floor at 12:00, leaves, comes back, on the floor at 0:00 (one rest; A = the clock he sits, B = the clock he is back);
-   - "Starts, sits at A": on the floor at 12:00, leaves and does not come back in the quarter;
-   - "Comes in at A, finishes": on the bench at 12:00, comes in, on the floor at 0:00;
-   - "Comes in at A, sits at B": on the bench at 12:00, comes in, leaves again and stays out;
-   - "Did not play it": no time in the quarter;
-   - anything else (two rests and so on): "Other".
-3. A and B are the median clock left over the games of that pattern only, rounded to 0:10 as today.
-4. A box shows up to three lines: the patterns with the most games, each with 3 games or more, most common first, written as above and ending "· n games". The rest is one line "Other · n games" whose hover lists them with their counts. The counts of a box always add up to the games he played in the selection. Fewer than 3 games played: "—" as today.
-5. The clock is time left in the quarter; the box's "?" says so once in one sentence, with one worked example from his own numbers.
-6. A click on a line shows only those games in the list under it (a filter chip "Q4: starts, rests, finishes ×" over the rows takes it off); in the address, so ← → works.
-7. The same rule and words wherever the boxes are: the player page (RK-54 places them), Averages' "Minutes & fouls" table (there each cell shows the first line only, the rest in its hover, so the table keeps its row height), and the gauntlet's "first changes" widget (RK-48, `src/rotakit/blocks.tsx`); the widget's contract number goes up if its data shape changes, said in the report so the gauntlet can follow.
-8. The Leaders view "4th quarter: rest and return" (RK-34) keeps its own stricter rule (close games, on the floor for the last 2:00) and its name. The help page says how the two differ in two short sentences.
-**Chosen in Claude chat, not yet confirmed by the owner:** three lines a box; the short form in the Averages table; the click that filters the games.
-**Tests:** unit: each pattern from fixture stints, a rest that ends exactly at 0:00, blowout time hidden and shown, the counts adding up, the 3-game rule, the medians. e2e: the picture's case no longer has "in" and "sits" on two lines of one box; a click on a line filters the rows and the chip clears it.
-**Estimate:** build ~120 min · suite ~6 min
-
 ### RK-56 — Pointing at anything clickable says where the click goes
 **In short:** Every link, bar, square, name and button shows a small message while you point at it that ends with what a click does, like "Click: open this game's rotation chart".
 **Batch:** D

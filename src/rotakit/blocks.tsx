@@ -24,7 +24,8 @@ import { TeamCellLogo } from '../components/Headshot.tsx';
 import { LinkCtx, PlayerLink, TeamLink } from '../components/Links.tsx';
 import { playerListRows, playerSelection, type ListRow, type PlayerData, type PlayerSelection } from '../components/PlayerGames.tsx';
 import { NotInNumbers } from '../components/SelectionSummary.tsx';
-import { SitBoxes, SitHeads, sitOf, SitTds } from '../components/SitCells.tsx';
+import { boxesOf, PatternBoxes, PatternTds } from '../components/PatternBoxes.tsx';
+import { SitHeads } from '../components/SitCells.tsx';
 import { StintBars } from '../components/Stints.tsx';
 
 export interface Who {
@@ -172,7 +173,7 @@ export function PlayerFirstChange({ c, player, ...who }: Who & { c: PlayerSelect
   return (
     <LinkCtx.Provider value={links(who)}>
       <PlayerTitle c={c} player={player} {...who} what="First changes · " note={<NotInNumbers n={c.noData.length} />} />
-      <SitBoxes cells={c.sit} />
+      <PatternBoxes boxes={c.boxes} />
     </LinkCtx.Provider>
   );
 }
@@ -182,7 +183,7 @@ export function TeamFirstChange({ data, ...who }: Who & { data: PlayerData }) {
   const { season, team, filters } = who;
   const c = useMemo(() => playerSelection(data, season, team, 0, filters), [data, season, team, JSON.stringify(filters)]); // eslint-disable-line react-hooks/exhaustive-deps
   const players = useMemo(() => quarterAverages(c.sel), [c]);
-  const sit = useMemo(() => sitOf(c.sel, players), [c, players]);
+  const boxes = useMemo(() => boxesOf(c.sel, players), [c, players]);
   return (
     <LinkCtx.Provider value={links(who)}>
       <Title who={teamName(team)} team={team} range={`First changes · ${describeSelection(c.sel, c.names)}`}>
@@ -206,7 +207,7 @@ export function TeamFirstChange({ data, ...who }: Who & { data: PlayerData }) {
                     {p.name}
                   </PlayerLink>
                 </td>
-                <SitTds cells={sit.get(p.id)!} />
+                <PatternTds boxes={boxes.get(p.id)!} />
               </tr>
             ))}
           </tbody>

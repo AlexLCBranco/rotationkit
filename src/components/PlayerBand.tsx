@@ -10,13 +10,14 @@ import { oneDecimal, STAT_TITLES } from '../domain/playerLine.ts';
 import { playerSquare, SQUARE_WORDS } from '../domain/playerSquares.ts';
 import { PARTS, partAverage, overtime, type ShowPart } from '../domain/showPart.ts';
 import { formatClock, periodEnd, periodLength, REG_PERIODS, REGULATION_LEN } from '../domain/time.ts';
-import type { Filters as F, SitCell } from '../domain/patterns.ts';
+import type { Filters as F } from '../domain/patterns.ts';
+import { boxesHelp, type QuarterBox } from '../domain/quarterPatterns.ts';
 import { useElementWidth } from '../app/hooks.ts';
 import { AxisLabels, periodLabel, ZoomAxis } from './Axis.tsx';
+import { PatternLines, type LinePicks } from './PatternBoxes.tsx';
 import type { PlayerSelection } from './PlayerGames.tsx';
 import { TipQ } from './PlayerSide.tsx';
 import { NotInNumbers } from './SelectionSummary.tsx';
-import { SitLines, sitKeyText } from './SitCells.tsx';
 
 const plural = (n: number, w = 'game') => `${n} ${w}${n === 1 ? '' : 's'}`;
 
@@ -105,7 +106,7 @@ function goToRow(id: string) {
 }
 
 /** "Played 30 of 31", one square per game (newest first) and what the squares mean. */
-export function PlayerSquares({ c, player, team }: Common) {
+export function PlayerSquares({ c, player, team, only }: Common & { /** RK-55: only these games have a row now. */ only: ReadonlySet<string> | null }) {
   if (!c.marks.length) return null;
   const played = c.marks.filter((m) => m.status === 'played').length;
   return (
@@ -116,7 +117,7 @@ export function PlayerSquares({ c, player, team }: Common) {
       <span className="sq-row" data-testid="game-squares">
         {c.marks.map((m) => {
           const s = playerSquare(m, player, team);
-          return <button key={s.id} type="button" className={`sq sq-${s.look}`} title={s.text} aria-label={s.text} data-testid="game-square" data-look={s.look} data-id={s.id} onClick={() => goToRow(s.id)} />;
+          return <button key={s.id} type="button" className={`sq sq-${s.look}`} title={s.text} aria-label={s.text} data-testid="game-square" data-look={s.look} data-id={s.id} disabled={!!only && !only.has(s.id)} onClick={() => goToRow(s.id)} />;
         })}
       </span>
       <span className="sq-legend" data-testid="squares-legend">
@@ -131,62 +132,68 @@ export function PlayerSquares({ c, player, team }: Common) {
   );
 }
 
-const FirstChangeHead = ({ cells }: { cells: SitCell[] }) => (
+const FirstChangeHead = ({ c }: { c: PlayerSelection }) => (
   <span className="fc-head">
-    First change <TipQ text={sitKeyText(cells)} testId="sit-key" />
+    First change <TipQ text={boxesHelp(c.boxes, c.sel.filters.blowout, ['Every game he played is in one line of each box. Click a line to see only its games.'])} testId="sit-key" />
   </span>
 );
 
-function Box({ cell }: { cell: SitCell }) {
+/** `head`: the boxes' name, on the first box's own top line (over the quarters every line of height counts). */
+function Box({ box, picks, head }: { box: QuarterBox; picks: LinePicks; head?: ReactNode }) {
   return (
-    <div className="fc-box" title={cell.title} data-testid="sit-box" data-q={cell.period}>
-      <span className="sit-q">Q{cell.period}</span>
-      <SitLines cell={cell} />
+    <div className="fc-box" title={box.title} data-testid="sit-box" data-q={box.period}>
+      <span className="sit-q">
+        Q{box.period}
+        {head}
+      </span>
+      <PatternLines box={box} picks={picks} />
     </div>
   );
 }
 
-/** The four boxes in a line of their own (a phone, where the bars are too narrow to stand under them). */
-export function FirstChangeLine({ c }: { c: PlayerSelection }) {
+/** The boxes in a line of their own (where the quarters are too narrow to hold them); on a phone two by two. */
+export function FirstChangeLine({ c, picks, periods }: { c: PlayerSelection; picks: LinePicks; periods?: number[] | undefined }) {
   return (
     <div className="fc-line" data-testid="sit-boxes">
-      <FirstChangeHead cells={c.sit} />
+      <FirstChangeHead c={c} />
       <div className="fc-four">
-        {c.sit.map((x) => (
-          <Box key={x.period} cell={x} />
+        {c.boxes.filter((x) => !periods || periods.includes(x.period)).map((x) => (
+          <Box key={x.period} box={x} picks={picks} />
         ))}
       </div>
     </div>
   );
 }
 
-/** Narrowest quarter (px) that holds a First change box ("sits 10:20"). */
-const BOX_MIN_PX = 70;
+/** Narrowest quarter (px) that holds a First change box: "Starts, rests 7:00 to 3:30, finishes · 3 games" on two lines. */
+const BOX_MIN_PX = 170;
 
 /** The chart's heading (a computer): the first line of the rows' grid, on the rows' own columns. */
-export function PlayerBand({ c, player, team, show, summary }: Common & { summary: ReactNode }) {
+export function PlayerBand({ c, player, team, show, summary, picks, only, chip }: Common & { summary: ReactNode; picks: LinePicks; only: ReadonlySet<string> | null; /** The picked line's name; a click lists all games again. */ chip: ReactNode }) {
   const part = show && PARTS[show];
-  const cells = part ? c.sit.filter((x) => part.periods.includes(x.period)) : c.sit;
+  const boxes = part ? c.boxes.filter((x) => part.periods.includes(x.period)) : c.boxes;
   const total = part ? part.to - part.from : periodEnd(c.periods);
   // too narrow a window: the boxes' words would not fit over their quarters, so they stand in a line of their own
   const [bars, barsW] = useElementWidth<HTMLDivElement>();
   const over = !barsW || (periodLength(1) / total) * barsW >= BOX_MIN_PX;
   const width = (p: number) => ({ width: `${(periodLength(p) / total) * 100}%` });
   return (
+    <>
+    {!over && <FirstChangeLine c={c} picks={picks} periods={part?.periods} />}
     <div className="pl-band" data-testid="player-band">
       <div className="pl-band-left">
         <div>
           {summary}
-          <PlayerSquares c={c} player={player} team={team} />
-          {!over && <FirstChangeLine c={c} />}
+          <PlayerSquares c={c} player={player} team={team} only={only} />
+          {chip}
         </div>
       </div>
       <div className="pl-band-bars" ref={bars} data-testid={over ? 'sit-boxes' : undefined}>
-        {over ? <FirstChangeHead cells={c.sit} /> : !part && <AxisLabels periods={c.periods} />}
+        {!over && !part && <AxisLabels periods={c.periods} />}
         {over && <div className="fc-over">
-          {cells.map((x) => (
+          {boxes.map((x, i) => (
             <div key={x.period} style={width(x.period)}>
-              <Box cell={x} />
+              <Box box={x} picks={picks} head={!i && <FirstChangeHead c={c} />} />
             </div>
           ))}
           {!part &&
@@ -213,5 +220,6 @@ export function PlayerBand({ c, player, team, show, summary }: Common & { summar
         </div>
       ))}
     </div>
+    </>
   );
 }

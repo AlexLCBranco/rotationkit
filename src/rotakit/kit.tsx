@@ -35,8 +35,8 @@ const filtersOf = (p: Games): Filters => ({ window: p.range, venue: p.venue ?? '
 /** Left and right of a widget's content together (kit.css). */
 const EDGES = 20;
 /** The width each widget is laid out at when it is given none, and the narrowest it is laid out at. */
-const PLAYER_FIRST = 480;
-const TEAM_FIRST = 640;
+const PLAYER_FIRST = 560;
+const TEAM_FIRST = 740;
 const GAME = 860;
 const MISSING = 480;
 
@@ -135,7 +135,7 @@ export function PlayerBars(p: PlayerProps) {
   return <PlayerWidget kind="player-bars" bars {...p} />;
 }
 
-/** When a player, or each player of a team, usually sits down first and comes back, quarter by quarter. */
+/** What a player, or each player of a team, does in each quarter: when he sits down and comes back, and in how many games. */
 export function FirstChange(p: Games & Size & ({ team: string; player?: undefined } | { player: number; team?: string })) {
   return p.player === undefined ? <TeamWidget {...p} team={p.team!} /> : <PlayerWidget kind="first-change" bars={false} {...p} player={p.player} />;
 }

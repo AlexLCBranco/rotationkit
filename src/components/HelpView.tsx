@@ -13,7 +13,8 @@ import { IS_PRIVATE, SITE_NAME, SITE_TAGLINE } from '../app/site.ts';
 import { inSet } from '../domain/gameSet.ts';
 import { nightLeaders } from '../domain/leaders.ts';
 import { gameBadge } from '../domain/gameChart.ts';
-import { gameLength } from '../domain/time.ts';
+import { RR } from '../domain/restReturn.ts';
+import { formatClock, gameLength } from '../domain/time.ts';
 import { formatUsg, gameUsage, playsOf } from '../domain/usage.ts';
 import type { Game, PlayerGame } from '../domain/types.ts';
 import { Headshot } from './Headshot.tsx';
@@ -201,6 +202,11 @@ export function HelpView({ route, season }: { route: Extract<Route, { view: 'hel
           <p data-testid="help-fullq4-rule">{fq.full} He never sat down in it.</p>
           <p>{fq.almost}</p>
           <p>Overtime does not count. With "No blowouts" on, games with garbage time in the 4th quarter are left out.</p>
+          {IS_PRIVATE && (
+            <p data-testid="help-rest-rules">
+              "Starts, rests, finishes" in a First change box counts every game he played like that. "4th quarter: rest and return" on Leaders counts only close games where he then stayed on the court for the last {formatClock(RR.lastSeconds)}.
+            </p>
+          )}
         </>,
       )}
 

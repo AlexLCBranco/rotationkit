@@ -21,6 +21,7 @@ import { gameMarks, missedTag, type GameMark, type MissedTag } from '../domain/m
 import { missingFrom, NOT_LOADED } from '../domain/notLoaded.ts';
 import { minutesTrend, playerGames, selectGames, sitCells, sitPattern, type Filters as F } from '../domain/patterns.ts';
 import { playerAverages, STAT_TITLES } from '../domain/playerLine.ts';
+import { pickedGames, pickedName, quarterBoxes, type PickedPattern } from '../domain/quarterPatterns.ts';
 import { restForTeam } from '../domain/rest.ts';
 import { playerRR } from '../domain/restReturn.ts';
 import { scheduleTags, type ScheduleTags } from '../domain/scheduleTags.ts';
@@ -85,7 +86,7 @@ export function playerSelection(data: PlayerData, season: string, team: string, 
   // RK-39: his averages over the selection's games he played (follows every filter).
   const avg = playerAverages(sel.games, player, team);
   const noData = missingFrom(sel, data.his, rest);
-  return { ...roster, sel, rows, noData, missed, periods, trend, avg, fullQ4, rr, marks, tag, outRows, sit: sitCells(sitPattern(sel, player)), fullName: anyName ?? String(player) };
+  return { ...roster, sel, rows, noData, missed, periods, trend, avg, fullQ4, rr, marks, tag, outRows, sit: IS_PRIVATE ? [] : sitCells(sitPattern(sel, player)), boxes: IS_PRIVATE ? quarterBoxes(sel, player) : [], fullName: anyName ?? String(player) };
 }
 export type PlayerSelection = ReturnType<typeof playerSelection>;
 
@@ -135,7 +136,7 @@ export function PlayerHead({ player, name, tag, team, season, teams }: { player:
 }
 
 /** The readout line, his averages (private site) and one row per game. `tools`: buttons beside the readout. */
-export function PlayerGames({ c, player, data, team, season, filters, nav, barPoints, tools, show, summary }: { c: PlayerSelection; player: number; data: PlayerData; team: string; season: string; filters: F; nav: (r: Route) => void; barPoints: boolean; tools?: ReactNode; /** RK-53 (private site): only this part of each game. */ show?: ShowPart | undefined; /** RK-54 (private site): the sentence that says which games are listed; it stands in the heading band. */ summary?: ReactNode }) {
+export function PlayerGames({ c, player, data, team, season, filters, nav, barPoints, tools, show, pattern, summary }: { c: PlayerSelection; player: number; data: PlayerData; team: string; season: string; filters: F; nav: (r: Route) => void; barPoints: boolean; tools?: ReactNode; /** RK-53 (private site): only this part of each game. */ show?: ShowPart | undefined; /** RK-55 (private site): only the games of this line of a First change box. */ pattern?: PickedPattern | undefined; /** RK-54 (private site): the sentence that says which games are listed; it stands in the heading band. */ summary?: ReactNode }) {
   const phone = usePhone();
   const [hover, setHover] = useState<{ game: string; stint: Stint; pts: number | null; bar?: Element | undefined } | null>(null);
   useTapOutside(IS_PRIVATE && !!hover, () => [hover?.bar], () => setHover(null));
@@ -144,6 +145,15 @@ export function PlayerGames({ c, player, data, team, season, filters, nav, barPo
   const part = show ? PARTS[show] : null;
   const total = part ? part.to : periodEnd(c.periods);
   const byId = new Map(c.sel.games.map((g) => [g.id, g]));
+  // RK-55: a picked line of a First change box: the rows are its games only (the boxes and averages stay as they are)
+  const only = pattern ? pickedGames(c.boxes, pattern) : null;
+  const picks = { picked: pattern, href: (p: PickedPattern | undefined) => format({ view: 'player', team, player, season, filters, show, pattern: p }) };
+  const chip = pattern && (
+    <a className="qp-chip" href={picks.href(undefined)} title="Show all games again" data-testid="pattern-chip" data-capture-exclude="true">
+      {pickedName(pattern)} <span aria-hidden>×</span>
+    </a>
+  );
+  const rows = playerListRows(c).filter((r) => !only || ('gameId' in r && only.has(r.gameId)));
   const opp = (tri: string, cls?: string) => (
     <TeamLink team={tri} className={cls}>
       {tri}
@@ -157,8 +167,9 @@ export function PlayerGames({ c, player, data, team, season, filters, nav, barPo
           {phone && (
             <>
               {summary}
-              <FirstChangeLine c={c} />
-              <PlayerSquares c={c} player={player} team={team} />
+              <FirstChangeLine c={c} picks={picks} />
+              <PlayerSquares c={c} player={player} team={team} only={only} />
+              {chip}
               <div className="pl-readout-bar">{tools}</div>
             </>
           )}
@@ -178,7 +189,7 @@ export function PlayerGames({ c, player, data, team, season, filters, nav, barPo
         </>
       ) : (
         <div className={`grid player-grid${IS_PRIVATE ? ' big-bars' : ''}${part ? ' zoomed' : ''}`} data-testid="player-grid">
-          {IS_PRIVATE && !phone ? <PlayerBand c={c} player={player} team={team} show={show} summary={summary} /> : (
+          {IS_PRIVATE && !phone ? <PlayerBand c={c} player={player} team={team} show={show} summary={summary} picks={picks} only={only} chip={chip} /> : (
           <>
           <div className="gh name">Game{IS_PRIVATE && <> <HelpLink section="schedule" /></>}</div>
           <div className="gh strip">
@@ -195,7 +206,8 @@ export function PlayerGames({ c, player, data, team, season, filters, nav, barPo
           )}
           {/* RK-54: one dashed line at halftime, down all rows */}
           {IS_PRIVATE && !part && <div className="half-line" aria-hidden data-testid="half-line"><i style={{ left: `${(PARTS.h2.from / total) * 100}%` }} /></div>}
-          {playerListRows(c).map((r) => 'noData' in r ? (
+          {only && !rows.length && <p className="muted qp-empty">No game like this with these filters.</p>}
+          {rows.map((r) => 'noData' in r ? (
             <NoDataRow key={r.noData.id} e={r.noData} tags={data.tags.get(r.noData.id)} team={team} opp={opp} />
           ) : 'out' in r ? (
             <OutRow key={r.out.game.id} m={r.out} tags={data.tags.get(r.out.game.id)} team={team} season={season} filters={filters} nav={nav} opp={opp} />

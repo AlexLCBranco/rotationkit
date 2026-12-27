@@ -216,7 +216,7 @@ describe('each widget says what the site’s own view of the same data says', ()
     for (const of of [stints, stats, day]) expect(mine.map((r) => of(r))).toEqual(theirs.map((r) => of(r)));
     expect(mine.flatMap(stints).length).toBeGreaterThan(5);
     // his boxes are the page's
-    const boxes = (html: string) => [...html.matchAll(/title="([^"]*)" data-testid="sit-box" data-q="(\d)"/g)].map((m) => [m[2], m[1], text(part(html, m[0]))]);
+    const boxes = (html: string) => [...html.matchAll(/title="([^"]*)" data-testid="sit-box" data-q="(\d)"/g)].map((m) => [m[2], m[1], text(part(html, m[0])).replace('First change ?', '')]); // (the page writes the boxes' name in the first one)
     expect(boxes(site)).toHaveLength(4);
     expect(boxes(change)).toEqual(boxes(site));
   }, 60_000);

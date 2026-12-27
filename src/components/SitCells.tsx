@@ -1,6 +1,7 @@
 // RK-31: "When he sits" in plain words, one box per quarter: "sits 2:50" (first time he leaves the court, usual clock)
 // and / or "in 8:10" (first time he comes in), one per line; "—" when nothing was seen in 3+ games. Hover (tap on a
-// phone, TapTips) gives the full sentence with the count. Same numbers as `sitPattern`.
+// phone, TapTips) gives the full sentence with the count. Same numbers as `sitPattern`. Public site only since RK-55
+// (the private one: PatternBoxes.tsx).
 
 import { sitCells, sitPattern, type Selection, type SitCell } from '../domain/patterns.ts';
 
@@ -69,19 +70,6 @@ export function SitBoxes({ cells }: { cells: SitCell[] }) {
       ))}
     </div>
   );
-}
-
-/** RK-54 (private site): the same words for the "?" by "First change". */
-export function sitKeyText(cells: SitCell[]): string {
-  const lines = cells.flatMap((c) => c.lines);
-  const [out, inn] = [lines.find((l) => l.kind === 'out'), lines.find((l) => l.kind === 'in')];
-  const clock = (t: string) => t.replace(/^\S+ /, '');
-  return [
-    'The first time he usually sits down or comes in, in each quarter. The clock says the time left.',
-    ...(out ? [`"${out.text}" = he usually leaves the court for the first time in that quarter with ${clock(out.text)} left.`] : []),
-    ...(inn ? [`"${inn.text}" = he usually comes in with ${clock(inn.text)} left.`] : []),
-    '"—" = no change seen in 3 or more games. Hover or tap a box for the full sentence.',
-  ].join('\n');
 }
 
 /** What the boxes mean, with real examples from the cells shown (first "sits" and first "in" found). */

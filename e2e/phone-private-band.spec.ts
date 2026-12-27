@@ -1,4 +1,4 @@
-// RK-54 on the phone (private build): the same cuts; both lines wrap, the four boxes in a line, a tap opens the pop-up.
+// RK-54 on the phone (private build): the same cuts; both lines wrap, the four boxes two by two, a tap opens the pop-up.
 
 import { test, expect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
@@ -13,7 +13,7 @@ test('phone: lines, boxes, squares and the pop-up; no sideways scroll', async ({
   await expect(page.getByTestId('player-band')).toHaveCount(0);
   const tops = await page.getByTestId('sit-box').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
   expect(tops).toHaveLength(4);
-  expect(new Set(tops).size).toBe(1);
+  expect(new Set(tops).size).toBe(2); // two by two (RK-55)
   await expect(page.getByTestId('pv-statline').first()).toContainText(/^1st half \d+:\d\d · 2nd half \d+:\d\d · /);
   await noSidewaysScroll(page, 'player page');
   await page.screenshot({ path: 'screenshots/phone-rk54.png' });
