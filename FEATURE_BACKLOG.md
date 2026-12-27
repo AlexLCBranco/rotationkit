@@ -7,6 +7,7 @@ Items are grouped in batches (`**Batch:**` line, set in Claude chat): one Claude
 ## Ready
 
 From the owner's walk-through of how he uses Hoop Rotations (2026-12-27, Claude chat). His words are in quotes.
+Every item of this walk-through (RK-50 to RK-57) is for the private site, by his word (2026-12-27): "its the same deal as the other websites if this ever goes live there will be a private version and a public version so go all out here this isnt a public version". The public site keeps what it has until he says otherwise.
 
 ### RK-50 — Leaders opens on one night: who played the most 4th quarter or second half
 **In short:** Leaders gets "Last night" in front of Last 5 / Last 10 / Season and opens on it: each row is one player's real minutes in one game, with his usual number beside it.
@@ -25,7 +26,7 @@ From the owner's walk-through of how he uses Hoop Rotations (2026-12-27, Claude 
 9. Last 5, Last 10 and Season work as today. Home's top-10 panel stays as it is.
 10. Phone (390 px): player, the game, the ranked stat with "usually" under it; the other columns behind the row's tap, as the other Leaders tables do. No sideways scroll.
 11. Help page and the line of small words under the switches say what "Last night" and "usually" count.
-**Chosen in Claude chat, not yet confirmed by the owner:** 25 rows before "Show all"; "new" under 3 games; private only (he was not asked about the public site).
+**Chosen in Claude chat, not yet confirmed by the owner:** 25 rows before "Show all"; "new" under 3 games.
 **Tests:** unit: one day's rows from a fixture for 4th quarter and second half, with and without overtime and garbage time; "usually" for the same settings; ties; the latest day with data. e2e (desktop and phone): /leaders opens on Last night; ▶ ◀ change the day and the address; a row's game link opens that game; "Show all".
 **Estimate:** build ~120 min · suite ~6 min
 
@@ -60,7 +61,7 @@ The player page, from the same walk-through (owner, 2026-12-27, with pictures of
 5. Its width is the roster's today, wide enough for the longest roster name with its minutes on one line.
 6. Phone: unchanged in shape (the player on top, the "Roster" toggle), with the two short lines under the team in place of the box.
 7. The public site keeps today's page until the owner says otherwise; `SITES.md` gets the line.
-**Chosen in Claude chat, not yet confirmed by the owner:** the two lines live in the left column (the other choice shown was one thin line over the filters); private only.
+**Chosen in Claude chat, not yet confirmed by the owner:** the two lines live in the left column (the other choice shown was one thin line over the filters).
 **Tests:** e2e desktop: scroll the games to the bottom, the name, the roster and "Next:" are still in view; a long roster scrolls inside the column; hover of a missed player says his reason. e2e phone: no sideways scroll, the two lines show.
 **Estimate:** build ~70 min · suite ~6 min
 
