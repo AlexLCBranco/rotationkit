@@ -1,3 +1,4 @@
+import { HINTS } from '../app/hints.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadGame, loadIndex, loadSchedule } from '../app/data.ts';
 import { useAsync } from '../app/hooks.ts';
@@ -173,10 +174,10 @@ export function GameView({ seasons, season, route, nav, rememberedTeam }: Props)
                 {/* always there (disabled while the list loads), so nothing in the row moves when it arrives */}
                 {(
                   <>
-                    <button className="gp-arrow" disabled={!older} onClick={() => older && open(older.id)} title="Previous (older) game" data-testid="prev-game">
+                    <button className="gp-arrow" disabled={!older} onClick={() => older && open(older.id)} title="Previous (older) game" data-click={HINTS ? 'open the game before this one' : undefined} data-testid="prev-game">
                       ◀
                     </button>
-                    <button className="gp-arrow" disabled={!newer} onClick={() => newer && open(newer.id)} title="Next (newer) game" data-testid="next-game">
+                    <button className="gp-arrow" disabled={!newer} onClick={() => newer && open(newer.id)} title="Next (newer) game" data-click={HINTS ? 'open the game after this one' : undefined} data-testid="next-game">
                       ▶
                     </button>
                     <span className="muted game-count" data-testid={picker && pos >= 0 ? 'game-count' : undefined}>
@@ -213,11 +214,11 @@ export function GameView({ seasons, season, route, nav, rememberedTeam }: Props)
                 )}
                 {dayNav && (
                   <span className="day-nav" data-testid="day-nav">
-                    <button className="link" disabled={!dayNav.prev} onClick={() => dayNav.prev && nav({ ...route, game: dayNav.prev.id, team: dayNav.prev.team, season: gameSeason, day: dayNav.date })} data-testid="day-prev">
+                    <button className="link" disabled={!dayNav.prev} onClick={() => dayNav.prev && nav({ ...route, game: dayNav.prev.id, team: dayNav.prev.team, season: gameSeason, day: dayNav.date })} data-click={HINTS ? 'open the game listed before this one that day' : undefined} data-testid="day-prev">
                       ← previous game
                     </button>
                     <span className="muted">|</span>
-                    <button className="link" disabled={!dayNav.next} onClick={() => dayNav.next && nav({ ...route, game: dayNav.next.id, team: dayNav.next.team, season: gameSeason, day: dayNav.date })} data-testid="day-next">
+                    <button className="link" disabled={!dayNav.next} onClick={() => dayNav.next && nav({ ...route, game: dayNav.next.id, team: dayNav.next.team, season: gameSeason, day: dayNav.date })} data-click={HINTS ? 'open the game listed after this one that day' : undefined} data-testid="day-next">
                       next game →
                     </button>
                     <a className="link" href={format(dayRoute(dayNav.date))} data-testid="day-back">

@@ -1,6 +1,7 @@
 // RK-6: the player's team on the player page — team name (→ its page) and every roster player (→ his page, filters
 // kept); the current player highlighted. Desktop: a narrow column left of the page. Phone: a "Roster" toggle.
 
+import { HINTS } from '../app/hints.ts';
 import { useState } from "react";
 import { loadSeasonAppearances, loadTeamGames } from "../app/data.ts";
 import { useAsync } from "../app/hooks.ts";
@@ -49,6 +50,7 @@ export function RosterPanel({
           className="pl-roster-toggle"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
+          data-click={HINTS ? `${open ? 'close' : 'open'} the roster` : undefined}
           data-testid="roster-toggle"
         >
           {open ? "▾" : "▸"} Roster · {team}
@@ -61,7 +63,7 @@ export function RosterPanel({
             <TeamLink
               team={team}
               season={season}
-              title={`${teamName(team)} rotations`}
+              {...(HINTS ? {} : { title: `${teamName(team)} rotations` })}
             >
               {teamName(team)}
             </TeamLink>

@@ -2,6 +2,7 @@
 // RK-44: "Next game" box on top (team page and player page). RK-43: the player page's game table under it.
 // Layout rule and data: domain/sideColumn.ts. Bars: the player page's StintBars (RK-38's label rules).
 
+import { HINTS, OPEN_CHART } from '../app/hints.ts';
 import { dayLabel, formatMin, localDay, localTime, shortDate, longDate } from '../app/labels.ts';
 import { format, type Route } from '../app/route.ts';
 import { teamName } from '../app/teams.ts';
@@ -30,6 +31,7 @@ const gameRoute = (id: string, c: Common): Route => ({ view: 'game', game: id, t
 /** A box that opens a game on click (names and links inside keep their own click). */
 function opener(id: string, c: Common) {
   return {
+    ...(HINTS ? { 'data-click': OPEN_CHART } : {}),
     onClickCapture: (e: React.MouseEvent) => {
       if ((e.target as Element).closest('a')) return;
       e.preventDefault();
@@ -132,7 +134,7 @@ export function LastFiveGames({ player, name, pinned, ...c }: Common & { player:
                 <a className="plain-link l5-when" href={format(gameRoute(g.id, c))}>
                   {shortDate(g.date)} {home ? 'vs' : '@'} {home ? g.away.tri : g.home.tri}
                 </a>
-                <StintBars stints={p.stints.map(([a, b, pm]) => [a, b, pm] as Stint)} total={total} periods={g.periods} labels />
+                <StintBars stints={p.stints.map(([a, b, pm]) => [a, b, pm] as Stint)} total={total} periods={g.periods} labels opens />
                 <span className="l5-min">{formatMin(p.stints.reduce((x, [s, e]) => x + e - s, 0))}</span>
               </div>
             );

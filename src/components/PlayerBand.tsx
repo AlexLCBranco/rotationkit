@@ -2,6 +2,7 @@
 // 4th-quarter line, and the heading band of the chart (which games, his games as squares, the First change boxes over
 // their own quarters, the column heads). On a computer the band stays under the bar while the games scroll.
 
+import { HINTS } from '../app/hints.ts';
 import type { ReactNode } from 'react';
 import { formatMin } from '../app/labels.ts';
 import { format, DEFAULT_Q4REST } from '../app/route.ts';
@@ -117,7 +118,7 @@ export function PlayerSquares({ c, player, team, only }: Common & { /** RK-55: o
       <span className="sq-row" data-testid="game-squares">
         {c.marks.map((m) => {
           const s = playerSquare(m, player, team);
-          return <button key={s.id} type="button" className={`sq sq-${s.look}`} title={s.text} aria-label={s.text} data-testid="game-square" data-look={s.look} data-id={s.id} disabled={!!only && !only.has(s.id)} onClick={() => goToRow(s.id)} />;
+          return <button key={s.id} type="button" className={`sq sq-${s.look}`} title={s.text} aria-label={s.text} data-testid="game-square" data-look={s.look} data-id={s.id} disabled={!!only && !only.has(s.id)} data-click={HINTS ? 'scroll to this game below' : undefined} onClick={() => goToRow(s.id)} />;
         })}
       </span>
       <span className="sq-legend" data-testid="squares-legend">

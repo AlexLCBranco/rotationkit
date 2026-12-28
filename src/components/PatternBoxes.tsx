@@ -1,6 +1,7 @@
 // RK-55 (private site): the First change boxes: per quarter what he really does in it, most common first, each line with
 // its games ("Starts, rests 7:00 to 3:30, finishes · 3 games"). Rule: domain/quarterPatterns.ts.
 
+import { HINTS } from '../app/hints.ts';
 import type { Selection } from '../domain/patterns.ts';
 import { gamesCount, MIN_GAMES, otherGames, otherText, quarterBoxes, samePick, type PatternKind, type PickedPattern, type QuarterBox } from '../domain/quarterPatterns.ts';
 
@@ -49,7 +50,7 @@ export function PatternLines({ box, picks }: { box: QuarterBox; picks?: LinePick
         const on = samePick(picks.picked, me);
         const does = on ? 'Show all games again' : `Show only ${l.n === 1 ? 'this game' : `these ${l.n} games`} in the list`;
         return (
-          <a {...common} key={l.kind} href={picks.href(on ? undefined : me)} aria-current={on || undefined} title={l.title ? `${l.title}\n${does}` : does}>
+          <a {...common} key={l.kind} href={picks.href(on ? undefined : me)} aria-current={on || undefined} data-click={HINTS ? on ? 'show all games again' : `show only ${l.n === 1 ? 'this game' : `these ${l.n} games`}` : undefined} title={l.title ? `${l.title}\n${does}` : does}>
             <Words line={l} />
           </a>
         );

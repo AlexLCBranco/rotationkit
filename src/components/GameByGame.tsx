@@ -2,6 +2,7 @@
 // game of his actual stints in the selection's last 5 games, newest on top, on the shared quarter axis (Q1–Q4).
 // A game he missed shows an empty strip with the reason. Clicking a strip opens that game.
 
+import { HINTS, OPEN_CHART } from '../app/hints.ts';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { formatMin, shortDate } from '../app/labels.ts';
 import { format, type Route } from '../app/route.ts';
@@ -40,6 +41,8 @@ interface Props {
   idx: AppearanceIndex;
   showRare: boolean;
   onToggleRare: () => void;
+  /** RK-56: what a click on this player's row does; none = nothing. */
+  rowClick?: ((id: number) => string) | undefined;
   nav: (r: Route) => void;
   /** RK-21: the player's game squares and his "out last N" / "back N" tag. */
   squares: (id: number, perLine: number) => React.ReactNode;
@@ -48,7 +51,7 @@ interface Props {
   nameW: number;
 }
 
-export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, nav, squares, badge, nameW }: Props) {
+export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, rowClick, nav, squares, badge, nameW }: Props) {
   const phone = usePhone();
   const [boxRef, boxW] = useWidth<HTMLDivElement>();
   // RK-28: on a computer the name column is as wide as the page's longest name (`nameW`).
@@ -77,7 +80,7 @@ export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, nav, s
     const strips = playerStrips(games, sel.team, p.id, idx);
     return (
       <div className={`gbg-player${rarelyUsed ? ' rare' : ''}`} key={p.id} data-testid="player-row" data-player={p.id} data-rare={rarelyUsed}>
-        <div className="gc-row gbg-head">
+        <div className="gc-row gbg-head" data-click={rowClick?.(p.id)}>
           <div className="gc-left gc-sticky">
             <Headshot id={p.id} name={p.name} />
             <span className="gc-namebox">
@@ -102,6 +105,7 @@ export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, nav, s
             className={`gc-row gbg-game clickable${s.played ? '' : ' gbg-off'}`}
             onClick={() => nav(gameRoute(s.game.id))}
             title={`${shortDate(s.game.date)} ${s.home ? 'vs' : '@'} ${s.opp} — open the game`}
+            data-click={HINTS ? OPEN_CHART : undefined}
             data-testid="gbg-strip"
             data-game={s.game.id}
             data-played={s.played}

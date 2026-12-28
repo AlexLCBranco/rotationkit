@@ -1,6 +1,7 @@
 // Browser-side loading of committed JSON (served at /data). Everything is memoized per session.
 
 import { BASE, IN_KIT } from './kit.ts';
+import { IS_PRIVATE } from './site.ts';
 import type { Game, GameIndexEntry, ScheduleEntry } from '../domain/types.ts';
 import { appearancesFromFile, buildAppearances, type AppearanceIndex } from '../domain/availability.ts';
 
@@ -31,7 +32,7 @@ function get<T>(path: string): Promise<T> {
       fetch(`${BASE}/data/${path}`, { cache }).then((r) => {
         if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
         return r.json();
-      }),
+      }).then((v: unknown) => (IS_PRIVATE && !IN_KIT && read.push(v), v)),
     );
     // RK-48: a widget drawn again later tries a failed file again
     if (IN_KIT) memo.get(path)!.catch(() => memo.delete(path));
@@ -75,4 +76,23 @@ export async function loadTeamGames(season: string, team: string): Promise<Game[
 export async function appearanceIndex(season: string, games: Game[]): Promise<AppearanceIndex> {
   if (games.every((g) => g.inactive)) return buildAppearances(games);
   return loadSeasonAppearances(season);
+}
+
+// RK-56 (private site): full names for the hint box ("go to Bam Adebayo's page"), from the files already read; nothing
+// is loaded for it, and nothing is looked through before the first hint asks.
+const read: unknown[] = [];
+const names = new Map<number, string>();
+type Named = { id?: unknown; name?: unknown };
+export function nameOf(id: number): string | undefined {
+  for (const v of read.splice(0))
+    for (const x of Array.isArray(v) ? (v as unknown[]) : [v]) {
+      if (Array.isArray(x)) {
+        if (typeof x[0] === 'number' && typeof x[1] === 'string') names.set(x[0], x[1]); // the players' index
+        continue;
+      }
+      const { players, inactive } = x as { players?: Named[]; inactive?: Named[] };
+      for (const p of [x as Named, ...(Array.isArray(players) ? players : []), ...(Array.isArray(inactive) ? inactive : [])])
+        if (typeof p?.id === 'number' && typeof p.name === 'string') names.set(p.id, p.name);
+    }
+  return names.get(id);
 }

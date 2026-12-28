@@ -1,5 +1,6 @@
 // Panels around the game chart: lineup cursor readout, lineup list, minutes & fouls by quarter.
 
+import { HINTS, sortClick } from '../app/hints.ts';
 import { useMemo, useState } from 'react';
 import { formatMin, signed, USG_TITLE } from '../app/labels.ts';
 import { formatUsg, gameUsage } from '../domain/usage.ts';
@@ -53,7 +54,7 @@ export function CursorPanel({
         </strong>
         <span className="muted">{cursor.pinned ? ' · pinned' : ''}</span>
         {onClose && (
-          <button className="link cursor-close" onClick={onClose}>
+          <button className="link cursor-close" onClick={onClose} data-click={HINTS ? 'close this and let the line go' : undefined}>
             Close
           </button>
         )}
@@ -97,7 +98,7 @@ export function LineupList({ g, team, segs, names, onPick }: { g: Game; team: st
           </thead>
           <tbody>
             {segs.map((s) => (
-              <tr key={s.start} className="clickable" onClick={() => onPick(s.start)} data-testid="lineup-row">
+              <tr key={s.start} className="clickable" onClick={() => onPick(s.start)} data-click={HINTS ? 'show this moment on the chart' : undefined} data-testid="lineup-row">
                 <td>{clockLabel(s.start, true)}</td>
                 <td>{clockLabel(s.end)}</td>
                 <td className="num">{formatMin(s.end - s.start)}</td>
@@ -147,9 +148,10 @@ export function QuarterTable({ g, team }: { g: Game; team: string }) {
     const [x, y] = [value(a, sort.key), value(b, sort.key)];
     return (typeof x === 'string' ? x.localeCompare(String(y)) : x - (y as number)) * sort.dir || b.min - a.min;
   });
+  const sortWords = (key: SortKey, words: string) => (sort.key === key ? 'turn the order around' : words);
   const th = (key: SortKey, label: string, cls = 'num', title?: string) => (
     <th className={`${cls} sortable`} title={title} aria-sort={sort.key === key ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
-      <button onClick={() => setSort({ key, dir: sort.key === key ? ((-sort.dir) as 1 | -1) : key === 'name' ? 1 : -1 })}>{label}</button>
+      <button onClick={() => setSort({ key, dir: sort.key === key ? ((-sort.dir) as 1 | -1) : key === 'name' ? 1 : -1 })} data-click={HINTS ? sortWords(key, sortClick(label)) : undefined}>{label}</button>
       {key === 'usg' && <HelpLink section="usg" />}
     </th>
   );
@@ -174,13 +176,13 @@ export function QuarterTable({ g, team }: { g: Game; team: string }) {
             {th('usg', 'USG%', 'num', USG_TITLE)}
             {periods.flatMap((q) => [
               <th key={`m${q}`} className="num sortable qgroup-start" aria-sort={sort.key === `qmin:${q}` ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
-                <button onClick={() => setSort({ key: `qmin:${q}`, dir: sort.key === `qmin:${q}` ? ((-sort.dir) as 1 | -1) : -1 })}>MIN</button>
+                <button onClick={() => setSort({ key: `qmin:${q}`, dir: sort.key === `qmin:${q}` ? ((-sort.dir) as 1 | -1) : -1 })} data-click={HINTS ? sortWords(`qmin:${q}`, `sort by minutes in ${periodName(q)}`) : undefined}>MIN</button>
               </th>,
               <th key={`f${q}`} className="num sortable" aria-sort={sort.key === `qpf:${q}` ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
-                <button onClick={() => setSort({ key: `qpf:${q}`, dir: sort.key === `qpf:${q}` ? ((-sort.dir) as 1 | -1) : -1 })}>PF</button>
+                <button onClick={() => setSort({ key: `qpf:${q}`, dir: sort.key === `qpf:${q}` ? ((-sort.dir) as 1 | -1) : -1 })} data-click={HINTS ? sortWords(`qpf:${q}`, `sort by fouls in ${periodName(q)}`) : undefined}>PF</button>
               </th>,
               <th key={`c${q}`} className="num sortable" title="Cumulative fouls" aria-sort={sort.key === `qcum:${q}` ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
-                <button onClick={() => setSort({ key: `qcum:${q}`, dir: sort.key === `qcum:${q}` ? ((-sort.dir) as 1 | -1) : -1 })}>Σ</button>
+                <button onClick={() => setSort({ key: `qcum:${q}`, dir: sort.key === `qcum:${q}` ? ((-sort.dir) as 1 | -1) : -1 })} data-click={HINTS ? sortWords(`qcum:${q}`, `sort by fouls up to the end of ${periodName(q)}`) : undefined}>Σ</button>
               </th>,
             ])}
             {th('pf', 'PF')}

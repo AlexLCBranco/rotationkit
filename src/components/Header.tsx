@@ -3,6 +3,7 @@
 // its siblings), "Go anywhere" (Ctrl+K) on the right, and under them the four places. It never changes height and
 // never hides on scroll; the page rows under it scroll away.
 
+import { HINTS } from '../app/hints.ts';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { loadIndex, loadPlayers } from '../app/data.ts';
 import { useAsync } from '../app/hooks.ts';
@@ -83,7 +84,8 @@ function CrumbPart({ c, last, hidden, nav }: { c: Crumb; last: boolean; hidden: 
         className={`rk-crumb-btn${last ? ' last' : ''}`}
         aria-haspopup={c.items.length ? 'menu' : undefined}
         aria-expanded={c.items.length ? open : undefined}
-        title={c.items.length ? `${c.label}: jump to another` : c.label}
+        title={c.items.length && !HINTS ? `${c.label}: jump to another` : c.label}
+        data-click={HINTS ? `${open ? 'close' : 'open'} the list to pick another` : undefined}
         disabled={!c.items.length}
         onClick={() => setOpen((o) => !o)}
         data-testid="crumb-btn"
@@ -99,6 +101,7 @@ function CrumbPart({ c, last, hidden, nav }: { c: Crumb; last: boolean; hidden: 
               role="menuitem"
               className={`rk-crumb-item${it.on ? ' on' : ''}`}
               aria-current={it.on || undefined}
+              data-click={HINTS ? it.on ? 'stay here' : `go to “${it.label}”` : undefined}
               ref={it.on ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined}
               onClick={() => {
                 setOpen(false);
@@ -191,15 +194,15 @@ export function Header({ route, seasons, season, rememberedTeam, nav }: { route:
   return (
     <header className="rk-header" data-testid="header">
       <div className="rk-head-row">
-        <a className="brand" href="/" title={`${SITE_NAME}: Home`}>
+        <a className="brand" href="/" title={HINTS ? undefined : `${SITE_NAME}: Home`}>
           <img className="brand-logo" src="/favicon.svg" alt="" width={22} height={22} />
           <span className="brand-text">{SITE_NAME}</span>
         </a>
         <span className="rk-hist" role="group" aria-label="Page history" data-testid="page-history">
-          <button type="button" className="rk-hist-btn" disabled={h.i === 0} title={h.i === 0 ? 'Nothing to go back to' : 'Back to the previous page'} aria-label="Back" onClick={() => history.back()} data-testid="hist-back">
+          <button type="button" className="rk-hist-btn" disabled={h.i === 0} title={h.i === 0 ? 'Nothing to go back to' : 'Back to the previous page'} aria-label="Back" data-click={HINTS ? 'go back to the previous page' : undefined} onClick={() => history.back()} data-testid="hist-back">
             ←
           </button>
-          <button type="button" className="rk-hist-btn" disabled={h.i >= h.stack.length - 1} title={h.i >= h.stack.length - 1 ? 'Nothing to go forward to' : 'Forward to the next page'} aria-label="Forward" onClick={() => history.forward()} data-testid="hist-forward">
+          <button type="button" className="rk-hist-btn" disabled={h.i >= h.stack.length - 1} title={h.i >= h.stack.length - 1 ? 'Nothing to go forward to' : 'Forward to the next page'} aria-label="Forward" data-click={HINTS ? 'go forward to the next page' : undefined} onClick={() => history.forward()} data-testid="hist-forward">
             →
           </button>
         </span>
@@ -220,6 +223,7 @@ export function Header({ route, seasons, season, rememberedTeam, nav }: { route:
             className={`rk-where-tab${w === where ? ' on' : ''}`}
             aria-current={w === where ? 'page' : undefined}
             title={tip}
+            data-click={HINTS ? format(whereRoute(w, c)) === format(route) ? '' : `go to ${label}` : undefined}
             onClick={() => {
               const to = whereRoute(w, c);
               if (format(to) !== format(route)) nav(to);

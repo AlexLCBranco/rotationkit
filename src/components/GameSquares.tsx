@@ -2,6 +2,7 @@
 // crossed = out, faint dash = not with the team then. Hover (mouse) or tap (touch) shows date, opponent and what
 // happened; a mouse click opens the game, on touch a second tap on the same square does.
 
+import { HINTS, OPEN_CHART } from '../app/hints.ts';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTapOutside } from '../app/phone.ts';
@@ -70,6 +71,7 @@ export function GameSquares({ marks, team, season, filters, nav, perLine }: Prop
           role="link"
           tabIndex={0}
           title={markTitle(m)}
+          data-click={HINTS ? OPEN_CHART : undefined}
           data-testid="game-square"
           data-status={m.status}
           data-game={m.game.id}

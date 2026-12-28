@@ -1,6 +1,7 @@
 // RK-50 (private site only): Leaders on one night. One row per player per game of a day: that game's numbers for the
 // part picked, and beside the ranked one his usual number of the season (domain/leaders.ts, nightLeaders).
 
+import { HINTS } from '../app/hints.ts';
 import { Fragment, useMemo, useState } from 'react';
 import { loadIndex, loadQuarters, loadSchedule } from '../app/data.ts';
 import { useAsync } from '../app/hooks.ts';
@@ -117,7 +118,7 @@ export function LeadersNight({ night, season, q, filters, onSort }: { night: Nig
         <div className="ln-board" data-testid="night-board">
           {phone ? <PhoneTable key={`${date}`} rows={list} {...props} /> : <TwoColumns rows={list} table={(part) => <NightTable rows={part} {...props} />} />}
           {rows.length > TOP_ROWS && (
-            <button className="link ln-more" onClick={() => setShowAll(!showAll)} data-testid="night-show-all">
+            <button className="link ln-more" onClick={() => setShowAll(!showAll)} data-click={HINTS ? showAll ? `show only the top ${TOP_ROWS}` : 'show every player' : undefined} data-testid="night-show-all">
               {showAll ? `Show top ${TOP_ROWS}` : `Show all (${rows.length})`}
             </button>
           )}
@@ -228,7 +229,7 @@ function PhoneTable({ rows, sort, gameLink }: TableProps) {
             const on = open === key;
             return (
               <Fragment key={key}>
-                <tr className="ln-row" {...rowData(r)} aria-expanded={on} onClick={() => setOpen(on ? null : key)}>
+                <tr className="ln-row" {...rowData(r)} aria-expanded={on} onClick={() => setOpen(on ? null : key)} data-click={HINTS ? `${on ? 'hide' : 'show'} his other numbers` : undefined}>
                   <td className="num muted">{r.rank}</td>
                   <td>
                     <span className="ld-player">

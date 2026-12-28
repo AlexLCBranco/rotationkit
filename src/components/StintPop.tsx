@@ -1,10 +1,11 @@
 // RK-54 (private site): a bar's details in a small pop-up right over it, only while it is pointed at (or after a tap,
 // until a tap elsewhere). It never moves the rows.
 
+import { ClickLine } from './Hints.tsx';
 import { useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
-export function StintPop({ over, text }: { over: Element; text: string }) {
+export function StintPop({ over, text, click = null }: { over: Element; text: string; /** RK-56: what a click on the bar does. */ click?: string | null }) {
   const box = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const b = box.current;
@@ -18,6 +19,7 @@ export function StintPop({ over, text }: { over: Element; text: string }) {
   return createPortal(
     <div ref={box} className="stint-pop" role="status" data-testid="readout">
       {text}
+      {click && <ClickLine does={click} />}
     </div>,
     document.body,
   );

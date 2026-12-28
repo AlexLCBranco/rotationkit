@@ -3,6 +3,9 @@
 // as the Games chart (layoutRow with `from` = start of Q4). Hover: one line across both teams + both lineups at that
 // moment (cursorInfo, the lineup cursor's logic); click pins it.
 
+import { ClickLine } from './Hints.tsx';
+import { usePhone } from '../app/phone.ts';
+import { HINTS, OWN_POP } from '../app/hints.ts';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { formatMin } from '../app/labels.ts';
 import { teamName } from '../app/teams.ts';
@@ -138,7 +141,7 @@ export function Q4View({ g, trouble, setTrouble, first = null }: { g: Game; trou
             <div className="q4-left">
               <MarginLabel g={g} />
             </div>
-            <div className="q4-track" style={{ width: W }}>
+            <div className="q4-track" {...OWN_POP} style={{ width: W }}>
               <MarginSvg g={g} from={Q4_START} width={W} height={Q4_MARGIN_STRIP_PX} />
             </div>
           </div>
@@ -155,7 +158,7 @@ export function Q4View({ g, trouble, setTrouble, first = null }: { g: Game; trou
                 Q4 PF
               </span>
             </div>
-            <div className="q4-track" style={{ width: W }}>
+            <div className="q4-track" {...OWN_POP} style={{ width: W }}>
               {Array.from({ length: g.periods - 3 }, (_, i) => i + 4).map((q) => (
                 <span key={q} className="gc-qname" style={{ left: x(periodStart(q)), width: (periodEnd(q) - periodStart(q)) * k }}>
                   {periodName(q)}
@@ -214,6 +217,7 @@ export function Q4View({ g, trouble, setTrouble, first = null }: { g: Game; trou
                 setFocus(null);
                 if (!cursor?.pinned) setCursor(null);
               }}
+              {...(!HINTS ? {} : cursor?.pinned ? { 'data-click': 'keep this moment on the chart' } : OWN_POP)}
               onClick={(e) => setCursor({ t: x.t, pinned: true, y: e.clientY })}
             >
               {x.text}{' '}
@@ -276,7 +280,7 @@ function Row({
           {r.foulsIn || '—'}
         </span>
       </div>
-      <div className="q4-track" style={{ width: W, height: h }}>
+      <div className="q4-track" {...OWN_POP} style={{ width: W, height: h }}>
         <i className="gc-band" style={{ top: y.bar, height: geo.bar }} />
         {ticks.map((t) =>
           t.t === periodStart(t.period) ? (
@@ -322,6 +326,7 @@ function Row({
 /** Both 5-man lineups at the cursor moment, beside the line, kept inside the window. */
 function LineupCard({ g, t, pinned, lineX, y, names, onClose }: { g: Game; t: number; pinned: boolean; lineX: number; y: number; names: Map<number, string>; onClose: () => void }) {
   const c = cursorInfo(g, t);
+  const phone = usePhone();
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -352,7 +357,7 @@ function LineupCard({ g, t, pinned, lineX, y, names, onClose }: { g: Game; t: nu
         {pinned && (
           <>
             <span className="muted"> · pinned </span>
-            <button className="link q4-unpin" onClick={onClose}>
+            <button className="link q4-unpin" onClick={onClose} data-click={HINTS ? 'close this and let the line go' : undefined}>
               Close
             </button>
           </>
@@ -373,6 +378,7 @@ function LineupCard({ g, t, pinned, lineX, y, names, onClose }: { g: Game; t: nu
           ))}
         </div>
       ))}
+      {HINTS && !phone && <ClickLine does={pinned ? 'let the line go' : 'keep the line here'} />}
     </div>
   );
 }

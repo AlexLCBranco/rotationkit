@@ -1,3 +1,4 @@
+import { HINTS } from '../app/hints.ts';
 import { useState } from 'react';
 import type { Filters as F, Venue, Window } from '../domain/patterns.ts';
 import { Switch } from './PageRows.tsx';
@@ -49,7 +50,7 @@ export function Filters(props: Props) {
   if (!phone) return <FilterChips {...props} />;
   return (
     <div className="filters-fold" data-testid="filter-fold">
-      <button type="button" className="filter-line" aria-expanded={open} onClick={() => setOpen(!open)} data-testid="filter-line">
+      <button type="button" className="filter-line" aria-expanded={open} onClick={() => setOpen(!open)} data-click={HINTS ? open ? 'fold these choices away' : 'change which games count' : undefined} data-testid="filter-line">
         <span className="filter-words" data-testid="filter-words">
           {props.show && `Only the ${PARTS[props.show].words} · `}
           {filterWords(props.filters, props.teammates)}

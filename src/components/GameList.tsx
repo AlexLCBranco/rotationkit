@@ -2,6 +2,7 @@
 // team in the season, newest at top (RK-18), the next scheduled games dimmed above it. Click a row → that game;
 // ↑ / ↓ while the list is focused → the row above / below.
 
+import { HINTS, linkClick, OPEN_CHART } from '../app/hints.ts';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { remember } from '../app/hooks.ts';
 import { teamName } from '../app/teams.ts';
@@ -287,7 +288,7 @@ export function GameList({ games, upcoming = [], missing = NONE, selected, onSel
             onChange={(e) => setQ(e.target.value)}
           />
           {!phone && width < max && (
-            <button className="gl-collapse" onClick={() => setSaved(max)} title="Default width" aria-label="Restore the default width" data-testid="list-reset">
+            <button className="gl-collapse" onClick={() => setSaved(max)} title="Default width" data-click={HINTS ? 'give the list its usual width back' : undefined} aria-label="Restore the default width" data-testid="list-reset">
               ↔
             </button>
           )}
@@ -331,6 +332,7 @@ export function GameList({ games, upcoming = [], missing = NONE, selected, onSel
                   (g.opp && matchupHref ? `. Click for the matchup: ${g.team} vs ${g.opp}, last 10 games.` : '')
                 }
                 onClick={() => g.opp && matchupHref && navigate(matchupHref(g.opp))}
+                data-click={HINTS && g.opp && matchupHref ? linkClick(matchupHref(g.opp)) : undefined}
                 data-testid="upcoming-row"
                 data-id={g.id}
                 data-opp={g.opp}
@@ -399,6 +401,7 @@ export function GameList({ games, upcoming = [], missing = NONE, selected, onSel
                   className={rowClass(g).trim() || undefined}
                   aria-selected={g.id === selected}
                   onClick={() => onSelect(g.id)}
+                  data-click={HINTS ? OPEN_CHART : undefined}
                   data-testid="list-row"
                   data-id={g.id}
                   data-opp={g.opp}

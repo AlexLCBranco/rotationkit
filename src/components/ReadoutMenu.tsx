@@ -1,6 +1,7 @@
 // ⚙ Settings (RK-24; was "⚙ Readout"): the chart's switches in one button. Game page: foul-trouble colors, Usual,
 // Compact and what the hover readout shows; player page: points on the bars. Every choice is remembered as before.
 
+import { HINTS } from '../app/hints.ts';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ReadoutSettings } from '../app/readoutSettings.ts';
 import { useTapOutside } from '../app/phone.ts';
@@ -25,7 +26,7 @@ export function SettingsMenu({ value, onChange, barsOnly = false, toggles }: { v
   }, [open]);
   return (
     <div className="rd-menu" ref={box}>
-      <button className="rd-gear" aria-expanded={open} onClick={() => setOpen(!open)} title="Chart settings: colors, rows and what the readout shows" data-testid="readout-settings">
+      <button className="rd-gear" aria-expanded={open} onClick={() => setOpen(!open)} title="Chart settings: colors, rows and what the readout shows" data-click={HINTS ? `${open ? 'close' : 'open'} the settings` : undefined} data-testid="readout-settings">
         ⚙ Settings
       </button>
       {open && (

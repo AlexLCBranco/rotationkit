@@ -1,3 +1,5 @@
+import { ClickLine } from './Hints.tsx';
+import { HINTS } from '../app/hints.ts';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { NAME_COL_MIN, nameColWidth } from '../app/nameWidth.ts';
 import { appearanceIndex, loadSchedule, loadTeamGames } from '../app/data.ts';
@@ -254,6 +256,8 @@ function TeamBlock({
         },
       }
     : {};
+  // RK-56: what a click on a player's row does
+  const rowClick = HINTS && sideW ? (id: number) => (pinned === id ? 'let him go' : 'keep his last games on the right') : undefined;
   const picked = pinned ?? pointed;
   const pickedName = picked !== null ? (computed?.tp.players.find((p) => p.id === picked)?.name ?? null) : null;
 
@@ -264,7 +268,7 @@ function TeamBlock({
 
   const rareHeat = computed ? computed.tp.players.filter((p) => isRarelyUsed(p.gamesPlayed, computed.tp.games)) : [];
   const heatRow = (p: PlayerPattern, rare: boolean) => (
-    <div className={`tp-row${rare ? ' rare' : ''}`} key={p.id} data-testid="player-row" data-player={p.id} data-rare={rare}>
+    <div className={`tp-row${rare ? ' rare' : ''}`} key={p.id} data-testid="player-row" data-player={p.id} data-rare={rare} data-click={rowClick?.(p.id)}>
       <span className="tp-player">
         <Headshot id={p.id} name={p.name} />
         <span className="gc-namebox">
@@ -377,6 +381,7 @@ function TeamBlock({
               names={computed.names}
               idx={data.status === 'ok' ? data.value.idx : new Map()}
               showRare={showRare}
+              rowClick={rowClick}
               onToggleRare={() => setShowRare(!showRare)}
               nav={nav}
               squares={squares}
@@ -389,6 +394,7 @@ function TeamBlock({
               tp={computed.tp}
               names={computed.names}
               showRare={showRare}
+              rowClick={rowClick}
               onToggleRare={() => setShowRare(!showRare)}
               squares={squares}
               badge={badge}
@@ -419,6 +425,7 @@ function TeamBlock({
                       ? `on court in ${hp.onAtMid[hover.bucket]} of ${hp.eligibleAtMid[hover.bucket]} games${hp.onCourt[hover.bucket] != null ? ` (${Math.round(hp.onCourt[hover.bucket]! * 100)}% of the time)` : ''}`
                       : 'only garbage time here (excluded)'}
                     {computed.tp.blowoutAtMid[hover.bucket]! > 0 ? ` · ${computed.tp.blowoutAtMid[hover.bucket]} garbage-time game(s) excluded` : ''}
+                    {rowClick && <ClickLine does={rowClick(hp.id)} />}
                   </div>
                 )}
               </div>

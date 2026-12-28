@@ -1,3 +1,4 @@
+import { HINTS, OPEN_CHART } from '../app/hints.ts';
 import { useEffect, useMemo, useState } from 'react';
 import { loadSeasonAppearances } from '../app/data.ts';
 import { rememberPlayer } from '../app/recent.ts';
@@ -314,7 +315,7 @@ function GameLog({ sel, player, team, opp, onOpen }: { sel: Selection; player: n
           {rows.map((r) => {
             const home = r.g.home.tri === team;
             return (
-              <tr key={r.g.id} className="clickable" onClick={() => onOpen(r.g.id)} data-testid="game-log-row">
+              <tr key={r.g.id} className="clickable" data-click={HINTS ? OPEN_CHART : undefined} onClick={() => onOpen(r.g.id)} data-testid="game-log-row">
                 <td>{shortDate(r.g.date)}</td>
                 <td>{opp(home ? r.g.away.tri : r.g.home.tri)}</td>
                 <td>{home ? 'H' : 'A'}</td>

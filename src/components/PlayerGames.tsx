@@ -1,6 +1,7 @@
 // A player's games as rotation bars: what they are drawn from, his name line, and the rows with the readout above them
 // (PlayerView.tsx). The whiteboard's widgets (RK-49, src/rotakit/blocks.tsx) draw the same selection and rows their own way.
 
+import { HINTS, OPEN_CHART } from '../app/hints.ts';
 import { useState, type ReactNode } from 'react';
 import { appearanceIndex, loadSchedule, loadSeasonAppearances, loadTeamGames } from '../app/data.ts';
 import { dnpLabel, type DnpLabel } from '../app/dnp.ts';
@@ -115,7 +116,7 @@ export function PlayerHead({ player, name, tag, team, season, teams }: { player:
           {name ?? '…'} <MissedBadge tag={tag} />
         </h1>
         <div className="pl-team-line">
-          <TeamLink team={team} className="pl-team" title={`${teamName(team)} averages`}>
+          <TeamLink team={team} className="pl-team" {...(HINTS ? {} : { title: `${teamName(team)} averages` })}>
             <TeamLogo teamId={TEAM_BY_TRI.get(team)?.id ?? 0} tri={team} />
             <span data-testid="player-team-name">{teamName(team)}</span>
           </TeamLink>
@@ -123,7 +124,7 @@ export function PlayerHead({ player, name, tag, team, season, teams }: { player:
             <span className="team-switch" data-testid="team-switch" aria-label="His teams this season">
               <span className="muted">Teams this season:</span>
               {teams.map((t) => (
-                <a key={t} href={playerHref(links, { id: player, team: t, season })} aria-current={t === team ? 'page' : undefined} data-testid="team-switch-option" data-team={t}>
+                <a key={t} href={playerHref(links, { id: player, team: t, season })} aria-current={t === team ? 'page' : undefined} data-click={HINTS ? `see his games for the ${teamName(t)}` : undefined} data-testid="team-switch-option" data-team={t}>
                   {t}
                 </a>
               ))}
@@ -149,7 +150,7 @@ export function PlayerGames({ c, player, data, team, season, filters, nav, barPo
   const only = pattern ? pickedGames(c.boxes, pattern) : null;
   const picks = { picked: pattern, href: (p: PickedPattern | undefined) => format({ view: 'player', team, player, season, filters, show, pattern: p }) };
   const chip = pattern && (
-    <a className="qp-chip" href={picks.href(undefined)} title="Show all games again" data-testid="pattern-chip" data-capture-exclude="true">
+    <a className="qp-chip" href={picks.href(undefined)} title="Show all games again" data-click={HINTS ? 'show all games again' : undefined} data-testid="pattern-chip" data-capture-exclude="true">
       {pickedName(pattern)} <span aria-hidden>×</span>
     </a>
   );
@@ -163,7 +164,7 @@ export function PlayerGames({ c, player, data, team, season, filters, nav, barPo
     <>
       {IS_PRIVATE ? (
         <>
-          {hover?.bar && <StintPop over={hover.bar} text={describeStint(hover.stint, hover.pts)} />}
+          {hover?.bar && <StintPop over={hover.bar} text={describeStint(hover.stint, hover.pts)} click={HINTS && !phone ? OPEN_CHART : null} />}
           {phone && (
             <>
               {summary}
@@ -217,6 +218,7 @@ export function PlayerGames({ c, player, data, team, season, filters, nav, barPo
               key={r.gameId}
               data-testid="game-row"
               data-game={r.gameId}
+              data-click={HINTS ? OPEN_CHART : undefined}
               onClick={() => nav({ view: 'game', game: r.gameId, team, season, filters: filters })}
             >
               <span className="name pv-game">
@@ -260,6 +262,7 @@ export function PlayerGames({ c, player, data, team, season, filters, nav, barPo
                     {...(part ? { from: part.from, closing: satTheRest(byId.get(r.gameId)!, team, r.stints) } : {})}
                     periods={part ? REG_PERIODS : c.periods}
                     labels
+                    opens
                     big={IS_PRIVATE && !phone}
                     pts={stintPtsOf(byId.get(r.gameId), r, show)}
                     barPoints={barPoints}
@@ -357,7 +360,7 @@ function NoDataRow({ e, tags, team, opp }: { e: ScheduleEntry; tags: ScheduleTag
 function OutRow({ m, tags, team, season, filters, nav, opp }: { m: GameMark; tags: ScheduleTags | undefined; team: string; season: string; filters: F; nav: (r: Route) => void; opp: (tri: string) => React.ReactNode }) {
   const to: Route = { view: 'game', game: m.game.id, team, season, filters };
   return (
-    <div className="row clickable out-row" data-testid="out-row" data-game={m.game.id} onClick={() => nav(to)}>
+    <div className="row clickable out-row" data-testid="out-row" data-game={m.game.id} data-click={HINTS ? OPEN_CHART : undefined} onClick={() => nav(to)}>
       <span className="name">
         <span className="pv-when">
           <a className="link" {...PAGE_LINK} href={format(to)} onClick={(e) => e.stopPropagation()}>

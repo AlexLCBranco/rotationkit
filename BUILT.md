@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-27
+- RK-56 — Pointing at anything clickable says where the click goes (v0.37.0)
+  On your own copy, a small message shows while you point at a link, bar, square, name or button, and its last line says what a click does, like "Click: open this game's rotation chart"; a click on a bar on a player's page now opens that game.
 - Averages: every row of "Minutes & fouls" stays two lines high, also with wider letters (v0.36.1)
   On your own copy, the First change boxes in the table get all the room that is left, so their words do not take a third line.
 - RK-55 — First change boxes say his real patterns, each with its count (v0.36.0)

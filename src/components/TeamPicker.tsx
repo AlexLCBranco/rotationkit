@@ -4,6 +4,7 @@
 // phone: it fills the screen, one conference under the other. `TeamPanel` is the panel alone (RK-20's start page
 // reuses it, drawn open).
 
+import { HINTS } from '../app/hints.ts';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { DIVISIONS, PICKER_ORDER, TEAM_BY_TRI, fullName, type Conference, type Team } from '../data/teams.ts';
 import { teamName } from '../app/teams.ts';
@@ -98,7 +99,7 @@ export function TeamPanel({
           spellCheck={false}
         />
         {onClose && (
-          <button type="button" className="tpk-close" onClick={onClose} data-testid={`${testId}-close`} aria-label="Close">
+          <button type="button" className="tpk-close" onClick={onClose} data-testid={`${testId}-close`} data-click={HINTS ? 'close this list' : undefined} aria-label="Close">
             ✕
           </button>
         )}
@@ -131,6 +132,7 @@ export function TeamPanel({
                         disabled={t.tricode === skip}
                         title={t.tricode === skip ? 'Already the team above' : inline ? fullName(t) : undefined}
                         data-value={t.tricode}
+                        data-click={HINTS ? inline ? `open the newest ${fullName(t)} game` : `${on ? 'keep' : 'pick'} the ${fullName(t)}` : undefined}
                         onClick={() => onPick(t.tricode)}
                       >
                         <TeamLogo teamId={t.id} tri={t.tricode} />
@@ -205,7 +207,8 @@ export function TeamPicker({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`${label}: ${text}. Change`}
-        title={`${label}: pick another team`}
+        data-click={HINTS ? `${open ? 'close' : 'open'} the list of teams` : undefined}
+        title={HINTS ? undefined : `${label}: pick another team`}
         data-testid={`${testId}-button`}
         onClick={() => setOpen((o) => !o)}
       >

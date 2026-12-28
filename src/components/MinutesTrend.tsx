@@ -1,5 +1,6 @@
 // Minutes per game over the selection: line through games played, dashed average, DNP and garbage-time marks.
 
+import { OWN_POP } from '../app/hints.ts';
 import { useState } from 'react';
 import { formatMin, reasonText, shortDate } from '../app/labels.ts';
 import type { TrendPoint } from '../domain/patterns.ts';
@@ -24,7 +25,8 @@ export function MinutesTrend({ points, avg }: { points: TrendPoint[]; avg: numbe
         <strong>Minutes per game</strong>
         {/* RK-39: the averages line sits under the game list (PlayerView); the dashed line is the same minutes average */}
       </figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Minutes per game">
+      {/* (its own readout line below says a point's words) */}
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Minutes per game" {...OWN_POP}>
         {[0, 12, 24, 36, 48].map((m) => (
           <g key={m}>
             <line x1={PAD.l} x2={W - PAD.r} y1={y(m * 60)} y2={y(m * 60)} className="trend-grid" />

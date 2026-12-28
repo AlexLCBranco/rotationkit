@@ -4,6 +4,7 @@
 // selected season's first. ↑/↓ move, Enter opens, Esc closes; the mouse works too. Empty: the last 5 players opened.
 // A player → his page for that season (most recent team), current filters kept.
 
+import { HINTS } from '../app/hints.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadPlayers } from '../app/data.ts';
 import { useAsync } from '../app/hooks.ts';
@@ -171,6 +172,7 @@ export function GoAnywhere({ entries, nav }: { entries: GoEntry[]; nav: (r: Rout
         }}
         aria-label="Go anywhere (Ctrl+K)"
         title="Go anywhere: a player, a team, a place (Ctrl+K or /)"
+        data-click={HINTS ? 'open the search' : undefined}
         data-testid="go-anywhere"
       >
         <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">

@@ -3,6 +3,8 @@
 // inside (same layout rules as the game chart). Bright green = on court in 75%+ of games, darker = 50–75%.
 // Hover/tap anywhere on a row: "on court in 7 of 10 games" at that moment.
 
+import { ClickLine } from './Hints.tsx';
+import { HINTS, OWN_POP } from '../app/hints.ts';
 import { usePhone } from '../app/phone.ts';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { formatMin } from '../app/labels.ts';
@@ -40,6 +42,8 @@ interface Props {
   names: Map<number, string>;
   showRare: boolean;
   onToggleRare: () => void;
+  /** RK-56: what a click on this player's row does; none = nothing. */
+  rowClick?: ((id: number) => string) | undefined;
   /** RK-21: the player's game squares (right column) and his "out last N" / "back N" tag (under the name). */
   squares: (id: number, perLine: number) => React.ReactNode;
   badge: (id: number) => React.ReactNode;
@@ -47,7 +51,7 @@ interface Props {
   nameW: number;
 }
 
-export function PatternChart({ sel, tp, names, showRare, onToggleRare, squares, badge, nameW }: Props) {
+export function PatternChart({ sel, tp, names, showRare, onToggleRare, rowClick, squares, badge, nameW }: Props) {
   const phone = usePhone();
   // RK-28: on a computer the name column is as wide as the page's longest name (`nameW`).
   const left = phone ? COLS.phone.left : nameW;
@@ -58,7 +62,7 @@ export function PatternChart({ sel, tp, names, showRare, onToggleRare, squares, 
   const k = W / REGULATION_LEN;
   const ticks = useMemo(() => axisTicks(4), []);
   const contentRef = useRef<HTMLDivElement>(null);
-  const [tip, setTip] = useState<{ x: number; y: number; text: string } | null>(null);
+  const [tip, setTip] = useState<{ x: number; y: number; text: string; id: number } | null>(null);
 
   // Per player: his games (on-court intervals, excluded garbage time) for exact "X of Y games" at any moment.
   const perPlayer = useMemo(() => {
@@ -117,14 +121,14 @@ export function PatternChart({ sel, tp, names, showRare, onToggleRare, squares, 
           ? ` · typical stretch ${clockLabel(bar.start, true)} → ${clockLabel(bar.end)} (${formatMin(bar.end - bar.start)}, ${Math.round(bar.share * 100)}% of games)`
           : '')
       : `${name} · ${clockLabel(t, true)} · only garbage time here (excluded)`;
-    setTip({ x, y, text });
+    setTip({ x, y, text, id });
   };
 
   const renderRow = ({ p, typical, rarelyUsed, layout }: (typeof rows)[number]) => {
           const name = names.get(p.id) ?? p.name;
           const longWord = Math.max(...name.split(/[\s-]+/).map((w) => w.length)) > 10;
           return (
-            <div className={`gc-row${rarelyUsed ? ' rare' : ''}`} key={p.id} data-testid="player-row" data-player={p.id} data-rare={rarelyUsed}>
+            <div className={`gc-row${rarelyUsed ? ' rare' : ''}`} key={p.id} data-testid="player-row" data-player={p.id} data-rare={rarelyUsed} data-click={rowClick?.(p.id)}>
               <div className="gc-left gc-sticky">
                 <Headshot id={p.id} name={p.name} />
                 <span className="gc-namebox">
@@ -142,6 +146,7 @@ export function PatternChart({ sel, tp, names, showRare, onToggleRare, squares, 
               </div>
               <div
                 className="gc-track"
+                {...OWN_POP}
                 style={{ width: W, height: layout.height }}
                 onPointerMove={(e) => e.pointerType === 'mouse' && tipAt(p.id, p.name)(e)}
                 onClick={tipAt(p.id, p.name)}
@@ -268,6 +273,7 @@ export function PatternChart({ sel, tp, names, showRare, onToggleRare, squares, 
             }}
           >
             {tip.text}
+            {rowClick && <ClickLine does={rowClick(tip.id)} />}
           </div>
         )}
       </div>
@@ -278,7 +284,7 @@ export function PatternChart({ sel, tp, names, showRare, onToggleRare, squares, 
 /** "Rarely used (N)" header; the same open/closed state drives both team-page views. */
 export function RareToggle({ count, games, open, onToggle }: { count: number; games: number; open: boolean; onToggle: () => void }) {
   return (
-    <button className="gc-rare-toggle" aria-expanded={open} onClick={onToggle} data-testid="rare-toggle">
+    <button className="gc-rare-toggle" aria-expanded={open} onClick={onToggle} data-click={HINTS ? `${open ? 'hide' : 'show'} these players` : undefined} data-testid="rare-toggle">
       {open ? '▾' : '▸'} Rarely used ({count}) · played in fewer than {Math.ceil(games * TEAM_PATTERN.rarelyUsedShare)} of the {games} game
       {games === 1 ? '' : 's'}
     </button>

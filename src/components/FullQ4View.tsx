@@ -1,6 +1,7 @@
 // Full Q4 tab: who played the entire regulation 4th quarter, as a season leaderboard (count, games played, %).
 // Everything from quarters.json (src/domain/fullQ4.ts). The by-date view moved to the Games tab's By day view.
 
+import { HINTS } from '../app/hints.ts';
 import { useMemo, useState } from 'react';
 import { loadQuarters } from '../app/data.ts';
 import { useAsync } from '../app/hooks.ts';
@@ -99,7 +100,7 @@ export function FullQ4View({ seasons, season, route, nav }: Props) {
               );
             })()}
             {c.board.length > TOP_ROWS && (
-              <button className="link" onClick={() => setShowAll(!showAll)} data-testid="fq-show-all">
+              <button className="link" onClick={() => setShowAll(!showAll)} data-click={HINTS ? showAll ? 'show fewer players' : 'show every player' : undefined} data-testid="fq-show-all">
                 {showAll ? `Show top ${TOP_ROWS}` : `Show all ${c.board.length} players`}
               </button>
             )}

@@ -1,6 +1,7 @@
 // The words above every average: which games, how many, what is missing. Shared by the team page, the player page and the
 // whiteboard's widgets (RK-48).
 
+import { HINTS } from '../app/hints.ts';
 import { andList, basedOn, describeSelection } from '../app/labels.ts';
 import { shortNames } from '../app/names.ts';
 import { notInNumbers } from '../domain/notLoaded.ts';
@@ -111,7 +112,7 @@ export function SelectionSummary({
             ? `No game where ${plainWho} ${several ? 'all played' : 'played'}.`
             : `No game where ${plainWho} ${several ? (ww.players.length === 2 ? 'were both out' : 'were all out') : 'was out'}.`}{' '}
           {onClearWW && (
-            <button className="link" onClick={onClearWW} data-testid="ww-clear">
+            <button className="link" onClick={onClearWW} data-click={HINTS ? 'show all games' : undefined} data-testid="ww-clear">
               Show all games
             </button>
           )}
@@ -120,7 +121,7 @@ export function SelectionSummary({
       {n < 5 && older && onSwitchSeason && (
         <p className="note" data-testid="low-sample">
           {n === 0 ? 'No games' : `Only ${n} game${n === 1 ? '' : 's'}`} {n === 1 ? 'matches' : 'match'} in {sel.season}.{' '}
-          <button className="link" onClick={() => onSwitchSeason(older)}>
+          <button className="link" onClick={() => onSwitchSeason(older)} data-click={HINTS ? `show the same view for ${older}` : undefined}>
             Show the same view for {older}
           </button>
         </p>

@@ -2,6 +2,7 @@
 // come back to finish it, in close games. Rules: src/domain/restReturn.ts. One row per player-team; the picked row's
 // games sit beside the table at 1280 px and wider, under it on smaller screens; each opens that game's 4th quarter.
 
+import { HINTS } from '../app/hints.ts';
 import { useMemo } from 'react';
 import { loadRestReturn } from '../app/data.ts';
 import { useAsync } from '../app/hooks.ts';
@@ -30,6 +31,9 @@ interface Props {
 const rowKey = (r: RRRow) => `${r.team}-${r.id}`;
 const mins = (sec: number) => formatClock(sec);
 
+/** RK-56: "Click: sort by …". */
+const SORTS: Record<RRSort, string> = { hits: 'the number of games', name: 'name', team: 'team', sit: 'when he sits down', back: 'when he comes back', rest: 'the length of the rest' };
+
 export function Q4RestView({ seasons, season, route, nav }: Props) {
   const q = route.q4rest;
   const file = useAsync(() => loadRestReturn(season), [season]);
@@ -49,7 +53,7 @@ export function Q4RestView({ seasons, season, route, nav }: Props) {
     const up = (by === 'name' || by === 'team') !== q.flip;
     return (
       <th className={`${num ? 'num ' : ''}sortable`} title={title} aria-sort={on ? (up ? 'ascending' : 'descending') : 'none'}>
-        <button data-testid={`rr-sort-${by}`} onClick={() => set({ sort: by, flip: on ? !q.flip : false })}>
+        <button data-testid={`rr-sort-${by}`} onClick={() => set({ sort: by, flip: on ? !q.flip : false })} data-click={HINTS ? on ? 'turn the order around' : `sort by ${SORTS[by]}` : undefined}>
           {label}
         </button>
       </th>
@@ -133,6 +137,7 @@ export function Q4RestView({ seasons, season, route, nav }: Props) {
                         data-hits={r.hits}
                         data-close={r.close}
                         aria-selected={on}
+                        data-click={HINTS ? on ? '' : 'show his games' : undefined}
                         onClick={() => set({ pick: rowKey(r) })}
                       >
                         <td className="ld-player">

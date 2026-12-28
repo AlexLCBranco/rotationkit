@@ -5,6 +5,8 @@
 // Name + MIN are frozen on the left and PF on the right; the timeline scrolls sideways inside its own box when
 // the screen is narrower than the minimum scale.
 
+import { ClickLine } from './Hints.tsx';
+import { byMouse, hintOf, HINTS, OWN_POP } from '../app/hints.ts';
 import { usePhone, useTapOutside } from '../app/phone.ts';
 import { createPortal } from 'react-dom';
 import { drawnScale, IN_KIT, POP_EVENTS, popRoot, sizePop } from '../app/kit.ts';
@@ -252,7 +254,8 @@ export function GameChart({ g, trouble, cursor, setCursor, names, segments, read
           if (dragging.current || (e.pointerType === 'mouse' && !cursor?.pinned)) {
             if (t !== null) setCursor({ t, pinned: dragging.current || !!cursor?.pinned });
           }
-          if (e.pointerType === 'mouse') setTip(tipFor(e, t));
+          // RK-56: over a name or a button the hint box speaks, not the chart's own readout
+          if (e.pointerType === 'mouse') setTip(HINTS && !item.current && hintOf(e.target as Element) ? null : tipFor(e, t));
         }}
         onPointerLeave={(e) => {
           if (e.pointerType !== 'mouse') return;
@@ -277,7 +280,7 @@ export function GameChart({ g, trouble, cursor, setCursor, names, segments, read
           <div className="gc-left gc-sticky" title={board ? `Who was ahead: blue = ${g.away.tri}, orange = ${g.home.tri}. The taller, the bigger the lead.` : undefined}>
             <MarginLabel g={g} />
           </div>
-          <div className="gc-track" style={{ width: W }}>
+          <div className="gc-track" {...OWN_POP} style={{ width: W }}>
             <MarginSvg g={g} width={W} {...(compact || board ? { height: 18 } : {})} />
           </div>
           <div className="gc-pf gc-sticky-r" />
@@ -345,6 +348,7 @@ export function GameChart({ g, trouble, cursor, setCursor, names, segments, read
                 })()}
               />
             ) : null}
+            {HINTS && !phone && <ClickLine does={cursor?.pinned ? 'let the line go' : 'keep the line here'} />}
           </div>,
         )}
       </div>
@@ -461,7 +465,7 @@ function TeamRows({
           </span>
           <span className="gc-min">MIN</span>
         </div>
-        <div className="gc-track" style={{ width: W }}>
+        <div className="gc-track" {...OWN_POP} style={{ width: W }}>
           {Array.from({ length: g.periods }, (_, i) => (
             <span key={i} className="gc-qname" style={{ left: periodStart(i + 1) * k, width: (periodEnd(i + 1) - periodStart(i + 1)) * k }}>
               {periodName(i + 1)}
@@ -494,7 +498,7 @@ function TeamRows({
         </p>
       )}
       {compact && !board && dnp.length > 0 && (
-        <button type="button" className="gc-dnp-fold" aria-expanded={dnpOpen} onClick={(e) => (e.stopPropagation(), setDnpOpen(!dnpOpen))} data-testid="dnp-fold">
+        <button type="button" className="gc-dnp-fold" aria-expanded={dnpOpen} data-click={HINTS ? `${dnpOpen ? 'hide' : 'show'} who did not play` : undefined} onClick={(e) => (e.stopPropagation(), setDnpOpen(!dnpOpen))} data-testid="dnp-fold">
           {dnpOpen ? '▾' : '▸'} Did not play: {dnp.length} <HelpLink section="dnp" />{' '}
           {!dnpOpen &&
             dnp.map((p) => (
@@ -516,7 +520,7 @@ function TeamRows({
             <Name id={p.id} name={p.name} />
             <span className="gc-min muted">—</span>
           </div>
-          <div className="gc-track" style={{ width: W }}>
+          <div className="gc-track" {...OWN_POP} style={{ width: W }}>
             {/* The reason, readable without hovering: kind tag + the source's detail. */}
             <span className="gc-dnp-reason" data-testid="dnp-reason">
               <span className={`dnp-tag ${p.label.kind}`} data-testid="dnp-tag">
@@ -573,7 +577,7 @@ function PlayerRow({
           {formatMin(totalPlayed(p))}
         </span>
       </div>
-      <div className="gc-track" style={{ width: W, height: r.height }}>
+      <div className="gc-track" {...OWN_POP} style={{ width: W, height: r.height }}>
         {band}
         {/* Usual stints: behind the bars, never taking pointer events or space. */}
         {!board && usual?.stints.map((u) => (
@@ -635,7 +639,8 @@ function PlayerRow({
                   show(text)({ clientX: r2.left, clientY: r2.top } as React.MouseEvent);
                 }}
                 onClick={(e) => {
-                  e.stopPropagation();
+                  // RK-56: with a mouse its words already show; the click keeps the line, as anywhere on the chart
+                  if (!HINTS || !byMouse(e)) e.stopPropagation();
                   show(text)(e);
                 }}
               >
@@ -652,6 +657,7 @@ function PlayerRow({
             data-testid="pf-badge"
             title={`${b.n} foul${b.n > 1 ? 's' : ''} in ${periodName(b.period)}`}
             onClick={(e) => {
+              if (HINTS && byMouse(e)) return;
               e.stopPropagation();
               show(`${b.n} foul${b.n > 1 ? 's' : ''} in ${periodName(b.period)}`)(e);
             }}

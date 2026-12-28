@@ -14,6 +14,8 @@ import { FullQ4View } from './components/FullQ4View.tsx';
 import { Q4RestView } from './components/Q4RestView.tsx';
 import { DayView } from './components/DayView.tsx';
 import { LinkCtx } from './components/Links.tsx';
+import { HINTS } from './app/hints.ts';
+import { Hints } from './components/Hints.tsx';
 import { TapTips } from './components/TapTips.tsx';
 import { Header } from './components/Header.tsx';
 import { HelpView } from './components/HelpView.tsx';
@@ -25,6 +27,7 @@ export function App() {
       <StaleBanner />
       <Screen />
       <TapTips />
+      {HINTS && <Hints />}
     </>
   );
 }

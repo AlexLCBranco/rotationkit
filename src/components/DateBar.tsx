@@ -3,6 +3,7 @@
 // arrowKeys: ← / → change the day too (not while typing in a field or with a modifier held).
 // RK-35: a "Today" button after ▶ opens today's games, or the newest day with games up to today (domain/today.ts).
 
+import { HINTS } from '../app/hints.ts';
 import { useEffect, useRef } from 'react';
 import { dayLabel, longDate } from '../app/labels.ts';
 import { easternToday, todayTarget } from '../domain/today.ts';
@@ -70,13 +71,13 @@ export function DateBar({ dates, date, asked, onDate, arrowKeys = false, testPre
   }, [arrowKeys, prev, next, onDate]);
   return (
     <div className="fq-datebar">
-      <button className="gp-arrow" disabled={!prev} onClick={() => prev && onDate(prev)} aria-label="Previous day" title="Previous day with games (←)" data-testid={`${testPrefix}-prev`}>
+      <button className="gp-arrow" disabled={!prev} onClick={() => prev && onDate(prev)} aria-label="Previous day" title="Previous day with games (←)" data-click={HINTS ? 'go to that day' : undefined} data-testid={`${testPrefix}-prev`}>
         ◀
       </button>
       {/* RK-29: the box shows the day in the site's own words ("Sat · Dec 12, 2026"), the same in every browser; the
           browser's date field lies under it, so pressing the box opens the calendar to pick a day. */}
       <span className="db-day">
-        <button type="button" className="db-day-btn" onClick={openPicker} title="Pick a day" data-testid={`${testPrefix}-day`}>
+        <button type="button" className="db-day-btn" onClick={openPicker} title="Pick a day" data-click={HINTS ? 'pick another day' : undefined} data-testid={`${testPrefix}-day`}>
           <span data-testid={`${testPrefix}-day-text`}>{date ? dayLabel(date) : 'Pick a day'}</span>
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
             <rect x="2" y="3" width="12" height="11" rx="2" fill="none" stroke="currentColor" strokeWidth="1.4" />
@@ -96,7 +97,7 @@ export function DateBar({ dates, date, asked, onDate, arrowKeys = false, testPre
           onChange={(e) => e.target.value && onDate(e.target.value)}
         />
       </span>
-      <button className="gp-arrow" disabled={!next} onClick={() => next && onDate(next)} aria-label="Next day" title="Next day with games (→)" data-testid={`${testPrefix}-next`}>
+      <button className="gp-arrow" disabled={!next} onClick={() => next && onDate(next)} aria-label="Next day" title="Next day with games (→)" data-click={HINTS ? 'go to that day' : undefined} data-testid={`${testPrefix}-next`}>
         ▶
       </button>
       <button
@@ -106,6 +107,7 @@ export function DateBar({ dates, date, asked, onDate, arrowKeys = false, testPre
         disabled={!target}
         onClick={() => target && !onTarget && onToday(target)}
         title={todayTitle}
+        data-click={HINTS && onTarget ? '' : undefined}
         data-testid={`${testPrefix}-today`}
         data-target={target ?? ''}
       >

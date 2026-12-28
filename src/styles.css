@@ -1515,3 +1515,16 @@ a.qp-line[aria-current] { background: rgba(78, 161, 255, 0.25); }
   .fc-box .sit-q { line-height: 22px; }
   .fc-head .help-q, .pl-sq .help-q, .pl-fourth .help-q { width: 20px; height: 20px; font-size: 12px; }
 }
+
+/* RK-56 (private site): the hint box, and one look for everything that can be clicked: the hand and a light tint. The class
+   stands on the page only where the hint box is (components/Hints.tsx). */
+.hint-box { position: fixed; z-index: 90; left: 0; top: 0; max-width: min(340px, calc(100vw - 16px)); background: #05070a; color: var(--text); border: 1px solid #3a4150; border-radius: 6px; padding: 5px 10px; font-size: 13px; line-height: 1.45; white-space: pre-line; pointer-events: none; }
+.hint-click { color: #9ecbff; }
+.hints :is(a[href], button, summary, [role=link], [data-click]:not([data-click=''])) { cursor: pointer; }
+.hints :is(button:disabled, :is([aria-pressed=true], [aria-selected=true], [aria-checked=true], .sorted > button):not([data-click]):not([role=checkbox]), [data-click=''], .bar:not([data-click])) { cursor: default; }
+.hints .help-q[role=note] { cursor: help; }
+.hints :is(.trend-pt, .log-head) { cursor: default; }
+@media (hover: hover) {
+  .hints :is(a[href], button:not(:disabled), summary, [role=link], [data-click]:not([data-click=''])):not(.row, tr):hover,
+  .hints .row[data-click]:hover > .name, .hints tr[data-click]:not([data-click='']):hover > * { background-image: linear-gradient(rgba(255, 255, 255, 0.07) 0 0); }
+}

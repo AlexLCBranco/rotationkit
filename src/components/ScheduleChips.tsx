@@ -1,3 +1,6 @@
+import { usePhone } from '../app/phone.ts';
+import { HINTS } from '../app/hints.ts';
+import { ClickLine } from './Hints.tsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PAGE_LINK, POP_EVENTS, popRoot, sizePop } from '../app/kit.ts';
@@ -75,6 +78,7 @@ function StretchChip({ m, sets }: { m: MergedThreeInFour; sets: number }) {
   const chip = useRef<HTMLSpanElement>(null);
   const pop = useRef<HTMLDivElement>(null);
   const closer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const phone = usePhone();
   const [open, setOpen] = useState(false);
   const keep = () => clearTimeout(closer.current);
   const later = () => {
@@ -83,6 +87,8 @@ function StretchChip({ m, sets }: { m: MergedThreeInFour; sets: number }) {
   };
   const show = () => (keep(), setOpen(true));
   const text = `${mergedChip(m)}: ${mergedTip(m)}`;
+  // RK-56: a click on the chip is a click on its row
+  const rowClick = HINTS && open && !phone ? chip.current?.closest('[data-click]')?.getAttribute('data-click') : null;
   useLayoutEffect(() => {
     const el = pop.current;
     const c = chip.current;
@@ -117,6 +123,7 @@ function StretchChip({ m, sets }: { m: MergedThreeInFour; sets: number }) {
       <span
         ref={chip}
         className={`chip-tif tif-pos-${Math.min(3, m.position)}`}
+        {...(HINTS ? { 'data-own-pop': '' } : {})}
         data-testid="tag-3in4"
         data-position={m.position}
         data-stretch={`${mergedLabel(m)}/${m.position}`}
@@ -191,6 +198,7 @@ function StretchChip({ m, sets }: { m: MergedThreeInFour; sets: number }) {
                 );
               })}
             </div>
+            {rowClick && <ClickLine does={rowClick} />}
           </div>,
           popRoot(),
         )}

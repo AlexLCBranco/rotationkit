@@ -2,6 +2,7 @@
 // REST, TEAMMATES, BLOWOUT TIME, each with its name over its buttons; Reset, Settings and the copy button at the right
 // end. A phone keeps the folded line of filters (Filters.tsx) with "Show" as its first group.
 
+import { HINTS } from '../app/hints.ts';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { usePhone, useTapOutside } from '../app/phone.ts';
 import { DEFAULT_FILTERS, withSet, type Filters as F } from '../domain/patterns.ts';
@@ -69,6 +70,7 @@ function Teammates({ filters, teammates = [], onFilters }: { filters: F; teammat
         aria-expanded={on && open}
         data-value={mode}
         title={picked.length ? `${word} ${wwNames(picked, teammates)}` : mode === 'with' ? 'Only games a team-mate played' : 'Only games a team-mate missed while with the team'}
+        data-click={HINTS ? on ? `${open ? 'close' : 'open'} the list of team-mates` : 'pick the team-mates' : undefined}
         onClick={() => {
           setOpen(!(on && open));
           if (!on) onFilters({ ...filters, withWithout: { players: ww?.players ?? [], mode } });
