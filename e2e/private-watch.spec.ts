@@ -60,6 +60,27 @@ test('roster lines (on hover) and search results have a star; an empty search li
   await expect(hits.first()).toHaveAttribute('data-player', '2544');
 });
 
+test('the longest name of the league keeps its roster line with letters 6% wider (GitHub\'s font), a star and a note', async ({ page }) => {
+  await withStars(page, [1628983]);
+  await page.addInitScript(() => localStorage.setItem('rk.notes', JSON.stringify({ 1628983: [{ id: 1, text: 'x', day: '2026-12-27' }] })));
+  await page.goto(`/player/OKC/1628983?s=${CURRENT}`);
+  await settle(page);
+  await page.addStyleTag({ content: '.pl-roster-list { letter-spacing: 0.4px; }' });
+  const him = page.locator('[data-testid=roster-player][data-player="1628983"]');
+  const over = () => page.getByTestId('roster-player').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth || e.querySelector('a')!.scrollWidth > e.querySelector('a')!.clientWidth).map((e) => e.textContent));
+  expect(await over()).toEqual([]);
+  const [star, name] = [(await him.getByTestId('star').boundingBox())!, (await him.getByTestId('player-link').boundingBox())!];
+  expect(star.x + star.width).toBeLessThanOrEqual(name.x + 2);
+  await him.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'screenshots/rk58-roster.png', clip: { x: 0, y: 90, width: 420, height: 800 } });
+  // without the note: one line, as before the stars
+  await page.evaluate(() => localStorage.setItem('rk.notes', '{}'));
+  await page.evaluate(() => dispatchEvent(new StorageEvent('storage', { key: 'rk.notes' })));
+  await expect(him.getByTestId('note-dot')).toHaveCount(0);
+  expect(await over()).toEqual([]);
+  expect((await him.boundingBox())!.height).toBeLessThan(26);
+});
+
 test('"My players" on every view of Leaders', async ({ page }) => {
   await nothingMissing(page);
   const all = await lastGames(page);

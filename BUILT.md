@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-28
+- Roster: the ☆ stands left of the name, so the longest names keep their line (v0.42.1)
+  On your own copy, with wider letters "Gilgeous-Alexander" no longer ran out of its place on the roster.
 - RK-61 — Your notes on a player (v0.42.0)
   On your own copy, "+ note" on a player's page keeps short lines you type about him, each with its day; a small yellow dot by his name on the roster and in "My players" shows the newest one.
 - RK-60 — Your own names for the patterns (v0.41.0)

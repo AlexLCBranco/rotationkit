@@ -1555,6 +1555,13 @@ a.qp-line[aria-current] { background: rgba(78, 161, 255, 0.25); }
 .my-list { display: inline-flex; flex-wrap: wrap; gap: 4px 16px; }
 .my-list .link { color: var(--muted); font: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .my-list .link:hover { color: var(--text); }
+@media (min-width: 768px) {
+  /* on a roster line the star stands in the margin left of the name: the longest name needs the whole line */
+  .pl-roster-list li { position: relative; }
+  .pl-roster-list .star { position: absolute; left: -8px; top: 0; bottom: 0; width: 13px; padding: 0; font-size: 12px; text-align: center; }
+  .pl-roster-list li[aria-current='true']:has(.star.on) { box-shadow: none; }
+  .pl-roster-list li a:has(.note-dot) { white-space: normal; }
+}
 @media (hover: hover) and (min-width: 768px) {
   .star.quiet:not(.on, :focus-visible) { opacity: 0; }
   li:hover > .star.quiet { opacity: 1; }
