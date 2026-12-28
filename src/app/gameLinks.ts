@@ -12,6 +12,15 @@ export function calendarkitUrl(g: { id: string; date: string }, base = CALENDARK
   return `${base.replace(/\/+$/, '')}/calendar?${q}`;
 }
 
+/** RK-63: a team's whole schedule in calendarkit (its src/App.tsx, `urlOf` / `teamLinkUrl`: view, layout, team). */
+export const teamScheduleUrl = (team: string, base = CALENDARKIT_BASE_URL): string => `${base}/calendar?${new URLSearchParams({ view: 'team', layout: 'calendar', team })}`;
+
+/** RK-63: a game's board on the whiteboard (the gauntlet's src/games/gameBoards.ts, `gameAddress`). */
+export const gameBoardUrl = (id: string, base = CALENDARKIT_BASE_URL): string => `${base}/?game=${encodeURIComponent(id)}`;
+
+/** RK-63: the StatMuse builder about a player, by full name (the gauntlet's src/rosters/links.ts, `statmuseUrl`). */
+export const statmuseUrl = (fullName: string): string => `https://statmuse-builder.vercel.app/?player=${encodeURIComponent(fullName)}`;
+
 /** RK-41: Hoops Junkie's game pages (box score), private site only: the public build has no address at all (empty
  *  here, so the text is not in its files). */
 export const BOX_SCORE_BASE_URL: string = IS_PRIVATE ? 'https://hoopsjunkie.io' : '';

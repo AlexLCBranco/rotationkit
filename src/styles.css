@@ -1605,3 +1605,21 @@ a.qp-line[aria-current] { background: rgba(78, 161, 255, 0.25); }
   .note:hover .note-x { opacity: 1; }
 }
 @media (max-width: 767px) { .note-box { font-size: 16px; } .note-add, .note-gone .link { min-height: 32px; } .note { padding-right: 36px; } .note-x { min-width: 32px; min-height: 28px; } }
+
+/* ---------- RK-63 (private site): small buttons to the owner's other tools ---------- */
+.tools { display: flex; flex-wrap: wrap; gap: 4px; min-height: 22px; margin: 0 0 6px; }
+.tool { box-sizing: border-box; height: 22px; line-height: 20px; padding: 0 5px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: #9a9a9a; font-size: 11.5px; font-weight: 400; white-space: nowrap; text-decoration: none; }
+.tool:hover, .tool:focus-visible { color: var(--text); border-color: #4a4a4a; outline: none; text-decoration: none; }
+/* on a roster line: over its minutes while the mouse (or the keyboard) is on the line */
+.pl-roster-list li { position: relative; }
+.pl-roster-list li .tools.in-row { position: absolute; right: 2px; top: 0; bottom: 0; margin: 0; min-height: 0; flex-wrap: nowrap; align-items: center; gap: 2px; padding-left: 4px; background: #262626; opacity: 0; pointer-events: none; }
+.pl-roster-list li[aria-current='true'] .tools.in-row { background: #24324a; }
+.pl-roster-list li:is(:hover, :focus-within) .tools.in-row { opacity: 1; pointer-events: auto; }
+.pl-roster-list li .tool { flex: none; height: 18px; line-height: 16px; padding: 0 3px; font-size: 10.5px; border-radius: 4px; color: var(--muted); }
+/* a low window: beside his photo, so the roster keeps its place */
+@media (min-width: 768px) and (max-height: 760px) {
+  .pc-player { position: relative; }
+  .pc-side .pl-head > .headshot { width: 50px; height: 50px; }
+  .pc-player > .tools { position: absolute; top: 0; left: 60px; right: 0; margin: 0; }
+}
+@media (max-width: 767px) { .tool { height: 32px; line-height: 30px; padding: 0 10px; font-size: 13px; } }

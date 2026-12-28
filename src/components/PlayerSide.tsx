@@ -96,13 +96,14 @@ function WithoutThem({ picked, never, nameOf, filters, onFilters }: { picked: No
 }
 
 /** The page in two parts: `side` stays, `children` (his rotations) scroll. */
-export function PlayerColumns({ head, seasons, lines, roster, children }: { head: ReactNode; seasons: ReactNode; lines: ReactNode; roster: ReactNode; children: ReactNode }) {
+export function PlayerColumns({ head, tools, seasons, lines, roster, children }: { head: ReactNode; /** RK-63: under his team. */ tools: ReactNode; seasons: ReactNode; lines: ReactNode; roster: ReactNode; children: ReactNode }) {
   const phone = usePhone();
   return (
     <div className="pc-layout" data-testid="player-columns">
       <aside className="pc-side" data-testid="player-side">
         <div className="pc-player">
           {head}
+          {tools}
           {phone && lines}
           {seasons}
           {!phone && lines}

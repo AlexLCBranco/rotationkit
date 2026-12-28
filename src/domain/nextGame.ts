@@ -2,6 +2,7 @@
 // schedule the site already has (`schedule.json`, as the games list's upcoming rows), and who missed its last game
 // (the box score of the latest game in our data). The site has no injury report: nothing here says who will play next.
 
+import { newerThanLast } from './notLoaded.ts';
 import { scheduleTags, type ScheduleTags } from './scheduleTags.ts';
 import { notPlayedIn, teamGamesNewest, type NotPlayed } from './sideColumn.ts';
 import type { Game, ScheduleEntry } from './types.ts';
@@ -54,6 +55,14 @@ export function nextGameWords(n: NextGame, now: Date, timeZone?: string): string
   const hour = n.tip ? Number(new Date(n.tip).toLocaleTimeString('en-GB', { timeZone, hour: '2-digit' }).slice(0, 2)) : 0;
   const word = day === today ? (hour >= EVENING_HOUR ? 'tonight' : 'today') : day === tomorrow ? 'tomorrow' : dayShort(day);
   return `${word}${n.tip ? ` ${localTime(n.tip, timeZone)}` : ', time not set yet,'}`;
+}
+
+export type PlayedGame = Pick<ScheduleEntry, 'date' | 'away' | 'home'>;
+/** RK-63: the team's newest played game of the season, also one with no data yet (`missing`, RK-47); null with none. */
+export function lastPlayed(games: Game[], missing: readonly ScheduleEntry[], team: string, season: string): PlayedGame | null {
+  const g = teamGamesNewest(games, team, season)[0];
+  const newer = newerThanLast(missing, g ?? null);
+  return newer ?? (g ? { date: g.date, away: g.away.tri, home: g.home.tri } : null);
 }
 
 export interface MissedLast {

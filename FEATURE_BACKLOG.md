@@ -15,21 +15,6 @@ The player page, from the same walk-through (owner, 2026-12-27, with pictures of
 
 "Going all out" on the private site (owner, 2026-12-27: asked for "a list where going all out would improve stuff", then "all ur suggestions are fine and fuck the prop lines"). Prop lines beside his minutes are not planned: paid odds data. Nothing here is for the public site.
 
-### RK-63 — From a player, one click to your other tools
-**In short:** The player's left column gets a row of small buttons: his page on the StatMuse builder, the team on CalendarKit, tonight's game board on the whiteboard, and the last box score on Hoops Junkie.
-**Batch:** G
-**Sites:** private only
-**What:**
-1. Under his team in the left column (RK-52), small labelled buttons in the order he uses elsewhere (HJ, HR is this site, CAL), each opening a new tab, each with RK-56's hint:
-   - "StatMuse": the StatMuse builder with this player filled in (the address the gauntlet's Rosters widget already builds for a player: its `src/rosters/links.ts`; copy that rule, do not invent one);
-   - "CAL": his team's schedule on the private CalendarKit (gauntlet-home.vercel.app/calendar);
-   - "Board": the whiteboard's board of his next game (`?game=<NBA game id>` on gauntlet-home.vercel.app), only when a next game is scheduled;
-   - "Box": his team's last game on Hoops Junkie (the link game rows already have).
-2. The roster lines get the StatMuse and Box buttons on hover, so a teammate is one click too.
-3. `SITES.md` gains these as private-only lines.
-**Tests:** unit: each address from a fixture player and game. e2e: the four buttons and their hints; no Board button with no next game.
-**Estimate:** build ~50 min · suite ~6 min
-
 ### RK-68 — Tonight's game while it is played
 **In short:** A game in progress shows each player's stretches on the floor so far, refreshed about once a minute while you have it open.
 **Batch:** J

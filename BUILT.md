@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-28
+- RK-63 — From a player, one click to your other tools (v0.44.0)
+  On your own copy, a player's page has small buttons under his team: StatMuse (the builder with his name filled in), Box (his team's last box score), CAL (his team's schedule) and Board (the whiteboard's board of the next game); point at a name on the roster for that player's StatMuse and Box.
 - RK-62 — No text written for strangers, on every page (v0.43.0)
   On your own copy, the sentences that explain a page stand behind a small "?" next to the thing they explain, so every page starts with its content; "How to read this" has them all in one list.
 - Game page: going back to the chart is faster (v0.42.3)

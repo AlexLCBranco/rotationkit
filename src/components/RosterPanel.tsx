@@ -5,7 +5,7 @@ import { HINTS } from '../app/hints.ts';
 import { ROSTER_MINUTES, TIDY } from "../app/explain.ts";
 import { TipQ } from "./HelpLink.tsx";
 import { useState } from "react";
-import { loadSeasonAppearances, loadTeamGames } from "../app/data.ts";
+import { loadSchedule, loadSeasonAppearances, loadTeamGames } from "../app/data.ts";
 import { useAsync } from "../app/hooks.ts";
 import { formatMin } from "../app/labels.ts";
 import { usePhone } from "../app/phone.ts";
@@ -17,6 +17,10 @@ import { Star } from "./Mine.tsx";
 import { NoteDot } from "./Notes.tsx";
 import { TeamLogo } from "./Headshot.tsx";
 import { PlayerLink, TeamLink } from "./Links.tsx";
+import { missingGames } from "../app/notLoaded.ts";
+import { IS_PRIVATE } from "../app/site.ts";
+import { lastPlayed } from "../domain/nextGame.ts";
+import { RosterTools } from "./Tools.tsx";
 import { inSet } from "../domain/gameSet.ts";
 
 export function RosterPanel({
@@ -37,8 +41,11 @@ export function RosterPanel({
     const idx = await loadSeasonAppearances(season);
     const { team, others } = rosterTeams(idx, player, routeTeam);
     // RK-13: minutes per game over the regular season only, as before postseason games existed in the data.
-    const games = (await loadTeamGames(season, team)).filter((g) => inSet(g.id));
-    return { team, others, roster: teamRoster(games, team, idx) };
+    const all = await loadTeamGames(season, team);
+    const games = all.filter((g) => inSet(g.id));
+    // RK-63 (private site): his team's last game, for the box score button of every line
+    const last = IS_PRIVATE ? lastPlayed(all, missingGames(await loadSchedule(season).catch(() => null), new Set(all.map((g) => g.id)), team), team, season) : null;
+    return { team, others, last, roster: teamRoster(games, team, idx) };
   }, [season, player, routeTeam]);
   const shown = !phone || open;
   const team = data.status === "ok" ? data.value.team : routeTeam;
@@ -117,6 +124,7 @@ export function RosterPanel({
                   <span className="muted pl-roster-min">
                     {p.gp ? formatMin(p.min / p.gp) : "—"}
                   </span>
+                  {IS_PRIVATE && !phone && <RosterTools name={p.fullName} team={team} last={data.value.last} />}
                 </li>
               ))}
             </ol>
