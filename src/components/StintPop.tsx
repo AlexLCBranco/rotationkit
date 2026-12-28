@@ -5,7 +5,7 @@ import { ClickLine } from './Hints.tsx';
 import { useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
-export function StintPop({ over, text, click = null }: { over: Element; text: string; /** RK-56: what a click on the bar does. */ click?: string | null }) {
+export function StintPop({ over, lines, click = null }: { over: Element; /** RK-57: one line each. */ lines: string[]; /** RK-56: what a click on the bar does. */ click?: string | null }) {
   const box = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const b = box.current;
@@ -18,7 +18,9 @@ export function StintPop({ over, text, click = null }: { over: Element; text: st
   });
   return createPortal(
     <div ref={box} className="stint-pop" role="status" data-testid="readout">
-      {text}
+      {lines.map((l, i) => (
+        <div key={i}>{l}</div>
+      ))}
       {click && <ClickLine does={click} />}
     </div>,
     document.body,

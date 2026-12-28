@@ -1,6 +1,8 @@
 // Compact normalized game format, committed as data/games/<gameId>.json.
 // All times are seconds elapsed since tip-off (OT periods included).
 
+import type { Line } from './stintLine.ts';
+
 /** [t, period, description] — period is explicit because a foul at 12:00 of Q2 has the same t as Q1 0:00. */
 export type PlayerFoul = [t: number, period: number, type: string];
 
@@ -52,6 +54,13 @@ export interface PlayerGame {
    * Only in games with `Game.stintPts`; there, absent = no points.
    */
   ptsS?: number[];
+  /**
+   * RK-57: what else he did in each stint (shots, free throws, assists, rebounds, turnovers, steals, blocks), one letter
+   * per event, stints separated by commas (`stintLine.ts`). Only in games with `Game.stintLine`; there, absent = nothing.
+   */
+  lineS?: string;
+  /** RK-57: the box score's value of each number his stints do not add up to (such a number is not shown per stint). */
+  lineBox?: Partial<Line>;
   /** Of those, points scored in garbage time (blowout rule, `blowoutIntervals`), per period. Absent = none. */
   ptsGT?: number[];
 }
@@ -91,6 +100,8 @@ export interface Game {
   quality?: QualityNote[];
   /** Points per stint (`PlayerGame.ptsS`) were computed for this game (absent in files normalized before they existed). */
   stintPts?: true;
+  /** RK-57: the numbers per stint (`PlayerGame.lineS`) are in this file (absent in files normalized before them). */
+  stintLine?: true;
   /** FGA / FTA / TOV (players and teams) are in this file, for usage rate (absent in files normalized before them). */
   usg?: true;
   /** Personal fouls that could not be matched to one of the player's stints (should be empty). */

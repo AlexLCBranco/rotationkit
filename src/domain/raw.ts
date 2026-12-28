@@ -17,9 +17,17 @@ export interface RawBoxPlayer {
     assists: number;
     foulsPersonal: number;
     plusMinusPoints: number;
+    fieldGoalsMade?: number;
     fieldGoalsAttempted?: number;
+    threePointersMade?: number;
+    threePointersAttempted?: number;
+    freeThrowsMade?: number;
     freeThrowsAttempted?: number;
+    reboundsOffensive?: number;
+    reboundsDefensive?: number;
     turnovers?: number;
+    steals?: number;
+    blocks?: number;
   };
 }
 
@@ -56,6 +64,8 @@ export interface RawAction {
   /** e.g. "technical", "flagrant" on free throws. */
   descriptor?: string;
   personId?: number;
+  /** On a made shot: who passed him the ball. */
+  assistPersonId?: number;
   /** All players involved (actor, assist, fouled, …). */
   personIdsFilter?: number[];
   /** "Made" / "Missed" on shots and free throws. */

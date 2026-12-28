@@ -21,7 +21,7 @@ test('phone: lines, boxes, squares and the pop-up; no sideways scroll', async ({
   await expect(page.getByTestId('readout')).toHaveCount(0);
   await page.getByTestId('pl-stint').first().tap();
   const pop = page.getByTestId('readout');
-  await expect(pop).toHaveText(/^In Q\d/);
+  await expect(pop).toHaveText(/^(In )?Q\d/);
   const b = (await pop.boundingBox())!;
   expect(b.x).toBeGreaterThanOrEqual(0);
   expect(b.x + b.width).toBeLessThanOrEqual(390);

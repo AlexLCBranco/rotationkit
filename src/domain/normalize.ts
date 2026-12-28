@@ -5,6 +5,7 @@ import type { RawGame, RawRotation } from './raw.ts';
 import { toEvents, type Ev, type RawStint } from './pbp.ts';
 import { stintsFromPbp, type PlayerRef } from './stintsPbp.ts';
 import { compactCounts, countsOf } from './usage.ts';
+import { boxLine, countLetters, lettersOf, lineDiffs, sortLetters } from './stintLine.ts';
 import type { Game, InactivePlayer, PlayerFoul, PlayerGame, Stint, TeamInfo } from './types.ts';
 import { parseIsoDuration, periodAt, periodEnd, r1 } from './time.ts';
 import { blowoutIntervals } from './patterns.ts';
@@ -243,6 +244,25 @@ export function normalizeGame(raw: RawGame): Game {
   }
   if (unplaced.length) rebuilt.notes.push(`points outside every stint of the scorer (not in ptsS): ${unplaced.join('; ')}`);
 
+  // RK-57: shots, assists, rebounds, turnovers… per stint, by the same rule; checked against the box score below.
+  const lineBy = new Map<number, string[]>();
+  for (const e of evs) {
+    for (const [id, letter] of lettersOf(e.a)) {
+      const list = stintsBy.get(id) ?? [];
+      const k = stintIndexFor(list, (st) => orderBounds.get(st), e);
+      if (k < 0) continue; // his stints then do not add up to the box score: that number is left out for him
+      if (!lineBy.has(id)) lineBy.set(id, new Array<string>(list.length).fill(''));
+      lineBy.get(id)![k]! += letter;
+    }
+  }
+  const boxLines = new Map([...box.values()].map(({ p }) => [p.personId, boxLine(p.statistics)]));
+  const stintLine = [...boxLines.values()].every(Boolean);
+  const lineOf = (id: number) => {
+    const s = (lineBy.get(id) ?? []).map(sortLetters).join(',').replace(/,+$/, '');
+    const off = lineDiffs(countLetters(s), boxLines.get(id)!);
+    return { ...(lineBy.has(id) ? { lineS: s } : {}), ...(off ? { lineBox: off } : {}) };
+  };
+
   // FGA / FTA / TOV for usage rate: kept only when the box score has them for both teams and every player.
   const counts = new Map([...box.values()].map(({ p }) => [p.personId, countsOf(p.statistics)]));
   const teamCounts = { home: countsOf(bg.homeTeam.statistics), away: countsOf(bg.awayTeam.statistics) };
@@ -272,6 +292,7 @@ export function normalizeGame(raw: RawGame): Game {
       ...(foulsBy.has(p.personId) ? { fouls: foulsBy.get(p.personId)! } : {}),
       ...(ptsBy.has(p.personId) ? { ptsQ: ptsBy.get(p.personId)! } : {}),
       ...(ptsSBy.has(p.personId) ? { ptsS: ptsSBy.get(p.personId)! } : {}),
+      ...(stintLine ? lineOf(p.personId) : {}),
     };
   });
 
@@ -324,6 +345,7 @@ export function normalizeGame(raw: RawGame): Game {
     score,
     orphanFouls,
     stintPts: true,
+    ...(stintLine ? { stintLine: true as const } : {}),
     ...(usg ? { usg: true as const } : {}),
   };
 

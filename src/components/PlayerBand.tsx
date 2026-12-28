@@ -8,6 +8,8 @@ import { formatMin } from '../app/labels.ts';
 import { format, DEFAULT_Q4REST } from '../app/route.ts';
 import { CLOSE_GAME } from '../domain/config.ts';
 import { oneDecimal, STAT_TITLES } from '../domain/playerLine.ts';
+import { averageShots } from '../app/stintWords.ts';
+import { lineTotals } from '../domain/stintLine.ts';
 import { playerSquare, SQUARE_WORDS } from '../domain/playerSquares.ts';
 import { PARTS, partAverage, overtime, type ShowPart } from '../domain/showPart.ts';
 import { formatClock, periodEnd, periodLength, REG_PERIODS, REGULATION_LEN } from '../domain/time.ts';
@@ -29,7 +31,9 @@ interface Common {
   show?: ShowPart | undefined;
 }
 
-/** "Average, 30 games played: 34:36 · 1st half 17:20 · 2nd half 17:16 · 14.9 pts · 2.6 reb · 8.7 ast". */
+const SHOTS_NOTE = 'FG: of all the shots he tried, how many went in.\n3P: the same for shots from behind the three-point line.\nTO: turnovers per game (times he lost the ball).';
+
+/** "Average, 30 games played: 34:36 · 1st half 17:20 · 2nd half 17:16 · 14.9 pts · 2.6 reb · 8.7 ast · FG 45% · 3P 38% · 2.1 TO" (RK-57). */
 export function AverageLine({ c, player, team, show }: Common) {
   if (!c.avg) return null;
   const mean = (from: number, to: number) => formatMin(partAverage(c.sel.games, player, team, from, to) ?? 0);
@@ -49,7 +53,8 @@ export function AverageLine({ c, player, team, show }: Common) {
         </>
       )}{' '}
       · <span title="Points per game" data-testid="avg-pts">{oneDecimal(c.avg.pts)} pts</span> · <span title="Rebounds per game (missed shots he caught)">{oneDecimal(c.avg.reb)} reb</span> ·{' '}
-      <span title="Assists per game (passes that led straight to a basket)">{oneDecimal(c.avg.ast)} ast</span>
+      <span title="Assists per game (passes that led straight to a basket)">{oneDecimal(c.avg.ast)} ast</span> ·{' '}
+      <span title={SHOTS_NOTE} data-testid="avg-shots">{averageShots(lineTotals(c.sel.games, player, team))}</span>
       <NotInNumbers n={c.noData.length} />
     </p>
   );

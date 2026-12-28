@@ -126,6 +126,12 @@ export function HelpView({ route, season }: { route: Extract<Route, { view: 'hel
           )}
           <p>{insideLabelRule()}</p>
           <p>If you turn on "Points on the bars", a bar can say "12:00 · 8p". That means 12 minutes on the court and 8 points scored in that time.</p>
+          {IS_PRIVATE && (
+            <>
+              <p>Point at a bar to see what he did in that time. "1-3 FG (33%)" means he tried 3 shots and 1 went in. That is 33 of every 100.</p>
+              <p>3P are shots from far away, worth 3 points. FT are free throws, worth 1 point. "ast" is a pass that led to a basket. "reb" is a missed shot he caught. TO means he lost the ball.</p>
+            </>
+          )}
         </>,
       )}
 

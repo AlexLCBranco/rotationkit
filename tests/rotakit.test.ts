@@ -205,7 +205,11 @@ describe('each widget says what the site’s own view of the same data says', ()
       const line = text(part(html, 'data-testid="player-avg-top"'));
       return [/(\d+) games? played: (\d+:\d\d)/, /([\d.]+) pts · ([\d.]+) reb · ([\d.]+) ast(.*)$/].flatMap((re) => re.exec(line)!.slice(1));
     };
-    expect(averages(bars)).toEqual(averages(site));
+    // (RK-57: the page's line ends with his shots and turnovers; the widget's does not)
+    const shots = / · (FG \S+ · 3P \S+ · [\d.]+ TO|shots and turnovers known for \d+ of \d+ games)/;
+    const [ours, theirsAvg] = [averages(bars), averages(site)];
+    expect(theirsAvg.at(-1)).toMatch(shots);
+    expect(ours).toEqual([...theirsAvg.slice(0, -1), theirsAvg.at(-1)!.replace(shots, '')]);
     const rows = (html: string) => html.split(/(?=data-testid="(?:game|out)-row")/).slice(1);
     const [mine, theirs] = [rows(bars), rows(site)];
     expect(mine.length).toBeGreaterThan(2);

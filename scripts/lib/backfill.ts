@@ -6,6 +6,8 @@ import { compactCounts, countsOf, type UsageCounts } from '../../src/domain/usag
 import type { RawBoxscore } from '../../src/domain/raw.ts';
 import type { Game, PlayerGame, TeamInfo } from '../../src/domain/types.ts';
 
+const sameStints = (a: PlayerGame, b: PlayerGame) => a.stints.length === b.stints.length && a.stints.every((s, i) => s[0] === b.stints[i]![0] && s[1] === b.stints[i]![1]);
+
 /** The committed game with `ptsS` / `stintPts` added, or a reason why not. */
 export function addStintPoints(committed: Game, fresh: Game): { game: Game } | { skip: string } {
   if (committed.id !== fresh.id) return { skip: 'different game' };
@@ -14,13 +16,28 @@ export function addStintPoints(committed: Game, fresh: Game): { game: Game } | {
   const players = [];
   for (const p of committed.players) {
     const f = by.get(p.id);
-    const same = f && f.stints.length === p.stints.length && f.stints.every((s, i) => s[0] === p.stints[i]![0] && s[1] === p.stints[i]![1]);
-    if (!same) return { skip: `stints of ${p.name} differ from the committed file` };
+    if (!f || !sameStints(p, f)) return { skip: `stints of ${p.name} differ from the committed file` };
     const { ptsS: _drop, ...rest } = p;
     void _drop;
     players.push(f.ptsS ? { ...rest, ptsS: f.ptsS } : rest);
   }
   return { game: { ...committed, players, stintPts: true } };
+}
+
+/** RK-57: the committed game with the numbers per stint (`lineS` / `lineBox` / `stintLine`) added, by the same rule. */
+export function addStintLines(committed: Game, fresh: Game): { game: Game } | { skip: string } {
+  if (committed.id !== fresh.id) return { skip: 'different game' };
+  if (!fresh.stintLine) return { skip: 'the box score lacks some of the numbers' };
+  const by = new Map(fresh.players.map((p) => [p.id, p]));
+  const players = [];
+  for (const p of committed.players) {
+    const f = by.get(p.id);
+    if (!f || !sameStints(p, f)) return { skip: `stints of ${p.name} differ from the committed file` };
+    const { lineS: _s, lineBox: _b, ...rest } = p;
+    void _s, void _b;
+    players.push({ ...rest, ...(f.lineS !== undefined ? { lineS: f.lineS } : {}), ...(f.lineBox ? { lineBox: f.lineBox } : {}) });
+  }
+  return { game: { ...committed, players, stintLine: true } };
 }
 
 /**

@@ -7,7 +7,8 @@ import type { Issue } from './validate.ts';
 import { compareStints } from './compareStints.ts';
 
 export function qualityNotes(g: Game, issues: Issue[], rotation?: RawRotation): QualityNote[] {
-  const playerIssues = issues.filter((i) => !i.check.startsWith('box-'));
+  // RK-57: a number that does not add up per stint is left out there; it says nothing about his minutes: no warning.
+  const playerIssues = issues.filter((i) => !i.check.startsWith('box-') && i.check !== 'stint-line');
   if (!playerIssues.length) return [];
   const boxInconsistent = issues.filter((i) => i.check.startsWith('box-'));
   const rotationMatches = rotation ? compareStints(g, rotation).length === 0 : undefined;

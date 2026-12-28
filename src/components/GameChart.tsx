@@ -14,6 +14,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { formatMin, signed } from '../app/labels.ts';
 import { dnpLabel } from '../app/dnp.ts';
 import { shortNames } from '../app/names.ts';
+import { IS_PRIVATE } from '../app/site.ts';
+import { stintLines } from '../app/stintWords.ts';
 import { teamName } from '../app/teams.ts';
 import { CHART, CHART_BOARD, CHART_COMPACT, type ChartGeo } from '../domain/config.ts';
 import type { ReadoutSettings } from '../app/readoutSettings.ts';
@@ -28,6 +30,7 @@ import { PlayerLink, TeamLink } from './Links.tsx';
 import { MarginLabel, MarginSvg } from './MarginStrip.tsx';
 import { usualAt, usualLine, usualStintAt, type Usual } from '../domain/usual.ts';
 import { seasonOf } from '../domain/season.ts';
+import { stintLineOf } from '../domain/stintLine.ts';
 import { mergeContinuous, ptsText, stintSplitText } from '../domain/stints.ts';
 import { HelpLink } from './HelpLink.tsx';
 import { CopyButton } from './CopyButton.tsx';
@@ -56,17 +59,20 @@ function useWidth<T extends HTMLElement>() {
 
 export const totalPlayed = (p: PlayerGame) => p.stints.reduce((x, [s, e]) => x + e - s, 0);
 
+/** RK-5: on court straight through a quarter break: the whole run, with each quarter's part. */
+const inARow = (s: Stint, all: Stint[]) => {
+  const run = mergeContinuous(all).find((x) => x[0] <= s[0] && x[1] >= s[1]);
+  return run && (run[0] < s[0] || run[1] > s[1]) ? ` · in a row: ${stintSplitText(run)}` : '';
+};
+
 /** "Maxey: in Q1 12:00 → out Q1 6:12 · 5:48 · +/- +4 · 8 pts", or "Maxey (off court)". Points only with data. */
 export const stintLine = (name: string, s: Stint | null, pts: number | null = null, all: Stint[] = []) => {
   if (!s) return `${name} (off court)`;
   const fouls = s[3]?.length ? ` · ${s[3].length} foul${s[3].length > 1 ? 's' : ''}` : '';
-  // RK-5: on court straight through a quarter break: the whole run, with each quarter's part.
-  const run = mergeContinuous(all).find((x) => x[0] <= s[0] && x[1] >= s[1]);
-  const across = run && (run[0] < s[0] || run[1] > s[1]) ? ` · in a row: ${stintSplitText(run)}` : '';
-  return `${name}: in ${clockLabel(s[0], true)} → out ${clockLabel(s[1])} · ${formatMin(s[1] - s[0])} · +/- ${signed(s[2])}${ptsText(pts)}${fouls}${across}`;
+  return `${name}: in ${clockLabel(s[0], true)} → out ${clockLabel(s[1])} · ${formatMin(s[1] - s[0])} · +/- ${signed(s[2])}${ptsText(pts)}${fouls}${inARow(s, all)}`;
 };
 
-function ReadoutCard({ r, names, settings, season, usual }: { r: HoverReadout; names: Map<number, string>; settings: ReadoutSettings; season: string; usual: string | null }) {
+function ReadoutCard({ g, r, names, settings, season, usual }: { g: Game; r: HoverReadout; names: Map<number, string>; settings: ReadoutSettings; season: string; usual: string | null }) {
   const [mine, theirs] = r.teams as [HoverReadout['teams'][number], HoverReadout['teams'][number]];
   const name = (p: PlayerGame) => names.get(p.id) ?? p.name;
   const lineup = (t: HoverReadout['teams'][number], muted: boolean) => (
@@ -104,7 +110,9 @@ function ReadoutCard({ r, names, settings, season, usual }: { r: HoverReadout; n
       {settings.lineups === 'both' && lineup(theirs, true)}
       {settings.stint && (
         <div className="rd-stint" data-testid="readout-stint">
-          {stintLine(name(r.player), r.stint, r.stintPts, r.player.stints)}
+          {IS_PRIVATE && r.stint
+            ? stintLines(r.stint, r.stintPts, stintLineOf(g, r.player, r.stint), settings.off).map((l, i) => <div key={i}>{i ? l : `${name(r.player)}: ${l}${inARow(r.stint!, r.player.stints)}`}</div>)
+            : stintLine(name(r.player), r.stint, r.stintPts, r.player.stints)}
         </div>
       )}
       {usual && (
@@ -338,6 +346,7 @@ export function GameChart({ g, trouble, cursor, setCursor, names, segments, read
               tip.content.text
             ) : g.players.some((p) => tip.content.kind === 'player' && p.id === tip.content.id) ? (
               <ReadoutCard
+                g={g}
                 r={hoverReadout(g, tip.content.id, tip.content.t, segments)}
                 names={names}
                 settings={readout}

@@ -71,7 +71,7 @@ test('a bar\'s details are a pop-up over it that moves nothing; only while point
   const bar = row.getByTestId('pl-stint').first();
   await bar.hover();
   const pop = page.getByTestId('readout');
-  await expect(pop).toHaveText(/^In Q1 .* → out Q\d/);
+  await expect(pop).toHaveText(/^(Q1 \d+:\d\d → \d|In Q1 .* → out Q\d)/);
   const [p, b] = [(await pop.boundingBox())!, (await bar.boundingBox())!];
   expect(p.y + p.height).toBeLessThanOrEqual(b.y);
   expect(b.y - (p.y + p.height)).toBeLessThan(12);

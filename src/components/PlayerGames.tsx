@@ -13,6 +13,7 @@ import { missingGames } from '../app/notLoaded.ts';
 import { usePhone, useTapOutside } from '../app/phone.ts';
 import { format, type Route } from '../app/route.ts';
 import { IS_PRIVATE } from '../app/site.ts';
+import { gameLines, stintLines, type NumberKey } from '../app/stintWords.ts';
 import { teamName } from '../app/teams.ts';
 import { TEAM_BY_TRI } from '../data/teams.ts';
 import { withTeamByRule } from '../domain/availability.ts';
@@ -28,6 +29,7 @@ import { playerRR } from '../domain/restReturn.ts';
 import { scheduleTags, type ScheduleTags } from '../domain/scheduleTags.ts';
 import { seasonOf } from '../domain/season.ts';
 import { halves, PARTS, partStints, satTheRest, secondsIn, type ShowPart } from '../domain/showPart.ts';
+import { gameLineOf, stintLineOf } from '../domain/stintLine.ts';
 import { periodEnd, REG_PERIODS } from '../domain/time.ts';
 import type { Game, ScheduleEntry, Stint } from '../domain/types.ts';
 import { AxisLabels, ZoomAxis } from './Axis.tsx';
@@ -137,7 +139,7 @@ export function PlayerHead({ player, name, tag, team, season, teams }: { player:
 }
 
 /** The readout line, his averages (private site) and one row per game. `tools`: buttons beside the readout. */
-export function PlayerGames({ c, player, data, team, season, filters, nav, barPoints, tools, show, pattern, summary }: { c: PlayerSelection; player: number; data: PlayerData; team: string; season: string; filters: F; nav: (r: Route) => void; barPoints: boolean; tools?: ReactNode; /** RK-53 (private site): only this part of each game. */ show?: ShowPart | undefined; /** RK-55 (private site): only the games of this line of a First change box. */ pattern?: PickedPattern | undefined; /** RK-54 (private site): the sentence that says which games are listed; it stands in the heading band. */ summary?: ReactNode }) {
+export function PlayerGames({ c, player, data, team, season, filters, nav, barPoints, off, tools, show, pattern, summary }: { c: PlayerSelection; player: number; data: PlayerData; team: string; season: string; filters: F; nav: (r: Route) => void; barPoints: boolean; /** RK-57: numbers switched off in a bar's pop-up. */ off?: NumberKey[] | undefined; tools?: ReactNode; /** RK-53 (private site): only this part of each game. */ show?: ShowPart | undefined; /** RK-55 (private site): only the games of this line of a First change box. */ pattern?: PickedPattern | undefined; /** RK-54 (private site): the sentence that says which games are listed; it stands in the heading band. */ summary?: ReactNode }) {
   const phone = usePhone();
   const [hover, setHover] = useState<{ game: string; stint: Stint; pts: number | null; bar?: Element | undefined } | null>(null);
   useTapOutside(IS_PRIVATE && !!hover, () => [hover?.bar], () => setHover(null));
@@ -146,6 +148,9 @@ export function PlayerGames({ c, player, data, team, season, filters, nav, barPo
   const part = show ? PARTS[show] : null;
   const total = part ? part.to : periodEnd(c.periods);
   const byId = new Map(c.sel.games.map((g) => [g.id, g]));
+  const boxOf = (id: string) => byId.get(id)?.players.find((p) => p.id === player && p.team === team);
+  // RK-57: a bar's three lines
+  const barLines = (h: { game: string; stint: Stint; pts: number | null }) => stintLines(h.stint, h.pts, stintLineOf(byId.get(h.game), boxOf(h.game), h.stint), off);
   // RK-55: a picked line of a First change box: the rows are its games only (the boxes and averages stay as they are)
   const only = pattern ? pickedGames(c.boxes, pattern) : null;
   const picks = { picked: pattern, href: (p: PickedPattern | undefined) => format({ view: 'player', team, player, season, filters, show, pattern: p }) };
@@ -164,7 +169,7 @@ export function PlayerGames({ c, player, data, team, season, filters, nav, barPo
     <>
       {IS_PRIVATE ? (
         <>
-          {hover?.bar && <StintPop over={hover.bar} text={describeStint(hover.stint, hover.pts)} click={HINTS && !phone ? OPEN_CHART : null} />}
+          {hover?.bar && <StintPop over={hover.bar} lines={barLines(hover)} click={HINTS && !phone ? OPEN_CHART : null} />}
           {phone && (
             <>
               {summary}
@@ -274,7 +279,7 @@ export function PlayerGames({ c, player, data, team, season, filters, nav, barPo
                   <DnpTag label={dnpLabel(r.reason, r.reasonDetail)} />
                 )}
               </div>
-              <div className="num" data-testid="pv-min">{r.played ? formatMin(part ? secondsIn(r.stints, part.from, part.to) : r.min) : '—'}</div>
+              <div className="num" data-testid="pv-min" title={IS_PRIVATE && !phone && r.played ? gameLines(boxOf(r.gameId)!, gameLineOf(byId.get(r.gameId)!, boxOf(r.gameId)!)) : undefined}>{r.played ? formatMin(part ? secondsIn(r.stints, part.from, part.to) : r.min) : '—'}</div>
               {IS_PRIVATE && <Halves of={r.played ? halves(r.stints) : null} />}
               <div className="num pv-stat" data-testid="pv-pts">{r.played ? r.pts : '—'}</div>
               <div className="num pv-stat" data-testid="pv-reb">{r.played ? r.reb : '—'}</div>

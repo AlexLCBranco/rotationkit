@@ -1,9 +1,10 @@
 // Data-integrity checks for a normalized game. Pure; reports problems, never fixes them.
 
+import { countLetters, LINE_KEYS } from './stintLine.ts';
 import type { Game } from './types.ts';
 import { gameLength, periodAt, periodEnd, periodStart } from './time.ts';
 
-export type CheckName = 'box-team-minutes' | 'box-team-plus-minus' | 'minutes' | 'five-on-court' | 'fouls' | 'plus-minus' | 'stint-bounds' | 'overlap' | 'dnp-stints' | 'played-no-stints';
+export type CheckName = 'box-team-minutes' | 'box-team-plus-minus' | 'minutes' | 'five-on-court' | 'fouls' | 'plus-minus' | 'stint-bounds' | 'overlap' | 'dnp-stints' | 'played-no-stints' | 'stint-line';
 
 export interface Issue {
   game: string;
@@ -34,6 +35,12 @@ export function validateGame(g: Game): Issue[] {
 
     const fouls = p.stints.reduce((s, st) => s + (st[3]?.length ?? 0), 0);
     if (fouls !== p.pf) add('fouls', `stint fouls ${fouls} vs box PF ${p.pf}`, p);
+
+    // RK-57: shots, assists, rebounds, turnovers… per stint against the box score (such a number is not shown per stint)
+    if (p.lineBox) {
+      const sum = countLetters(p.lineS ?? '');
+      add('stint-line', `stints vs box: ${LINE_KEYS.flatMap((k) => (p.lineBox![k] === undefined ? [] : [`${k} ${sum[k]} vs ${p.lineBox![k]}`])).join(', ')}`, p);
+    }
 
     const pm = p.stints.reduce((s, st) => s + st[2], 0);
     if (pm !== p.pm) add('plus-minus', `stint +/- ${pm} vs box ${p.pm}`, p);

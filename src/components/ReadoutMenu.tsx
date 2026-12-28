@@ -1,10 +1,13 @@
 // ⚙ Settings (RK-24; was "⚙ Readout"): the chart's switches in one button. Game page: foul-trouble colors, Usual,
-// Compact and what the hover readout shows; player page: points on the bars. Every choice is remembered as before.
+// Compact and what the hover readout shows; player page: points on the bars. Private
+// site: the numbers a bar's readout shows (RK-57). Every choice is remembered as before.
 
 import { HINTS } from '../app/hints.ts';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ReadoutSettings } from '../app/readoutSettings.ts';
 import { useTapOutside } from '../app/phone.ts';
+import { IS_PRIVATE } from '../app/site.ts';
+import { NUMBERS } from '../app/stintWords.ts';
 
 const LINEUPS: [ReadoutSettings['lineups'], string][] = [
   ['both', 'Both teams'],
@@ -52,6 +55,26 @@ export function SettingsMenu({ value, onChange, barsOnly = false, toggles }: { v
                 Foul counts
               </label>
             </>
+          )}
+          {IS_PRIVATE && (
+            <fieldset data-testid="readout-numbers">
+              <legend>When you point at a bar, also show</legend>
+              {NUMBERS.map((n) => (
+                <label key={n.key}>
+                  <input
+                    type="checkbox"
+                    checked={!value.off?.includes(n.key)}
+                    onChange={(e) => {
+                      const { off = [], ...rest } = value;
+                      const next = e.target.checked ? off.filter((k) => k !== n.key) : [...off, n.key];
+                      onChange({ ...rest, ...(next.length ? { off: next } : {}) });
+                    }}
+                    data-testid={`readout-number-${n.key}`}
+                  />
+                  {n.setting}
+                </label>
+              ))}
+            </fieldset>
           )}
           <label>
             <input type="checkbox" checked={value.barPoints} onChange={(e) => onChange({ ...value, barPoints: e.target.checked })} data-testid="bar-points-toggle" />

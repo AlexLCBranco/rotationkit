@@ -1,6 +1,25 @@
 {
+  "0022500045": "Numbers per stint (RK-57), play-by-play vs box score: Trey Murphy III defensive rebounds 4 vs 5; Herbert Jones defensive rebounds 4 vs 3. Left out of his bars' readout.",
+  "0022500081": "Numbers per stint (RK-57), play-by-play vs box score: Desmond Bane threes tried 7 vs 6. Left out of his bars' readout.",
   "0022500093": "Box score: HOU minutes total 13880s; Kevin Durant's Q4 stint missing from his box minutes. gamerotation agrees with play-by-play.",
+  "0022500116": "Numbers per stint (RK-57), play-by-play vs box score: Noah Clowney threes tried 3 vs 4. Left out of his bars' readout.",
+  "0022500132": "Numbers per stint (RK-57), play-by-play vs box score: DeMar DeRozan offensive rebounds 0 vs 1; Devin Carter shots tried 2 vs 3, threes tried 1 vs 2. Left out of his bars' readout.",
+  "0022500166": "Numbers per stint (RK-57), play-by-play vs box score: Franz Wagner defensive rebounds 2 vs 3; Jonathan Isaac defensive rebounds 3 vs 2. Left out of his bars' readout.",
+  "0022500338": "Numbers per stint (RK-57), play-by-play vs box score: Josh Minott shots tried 4 vs 3, offensive rebounds 1 vs 0. Left out of his bars' readout.",
   "0022500374": "Box score +/- off by 1 for Agbaji and Murray-Boyles; gamerotation PT_DIFF agrees with play-by-play.",
+  "0022500587": "Numbers per stint (RK-57), play-by-play vs box score: Isaac Okoro steals 3 vs 4; Tre Jones steals 2 vs 1. Left out of his bars' readout.",
   "0022500722": "Same-second free throws between two substitution batches; NBA's +/- attribution not reproducible (stints/minutes correct).",
-  "0022500753": "Austin Reaves +/- off by 1 (technical FT at Q3 start); no gamerotation to confirm (stints/minutes correct)."
+  "0022500753": "Austin Reaves +/- off by 1 (technical FT at Q3 start); no gamerotation to confirm (stints/minutes correct). Numbers per stint (RK-57), play-by-play vs box score: Austin Reaves free throws made 5 vs 6, free throws tried 6 vs 7. Left out of his bars' readout.",
+  "0022500805": "Numbers per stint (RK-57), play-by-play vs box score: Nickeil Alexander-Walker turnovers 3 vs 4. Left out of his bars' readout.",
+  "0022600009": "Numbers per stint (RK-57), play-by-play vs box score: Steven Adams defensive rebounds 0 vs 1. Left out of his bars' readout.",
+  "0022600028": "Numbers per stint (RK-57), play-by-play vs box score: Ace Bailey defensive rebounds 3 vs 4. Left out of his bars' readout.",
+  "0022600096": "Numbers per stint (RK-57), play-by-play vs box score: Jaden McDaniels assists 4 vs 3; Ayo Dosunmu assists 9 vs 10. Left out of his bars' readout.",
+  "0022600102": "Numbers per stint (RK-57), play-by-play vs box score: Kris Dunn defensive rebounds 5 vs 4. Left out of his bars' readout.",
+  "0022600208": "Numbers per stint (RK-57), play-by-play vs box score: Alperen Sengun defensive rebounds 6 vs 7. Left out of his bars' readout.",
+  "0022600218": "Numbers per stint (RK-57), play-by-play vs box score: Jalen Brunson blocks 2 vs 1; Andre Drummond defensive rebounds 3 vs 2. Left out of his bars' readout.",
+  "0022600302": "Numbers per stint (RK-57), play-by-play vs box score: Ty Jerome turnovers 2 vs 3. Left out of his bars' readout.",
+  "0022600330": "Numbers per stint (RK-57), play-by-play vs box score: Walter Clayton Jr. turnovers 1 vs 2. Left out of his bars' readout.",
+  "0022600345": "Numbers per stint (RK-57), play-by-play vs box score: Giannis Antetokounmpo shots tried 18 vs 19, offensive rebounds 8 vs 9. Left out of his bars' readout.",
+  "0022600368": "Numbers per stint (RK-57), play-by-play vs box score: Bub Carrington turnovers 1 vs 2. Left out of his bars' readout.",
+  "0022601218": "Numbers per stint (RK-57), play-by-play vs box score: Ivica Zubac offensive rebounds 4 vs 5; Tyrese Haliburton shots tried 17 vs 18. Left out of his bars' readout."
 }

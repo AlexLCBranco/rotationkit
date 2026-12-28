@@ -59,7 +59,7 @@ test('1900 x 870: the bars take the whole width, twice as tall, 14 px, nothing c
 
   // the averages (RK-54: one line, over the 4th-quarter line and the rows)
   const avg = page.getByTestId('player-avg-top');
-  await expect(avg).toHaveText(/^Average, \d+ games played: \d+:\d\d · 1st half \d+:\d\d · 2nd half \d+:\d\d( · overtime \d+:\d\d( a game)? \(\d+ games?\))? · [\d.]+ pts · [\d.]+ reb · [\d.]+ ast$/);
+  await expect(avg).toHaveText(/^Average, \d+ games played: \d+:\d\d · 1st half \d+:\d\d · 2nd half \d+:\d\d( · overtime \d+:\d\d( a game)? \(\d+ games?\))? · [\d.]+ pts · [\d.]+ reb · [\d.]+ ast · FG \d+% · 3P \d+% · \d+\.\d TO$/);
   const a = (await avg.boundingBox())!;
   expect(a.y + a.height).toBeLessThanOrEqual(grid.y);
   expect(grid.y - (a.y + a.height)).toBeLessThan(40);

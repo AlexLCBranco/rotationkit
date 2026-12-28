@@ -13,28 +13,6 @@ Every item of this walk-through (RK-50 to RK-57) is for the private site, by his
 
 The player page, from the same walk-through (owner, 2026-12-27, with pictures of Davion Mitchell's page on his 1900 px screen, where the first game row started two thirds of the way down). How he gets there: "the search player thing". What he looks for: "usually its about his second half and or 4th quarter rotation". Colours are not part of these items: "colors are whatever right now we figure that out later". Sketches were shown in Claude chat and are not in the repo: the words here are what was agreed, and the builder shows him the result.
 
-### RK-57 — A bar's readout says his whole line for that stretch: shots, percentages, turnovers and more
-**In short:** Pointing at a bar shows, for just that stretch on the floor, his points, shots made and tried with the percentage, threes, free throws, assists, rebounds, turnovers, fouls and plus-minus.
-**Batch:** E
-**Sites:** private only
-**Why (owner, 2026-12-27, picture of the readout box "In Q1 12:00 → out Q1 3:38 · 8:22 · +/- +4 · 2 pts · foul at Q1 10:07"):** "if u gonna give me a box like this u gotta give me more stuff like fg fga percentages turnovers shit like that".
-**What:**
-1. Today a stint carries its clock, length, plus-minus, points (`ptsS`) and fouls, all worked out from the NBA's play-by-play (`src/domain/stintsPbp.ts`, PROJECT.md "Points per stint"). The same play-by-play is the only source for this item: nothing is estimated or spread from the game's totals.
-2. First read what the play-by-play really gives per play and per player (made and missed field goals with 2 or 3, free throws, assists, rebounds off / def, turnovers, steals, blocks) and say the list in the report. Only what it gives is built; a number it does not give is left out of the readout, never shown as 0.
-3. The data job stores them per stint, parallel to `stints` like `ptsS`, each event put in a stint by the same rule as points (`stintIndexFor`). A game file says it has them (as `Game.stintPts` does), and a backfill script fills the older games of both seasons, only where the stints match, as the points backfill did. A check: per player and game the stints add up to the box score's totals; a game where they do not is listed in `known-issues.json` and shows only what adds up.
-4. The readout (the pop-up of RK-54 on the player page; the readout line of the game chart too), three short lines:
-   - "Q1 12:00 → 3:38 · 8:22 on the floor"
-   - "2 pts · 1-3 FG (33%) · 0-1 3P · 0-0 FT"
-   - "1 ast · 2 reb · 1 TO · 1 foul (Q1 10:07) · +/- +4"
-   No attempts: "0-0 FG" with no percentage. A stint across a quarter break keeps today's per-quarter clock line first.
-5. "Settings" (the readout's own, `ReadoutMenu.tsx`) lists the new numbers so any can be switched off; all on at first.
-6. The same line for the whole selection on a game row: pointing at the row's Min shows that game's line from the box score, and the average line over the rows (RK-54) gains "FG 45% · 3P 38% · 2.1 TO" once every game of the selection has the numbers; until then it says for how many games it has them.
-7. The file sizes: say in the report how much bigger a game file and the season's download get, and stop to ask the owner if a page's first load grows by more than a tenth.
-8. A game older than the backfill reaches, or one the check dropped: the readout says "shots and turnovers not available for this game" on its second line.
-**Chosen in Claude chat, not yet confirmed by the owner:** the three lines and their order; assists, rebounds, threes and free throws added beside what he named; point 6.
-**Tests:** unit: the per-stint numbers of a fixture game add up to its box score for every player; a same-clock free throw after a sub lands in the right stint; a stint with no shot. e2e: hover a bar → the three lines; switch "Turnovers" off in Settings → gone.
-**Estimate:** build ~150 min · suite ~6 min
-
 "Going all out" on the private site (owner, 2026-12-27: asked for "a list where going all out would improve stuff", then "all ur suggestions are fine and fuck the prop lines"). Prop lines beside his minutes are not planned: paid odds data. Nothing here is for the public site.
 
 ### RK-58 — A watchlist: star the players you follow

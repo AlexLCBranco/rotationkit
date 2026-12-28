@@ -172,6 +172,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
             filters={route.filters}
             nav={nav}
             barPoints={readout.barPoints}
+            off={readout.off}
             show={route.show}
             pattern={route.pattern}
             summary={summary}
