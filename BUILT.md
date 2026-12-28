@@ -20,6 +20,9 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 - RK-57 — A bar's readout says his whole line for that stretch: shots, percentages, turnovers and more (v0.38.0)
   On your own copy, pointing at a bar shows, for just that stretch, his points, shots with the percentage, threes, free throws, assists, rebounds, turnovers, fouls and plus-minus; Settings can switch each one off.
 
+### Internal
+- Copy-as-picture test: it waits until the dashed "usual" outlines are on the chart before it copies
+
 ## 2026-12-27
 - RK-56 — Pointing at anything clickable says where the click goes (v0.37.0)
   On your own copy, a small message shows while you point at a link, bar, square, name or button, and its last line says what a click does, like "Click: open this game's rotation chart"; a click on a bar on a player's page now opens that game.

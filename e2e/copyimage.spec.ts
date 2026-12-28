@@ -36,6 +36,8 @@ test('game chart: one PNG wider than 1,200 px, "Copied" and back, no button / ho
   const errors = trackErrors(page);
   await page.goto(GAME);
   await settle(page);
+  // the dashed "usual" outlines load after the chart: both copies are of the whole chart, so wait for them
+  await expect(page.getByTestId('usual-stint').first()).toBeAttached();
   const button = page.getByTestId('copy-game');
   await expect(button).toHaveAttribute('title', "Copy this game's chart, both teams, as a picture");
   // hover a stint: the hover card and the cursor line are on screen, then copy from the keyboard (the mouse stays)
