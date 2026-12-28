@@ -18,7 +18,7 @@ The player page, from the same walk-through (owner, 2026-12-27, with pictures of
 ### RK-60 — Your own names for the patterns
 **In short:** The patterns in the First change boxes can carry the names you use, starting with "Mitchell minutes" for "starts, rests, finishes".
 **Batch:** F
-Blocked: waits for rotationkit RK-55
+**Unblocked (2026-12-28):** rotationkit RK-55 shipped (v0.36.0)
 **Sites:** private only
 **Why (owner, 2026-11-21):** "Donovan Mitchell minutes" is his name for a player who plays the start of the quarter, rests in the middle and comes back to finish; he did not want his own names on a public site. 2026-12-27: the site is private, "go all out".
 **What:**
