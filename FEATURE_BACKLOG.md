@@ -109,6 +109,23 @@ Blocked: waits for rotationkit RK-55
 **Tests:** unit: stints from a half-played fixture play-by-play equal the first half of the finished one. e2e with a stubbed function: the LIVE line, a bar that grows between two answers, no request when the tab is hidden.
 **Estimate:** build ~150 min · suite ~6 min
 
+From the owner's batch of 2026-12-28 (Claude chat).
+
+### RK-69 — Compare: two players, or one player against himself
+**In short:** A "Compare" button puts two sets of rotation bars one above the other: two players, two stretches of one player, or one game against his usual.
+**Batch:** K
+**Sites:** private only
+**Why (owner, 2026-12-28):** "compare option on rotationkit". Asked what to compare: "2 players and same player two stretches / usual stretch to a game".
+**What:**
+1. Where: the player page. A "Compare" button in its filter bar opens a second half under the first, on the same clock scale (the quarters line up exactly), each half with its own small filter bar.
+2. Three ways to fill the second half, one switch: **Another player** (the search box; same filters as the first half until changed), **Same player, another stretch** (his own second set of filters: Last 5 against Season, With X against Without X, Home against Away…), **One game against his usual** (pick one of his games: that game's bar on top, his usual pattern over the chosen filters under it).
+3. Between the two halves, one line of differences in plain words, from numbers the page already has: minutes, and by quarter when he first sits and when he comes back ("Q4: usually sits at 7:10, that night played all 12").
+4. The address holds the comparison, so it can be reopened; "Close compare" goes back to the page as it was.
+5. Phone (390 px): the halves stack and nothing scrolls sideways.
+**Chosen in Claude chat, not yet confirmed by the owner:** the line of differences (step 3); stacked rather than side by side, so the clocks line up.
+**Tests:** unit: the differences line from two fixtures. e2e desktop and phone: each of the three ways shows two halves on one scale; the address reopens it.
+**Estimate:** build ~120 min · suite ~6 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 _(empty)_
