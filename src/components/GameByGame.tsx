@@ -3,6 +3,8 @@
 // A game he missed shows an empty strip with the reason. Clicking a strip opens that game.
 
 import { HINTS, OPEN_CHART } from '../app/hints.ts';
+import { gameByGame, TIDY } from '../app/explain.ts';
+import { TipQ } from './HelpLink.tsx';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { formatMin, shortDate } from '../app/labels.ts';
 import { format, type Route } from '../app/route.ts';
@@ -183,13 +185,11 @@ export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, rowCli
 /** RK-24: Game by game's legend (under the chart on desktop, behind the "?" on a phone). */
 export function GameByGameLegend({ sel, phone }: { sel: Selection; phone: boolean }) {
   const games = lastGames(sel.games);
+  const words = gameByGame(Math.min(GAME_BY_GAME.games, games.length), games.some((g) => g.periods > 4), phone);
   return (
     <span className="legend-part" data-testid="gbg-legend">
-      <span className="gc-legend-title">Game by game:</span>
-      <span className="muted">
-        his actual stints in the last {Math.min(GAME_BY_GAME.games, games.length)} game{games.length === 1 ? '' : 's'} of this selection, newest on top · {phone ? 'tap' : 'click'} a strip
-        to open the game{games.some((g) => g.periods > 4) ? ' · overtime is not shown (MIN includes it)' : ''}
-      </span>
+      <span className="gc-legend-title">Game by game{TIDY && !phone ? '' : ':'}</span>
+      {TIDY && !phone ? <TipQ text={words} testId="view-note" /> : <span className="muted">{words}</span>}
     </span>
   );
 }

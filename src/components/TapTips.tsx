@@ -8,6 +8,8 @@ import { POP_EVENTS, popRoot, sizePop } from '../app/kit.ts';
 import { useTapOutside } from '../app/phone.ts';
 
 const SKIP = 'input, select, textarea, option, .gc-content, .sq-row';
+/** The small "?" (TipQ): it only says its words, also inside a label or a fold's name. */
+const NOTE = '.help-q[role=note]';
 
 /**
  * RK-48: `within` = only for what is inside this element (a widget on the whiteboard, whose page has its own rules) and,
@@ -25,7 +27,7 @@ export function TapTips({ within }: { within?: React.RefObject<HTMLElement | nul
       const el = t.closest('[title]');
       const text = el?.getAttribute('title')?.trim();
       // Buttons, links and labels act on tap; their hover text stays a desktop hint.
-      if (!el || el.closest('a, button, label, summary, [role=button], [role=separator]')) return;
+      if (!el || (!el.matches(NOTE) && el.closest('a, button, label, summary, [role=button], [role=separator]'))) return;
       if (text) setTip((cur) => (cur?.el === el ? null : { text, el }));
     };
     // RK-41: a link tagged data-longpress-tip shows its hover text on a long press (touch) instead of the phone's menu.
@@ -39,10 +41,14 @@ export function TapTips({ within }: { within?: React.RefObject<HTMLElement | nul
     };
     // (the whiteboard's page may stop these before they reach the document)
     const on: Pick<Document, 'addEventListener' | 'removeEventListener'> = (within?.current as unknown as Document | null | undefined) ?? document;
+    // (a click on it does not flip the switch or the fold it stands in)
+    const onClick = (e: Event) => (e.target as Element | null)?.closest?.(NOTE) && e.preventDefault();
     on.addEventListener('pointerup', onUp);
+    on.addEventListener('click', onClick);
     on.addEventListener('contextmenu', onMenu);
     return () => {
       on.removeEventListener('pointerup', onUp);
+      on.removeEventListener('click', onClick);
       on.removeEventListener('contextmenu', onMenu);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -19,7 +19,7 @@ import { useElementWidth } from '../app/hooks.ts';
 import { AxisLabels, periodLabel, ZoomAxis } from './Axis.tsx';
 import { PatternLines, type LinePicks } from './PatternBoxes.tsx';
 import type { PlayerSelection } from './PlayerGames.tsx';
-import { TipQ } from './PlayerSide.tsx';
+import { TipQ } from './HelpLink.tsx';
 import { NotInNumbers } from './SelectionSummary.tsx';
 
 const plural = (n: number, w = 'game') => `${n} ${w}${n === 1 ? '' : 's'}`;

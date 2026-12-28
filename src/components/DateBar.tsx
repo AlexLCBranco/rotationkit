@@ -7,12 +7,8 @@ import { HINTS } from '../app/hints.ts';
 import { useEffect, useRef } from 'react';
 import { dayLabel, longDate } from '../app/labels.ts';
 import { easternToday, todayTarget } from '../domain/today.ts';
-import { PATTERN_CONFIG } from '../domain/config.ts';
+import { GARBAGE_RULE } from '../app/explain.ts';
 import { HelpLink } from './HelpLink.tsx';
-
-const B = PATTERN_CONFIG.blowout;
-/** The blowout rule in words, from its settings. */
-export const GARBAGE_RULE = `In the 4th quarter and overtime, with under ${B.underSecondsLeft / 60}:00 left in the period, while the margin is ${B.margin}+ (its minutes and the points scored in it). The 3rd quarter never counts as garbage time.`;
 
 interface Props {
   /** Days with games, ascending. */

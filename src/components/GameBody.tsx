@@ -5,6 +5,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { loadTeamGames } from '../app/data.ts';
 import { useAsync } from '../app/hooks.ts';
 import { formatMin, longDate, signed } from '../app/labels.ts';
+import { chartHint, DATA_NOTE, FOUL_COLORS, TIDY } from '../app/explain.ts';
 import type { ReadoutSettings } from '../app/readoutSettings.ts';
 import { teamName } from '../app/teams.ts';
 import type { ScheduleTags } from '../domain/scheduleTags.ts';
@@ -122,6 +123,7 @@ export interface ChartSettings {
 
 /** RK-24: the chart's legend and hints, in one place (desktop: under the chart; phone: behind the "?"). */
 function ChartHints({ trouble, phone }: { trouble: boolean; phone: boolean }) {
+  const tidy = TIDY && !phone; // (a phone has all of it behind one "?")
   return (
     <>
       <span className="legend-part" data-testid="trouble-legend">
@@ -137,19 +139,27 @@ function ChartHints({ trouble, phone }: { trouble: boolean; phone: boolean }) {
             <span>
               <i className="lvl-trouble" /> Foul trouble
             </span>
-            <span className="muted">(thresholds adjust per quarter)</span>
-            <HelpLink section="fouls" />
+            {!tidy && <span className="muted">{FOUL_COLORS}</span>}
+            <HelpLink section="fouls" says={tidy ? FOUL_COLORS : undefined} />
           </>
         ) : (
           <span className="muted">Foul-trouble colors off (⚙ Settings)</span>
         )}
       </span>
-      <span className="legend-part muted" data-testid="chart-hint">
-        {phone ? 'Tap a row for both lineups at that moment; drag the clock handle to move it.' : 'Hover a row for both lineups at that moment; click to pin it.'}
-      </span>
-      <span className="legend-part help-q-labelled">
-        What is a bar? <HelpLink section="bar" />
-      </span>
+      {tidy ? (
+        <span className="legend-part help-q-labelled" data-testid="chart-hint">
+          The chart <HelpLink section="bar" says={`${chartHint(false)}\nWhat is a bar?`} />
+        </span>
+      ) : (
+        <>
+          <span className="legend-part muted" data-testid="chart-hint">
+            {chartHint(phone)}
+          </span>
+          <span className="legend-part help-q-labelled">
+            What is a bar? <HelpLink section="bar" />
+          </span>
+        </>
+      )}
     </>
   );
 }
@@ -160,7 +170,7 @@ export function QualityWarning({ g }: { g: Game }) {
   if (!g.quality) return null;
   return (
     <div className="warn box" data-testid="quality-warning">
-      <strong>⚠ Data note.</strong> <HelpLink section="datanote" /> Stints and minutes below come from play-by-play and are used in patterns. The box score disagrees for:
+      <strong>⚠ Data note.</strong> <HelpLink section="datanote" says={TIDY ? DATA_NOTE : undefined} /> {!TIDY && `${DATA_NOTE} `}The box score disagrees for:
       <ul>
         {g.quality.map((q, i) => (
           <li key={i}>{qualityLine(g, q)}</li>

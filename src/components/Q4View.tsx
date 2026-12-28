@@ -6,6 +6,7 @@
 import { ClickLine } from './Hints.tsx';
 import { usePhone } from '../app/phone.ts';
 import { HINTS, OWN_POP } from '../app/hints.ts';
+import { Q4_STORY, q4Chart, TIDY } from '../app/explain.ts';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { formatMin } from '../app/labels.ts';
 import { teamName } from '../app/teams.ts';
@@ -20,7 +21,7 @@ import { TeamLogo } from './Headshot.tsx';
 import { PlayerLink, TeamLink } from './Links.tsx';
 import { Q4_MARGIN_STRIP_PX, MarginLabel, MarginSvg } from './MarginStrip.tsx';
 import { seasonOf } from '../domain/season.ts';
-import { HelpLink } from './HelpLink.tsx';
+import { HelpLink, TipQ } from './HelpLink.tsx';
 import { CopyButton } from './CopyButton.tsx';
 import { gameCopyTitle } from '../domain/copyTitle.ts';
 import { setFooterSlot } from './Footer.tsx';
@@ -107,9 +108,7 @@ export function Q4View({ g, trouble, setTrouble, first = null }: { g: Game; trou
           <span>Foul trouble colors</span>
           <HelpLink section="fouls" />
         </label>
-        <span className="muted">
-          4th quarter{g.periods > 4 ? ' + overtime' : ''} only · closers first · hover for both lineups, click to pin
-        </span>
+        {!TIDY && <span className="muted">{q4Chart(g.periods > 4)}</span>}
       </div>
       <div className="q4-wrap">
       <div
@@ -147,7 +146,9 @@ export function Q4View({ g, trouble, setTrouble, first = null }: { g: Game; trou
           </div>
           <div className="q4-row q4-axis" style={{ height: AXIS_PX }}>
             <div className="q4-left q4-colhead">
-              <span className="q4-name">Player</span>
+              <span className="q4-name">
+                Player{TIDY && <TipQ text={q4Chart(g.periods > 4)} testId="q4-note" />}
+              </span>
               <span className="q4-num" title="Minutes in Q4 + OT">
                 MIN
               </span>
@@ -198,8 +199,10 @@ export function Q4View({ g, trouble, setTrouble, first = null }: { g: Game; trou
         {cursor && <LineupCard g={g} t={cursor.t} pinned={cursor.pinned} lineX={LEFT + x(cursor.t)} y={cursor.y} names={names} onClose={() => setCursor(null)} />}
       </div>
       <aside className="q4-story" data-testid="q4-story" aria-label="Every lineup change, in words" style={{ maxHeight: Math.max(240, box.vh - box.top - BOTTOM_MARGIN) }}>
-        <h3>Every change</h3>
-        <p className="muted q4-story-hint">Hover a sentence to see the moment on the chart; click to pin it.</p>
+        <h3>
+          Every change{TIDY && <TipQ text={Q4_STORY} testId="q4-story-note" />}
+        </h3>
+        {!TIDY && <p className="muted q4-story-hint">{Q4_STORY}</p>}
         <p className="q4-story-text">
           {story.map((x, i) => (
             <span

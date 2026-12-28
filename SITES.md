@@ -17,6 +17,7 @@ Public: not live yet
 - A ☆ next to a player's name (his page, the roster, the search) that puts him in "My players": his last game in one line on Home, a "My players" switch on Leaders, first in an empty search; "Export my list" / "Import my list" at the bottom of every page (stars, notes and your own names)
 - Your own names for what a player does in a quarter ("Mitchell minutes" = starts, rests, finishes), typed in Settings: in the First change boxes, on Averages, and in the name of Leaders' third view. The whiteboard widgets keep the plain words
 - On a player's page, "+ note": short notes you type about him, each with its day, and a small dot by his name on the roster and in "My players" that shows the newest one
+- The sentences that explain a page (Home, a game, Averages, Leaders, a player) stand behind a small "?" next to the thing they explain, and all together in a part of "How to read this"; the public site writes them on the page
 - Three live widgets for the gauntlet whiteboard (a player's rotation bars, one game's chart, first changes): the site offers their files, and lets only the gauntlet read them
 
 ## Only on the public site

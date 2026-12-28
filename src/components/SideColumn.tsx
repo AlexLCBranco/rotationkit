@@ -3,6 +3,8 @@
 // Layout rule and data: domain/sideColumn.ts. Bars: the player page's StintBars (RK-38's label rules).
 
 import { HINTS, OPEN_CHART } from '../app/hints.ts';
+import { KEEP_ROW, lastGameNote, LET_GO, TIDY } from '../app/explain.ts';
+import { TipQ } from './HelpLink.tsx';
 import { dayLabel, formatMin, localDay, localTime, shortDate, longDate } from '../app/labels.ts';
 import { format, type Route } from '../app/route.ts';
 import { teamName } from '../app/teams.ts';
@@ -56,7 +58,7 @@ export function LastGameCard({ missing = [], ...c }: Common & { missing?: Schedu
           {missingWhen(newer, c.team)} · <span className="not-loaded">{NOT_LOADED}</span>
         </p>
       )}
-      <h3 className="side-head">{newer ? 'The game before it' : 'Last game'}</h3>
+      <h3 className="side-head">{newer ? 'The game before it' : 'Last game'}{TIDY && <TipQ text={lastGameNote(c.season, !!newer)} testId="last-game-note" />}</h3>
       <p className="lg-line">
         <a href={format(gameRoute(g.id, c))} className="plain-link lg-date">
           {longDate(g.date)}
@@ -97,7 +99,7 @@ export function LastGameCard({ missing = [], ...c }: Common & { missing?: Schedu
       ) : (
         <p className="muted lg-none">Everyone played.</p>
       )}
-      <p className="side-note">The latest game of the {c.season} season{newer ? ' that has data' : ''}. The filters on the left do not change it.</p>
+      {!TIDY && <p className="side-note">{lastGameNote(c.season, !!newer)}</p>}
     </section>
   );
 }
@@ -115,6 +117,12 @@ export function LastFiveGames({ player, name, pinned, ...c }: Common & { player:
             <PlayerLink id={player} team={c.team} season={c.season}>
               {name}
             </PlayerLink>
+            {TIDY && (
+              <>
+                {pinned && <span className="muted"> · pinned</span>}
+                <TipQ text={pinned ? LET_GO : KEEP_ROW} testId="last-five-note" />
+              </>
+            )}
           </>
         )}
       </h3>
@@ -124,7 +132,7 @@ export function LastFiveGames({ player, name, pinned, ...c }: Common & { player:
         </p>
       ) : (
         <>
-          <p className="side-note">{pinned ? 'Pinned. Click his row again, or press Esc, to let go.' : 'Click his row to keep him here.'}</p>
+          {!TIDY && <p className="side-note">{pinned ? `Pinned. ${LET_GO}` : KEEP_ROW}</p>}
           {games.length === 0 && <p className="muted">He has not played a game for this team this season.</p>}
           {games.map((g) => {
             const p = g.players.find((x) => x.id === player && x.team === c.team)!;
@@ -204,7 +212,7 @@ export function NextGameBox({ schedule, played, missing = [], ...c }: Common & {
             <a href={format(gameRoute(last.game.id, c))} className="plain-link">
               ({shortDate(last.game.date)} {last.home ? 'vs' : '@'} {last.opp})
             </a>
-            :
+            :{TIDY && <TipQ text={MISSED_TITLE} testId="missed-note" />}
           </p>
           {last.out.length ? (
             <ul className="lg-list" data-testid="missed-last-list">
@@ -223,7 +231,7 @@ export function NextGameBox({ schedule, played, missing = [], ...c }: Common & {
           ) : (
             <p className="muted lg-none">Everyone played.</p>
           )}
-          <p className="side-note">{MISSED_TITLE}</p>
+          {!TIDY && <p className="side-note">{MISSED_TITLE}</p>}
         </div>
       )}
     </section>

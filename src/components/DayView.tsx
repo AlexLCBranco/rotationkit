@@ -9,6 +9,7 @@ import { useAsync } from '../app/hooks.ts';
 import { missingGames } from '../app/notLoaded.ts';
 import { NOT_LOADED } from '../domain/notLoaded.ts';
 import { formatMin, longDate } from '../app/labels.ts';
+import { cardFive, Q4_LEADERS, TIDY } from '../app/explain.ts';
 import { format, type DayQuery, type Nav, type Route } from '../app/route.ts';
 import { TEAM_BY_TRI } from '../data/teams.ts';
 import { scheduleTags } from '../domain/scheduleTags.ts';
@@ -22,7 +23,7 @@ import { Headshot, TeamCellLogo, TeamLogo } from './Headshot.tsx';
 import { PlayerLink, TeamLink } from './Links.tsx';
 import { ScheduleChips } from './ScheduleChips.tsx';
 import { PageRows, Row, SeasonChips } from './PageRows.tsx';
-import { HelpLink } from './HelpLink.tsx';
+import { HelpLink, TipQ } from './HelpLink.tsx';
 import { HomeTop } from './HomeTop.tsx';
 import { MyPlayers } from './MyPlayers.tsx';
 import { IS_PRIVATE } from '../app/site.ts';
@@ -99,6 +100,7 @@ export function DayView({ seasons, season, route, nav, rememberedTeam }: Props) 
           <div className="dv-key-line">
           <KeyQ question="What do the marks mean" testId="dv-key">
           <div className="dv-key">
+            {TIDY && <span data-testid="dv-key-five">The five names: {cardFive(c.games.some((g) => (g.entry?.periods ?? 0) > REG_PERIODS))}</span>}
             <span>
               <span className="fq-mark">Q4</span> played the whole 4th quarter <HelpLink section="fullq4" />
             </span>
@@ -120,11 +122,12 @@ export function DayView({ seasons, season, route, nav, rememberedTeam }: Props) 
           <section className="dv-leaders" aria-label="Q4 minutes leaders of the day">
             <h2>
               Q4 minutes leaders <span className="muted">· {c.date ? longDate(c.date) : ''}</span>
+              {TIDY && <TipQ text={Q4_LEADERS} testId="dv-leaders-note" />}
             </h2>
             <div className="dv-leaders-opts">
               <NoBlowoutsToggle checked={q.noBlowouts} onChange={(b) => set({ noBlowouts: b })} label="No blowouts" />
             </div>
-            <p className="muted ld-note">Regulation 4th quarter only (overtime never counts), all of the day's finished games; ties at 10th all shown.</p>
+            {!TIDY && <p className="muted ld-note">{Q4_LEADERS}</p>}
             {c.leaders.length === 0 ? (
               <p className="muted" data-testid="dv-leaders-empty">
                 {c.games.some((g) => c.noData.has(g.id)) ? `${NOT_LOADED}.` : 'No finished games.'}
@@ -301,7 +304,7 @@ function GameCard({ sg, noData, g, tagsOf, open }: { sg: SlateGame; /** RK-47: p
           {NOT_LOADED}
         </p>
       )}
-      {sg.finished && <p className="muted dv-legend">On court at the end of regulation{extra ? ' (before OT)' : ''}</p>}
+      {sg.finished && !TIDY && <p className="muted dv-legend">{cardFive(!!extra)}</p>}
     </article>
   );
 }

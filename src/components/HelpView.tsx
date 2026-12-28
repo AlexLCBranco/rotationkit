@@ -6,6 +6,7 @@ import { useEffect, useMemo } from 'react';
 import { loadGame, loadIndex, loadQuarters } from '../app/data.ts';
 import { dnpLabel } from '../app/dnp.ts';
 import { foulRules, fullQ4Rule, garbageRule, HELP_SECTIONS, insideLabelRule, isHelpSection, nightRule, usualRule, type HelpSection } from '../app/help.ts';
+import { explained } from '../app/explain.ts';
 import { useAsync } from '../app/hooks.ts';
 import { formatMin, shortDate } from '../app/labels.ts';
 import type { Route } from '../app/route.ts';
@@ -297,6 +298,24 @@ export function HelpView({ route, season }: { route: Extract<Route, { view: 'hel
           <p>We never change the data to hide a mismatch.</p>
         </>,
       )}
+
+      {IS_PRIVATE &&
+        part(
+          'questions',
+          <>
+            <p>Point at a small "?" on a page (or tap it) and it says one of these lines.</p>
+            {explained(season).map(([place, lines]) => (
+              <div key={place} data-testid="help-questions">
+                <h3>{place}</h3>
+                <ul>
+                  {lines.map((l) => (
+                    <li key={l}>{l}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </>,
+        )}
     </div>
   );
 }

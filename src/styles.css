@@ -1083,6 +1083,9 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
 }
 .help-q:hover, .help-q:focus-visible { color: #06121f; background: var(--accent); border-color: var(--accent); outline: none; }
 th .help-q { margin-left: 2px; }
+/* RK-62 (private site): Home's heading is its search box's name; the roster's one column head */
+h1.home-search-label { margin: 0; font-weight: 400; }
+.pl-roster-head { font-size: 10.5px; margin: 0 4px 2px; text-align: right; }
 .help-q-labelled { color: var(--muted); white-space: nowrap; }
 .gc-dnp-head { font-size: 12px; padding: 4px 0 0 4px; }
 .dv-key-line { grid-column: 1 / -1; }

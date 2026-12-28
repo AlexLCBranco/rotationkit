@@ -2,6 +2,7 @@
 // Everything from quarters.json (src/domain/fullQ4.ts). The by-date view moved to the Games tab's By day view.
 
 import { HINTS } from '../app/hints.ts';
+import { FULLQ4_NO_BLOWOUTS, fullQ4Note, TIDY } from '../app/explain.ts';
 import { useMemo, useState } from 'react';
 import { loadQuarters } from '../app/data.ts';
 import { useAsync } from '../app/hooks.ts';
@@ -83,18 +84,19 @@ export function FullQ4View({ seasons, season, route, nav }: Props) {
         {seg('Minutes in the 4th', q.threshold, [['full', '12:00 exact'], ['11', '11:00+']], (v) => set({ threshold: v }))}
         <NoBlowoutsToggle checked={q.noBlowouts} onChange={(b) => set({ noBlowouts: b })} />
       </div>
-      <p className="muted ld-note" data-testid="fq-note">
-        Players on court for {q.threshold === 'full' ? 'the entire regulation 4th quarter (12:00)' : 'at least 11:00 of the regulation 4th quarter'}. Overtime never counts. <span data-testid="fq-set">Counts {SET_WORDS[gset]} games only.</span>
-        {q.noBlowouts ? ' Games with 4th-quarter garbage time are left out (they count neither as played nor as full).' : ''}{' '}
+      {!TIDY && <p className="muted ld-note" data-testid="fq-note">
+        {fullQ4Note(q.threshold === 'full')} <span data-testid="fq-set">Counts {SET_WORDS[gset]} games only.</span>
+        {q.noBlowouts ? ` ${FULLQ4_NO_BLOWOUTS}` : ''}{' '}
         <HelpLink section="fullq4" />
-      </p>
+      </p>}
       {data.status === 'loading' && <p className="muted">Loading…</p>}
       {data.status === 'error' && <p className="error">Could not load: {data.error}</p>}
       {c && (
         <div className="fq-layout">
           <section className="fq-board" aria-label="Season leaderboard">
             <h2>
-              Season leaderboard <span className="muted">· {season} · {thLabel(q.threshold)}</span>
+              Season leaderboard <span className="muted">· {season}{TIDY && <span data-testid="fq-set"> · {SET_WORDS[gset]}</span>} · {thLabel(q.threshold)}</span>
+              {TIDY && <HelpLink section="fullq4" says={[fullQ4Note(q.threshold === 'full'), ...(q.noBlowouts ? [FULLQ4_NO_BLOWOUTS] : [])].join('\n')} />}
             </h2>
             {q.mine && !c.board.length && <NoneOfMine />}
             {(() => {

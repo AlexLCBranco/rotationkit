@@ -5,6 +5,8 @@
 
 import { ClickLine } from './Hints.tsx';
 import { HINTS, OWN_POP } from '../app/hints.ts';
+import { NO_STRETCH, NO_STRETCH_WHY, TIDY, TYPICAL, typicalBars } from '../app/explain.ts';
+import { TipQ } from './HelpLink.tsx';
 import { usePhone } from '../app/phone.ts';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { formatMin } from '../app/labels.ts';
@@ -179,7 +181,7 @@ export function PatternChart({ sel, tp, names, showRare, onToggleRare, rowClick,
                 )}
                 {!typical.length && (
                   <span className="gc-none" style={{ top: CHART.laneTopPx, height: CHART.barPx }} data-testid="no-typical">
-                    No regular stretch — his minutes move around (hover for counts)
+                    {TIDY ? NO_STRETCH : NO_STRETCH_WHY}
                   </span>
                 )}
                 {layout.bars.map((b, i) => (
@@ -293,6 +295,8 @@ export function RareToggle({ count, games, open, onToggle }: { count: number; ga
 
 /** RK-24: Typical stints' legend (under the chart on desktop, behind the "?" on a phone): two short lines. */
 export function TypicalLegend({ sel, tp, phone }: { sel: Selection; tp: TeamPattern; phone: boolean }) {
+  const bars = typicalBars(tp.games >= 2, sel.games.some((g) => g.periods > 4), phone);
+  const tidy = TIDY && !phone;
   return (
     <span className="legend-group" data-testid="typical-legend">
       <span className="legend-part">
@@ -303,13 +307,9 @@ export function TypicalLegend({ sel, tp, phone }: { sel: Selection; tp: TeamPatt
         <span>
           <i className="lvl-typ-mid" /> 50–{Math.round(STRONG_SHARE * 100)}%
         </span>
-        <span className="muted">(stretches he plays in at least half of his games)</span>
+        {tidy ? <TipQ text={[TYPICAL, bars, NO_STRETCH_WHY].join('\n')} testId="view-note" /> : <span className="muted">{TYPICAL}</span>}
       </span>
-      <span className="legend-part muted">
-        {tp.games >= 2 ? `bars under ${formatMin(TEAM_PATTERN.minBarSeconds)} not drawn · ` : ''}
-        {phone ? 'tap' : 'hover'} a bar for exact counts
-        {sel.games.some((g) => g.periods > 4) ? ' · Overtime is not shown here.' : ''}
-      </span>
+      {!tidy && <span className="legend-part muted">{bars}</span>}
     </span>
   );
 }

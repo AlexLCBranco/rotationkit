@@ -13,7 +13,8 @@ import { LEADER_MIN_GAMES, leaders, type LeaderOpts, type LeaderRow, type Leader
 import { formatUsg } from '../domain/usage.ts';
 import { USG_TITLE } from '../app/labels.ts';
 import type { Window } from '../domain/patterns.ts';
-import { DateBar, GARBAGE_RULE } from './DateBar.tsx';
+import { DateBar } from './DateBar.tsx';
+import { atLeast, GARBAGE_OUT, GARBAGE_RULE, PER_GAME, TIDY } from '../app/explain.ts';
 import { LeadersNight, useNight } from './LeadersNight.tsx';
 import { IS_PRIVATE } from '../app/site.ts';
 import { stars } from '../app/watch.ts';
@@ -27,7 +28,7 @@ import { leadersHows, leadersHowRoute } from '../app/nav.ts';
 import { Headshot, TeamCellLogo } from './Headshot.tsx';
 import { PlayerLink, TeamLink, useLinkContext } from './Links.tsx';
 import { playerHref } from '../app/links.ts';
-import { HelpLink } from './HelpLink.tsx';
+import { HelpLink, TipQ } from './HelpLink.tsx';
 
 interface Props {
   seasons: string[];
@@ -101,7 +102,7 @@ export function LeadersView({ seasons, season, route, nav }: Props) {
         <label className="toggle" title={GARBAGE_RULE}>
           <input type="checkbox" checked={q.noGarbage} onChange={(e) => set({ noGarbage: e.target.checked })} />
           <span>Hide garbage time</span>
-          <HelpLink section="garbage" />
+          <HelpLink section="garbage" says={TIDY ? GARBAGE_OUT : undefined} />
         </label>
         {IS_PRIVATE ? (
           seg<Window | 'night'>(
@@ -119,14 +120,20 @@ export function LeadersView({ seasons, season, route, nav }: Props) {
       {isNight && <LeadersNight night={night} season={season} q={q} filters={route.filters} onSort={(s) => set({ sort: s })} />}
       {!isNight && <p className="muted ld-note" data-testid="leaders-note">
         {partName}
-        {q.ot ? ' + overtime' : ''} · per game played · {window === 'season' ? `the ${season} season` : `each team's last ${window} games`} · players with at least {need} ·{' '}
-        {rows.length} players · <span data-testid="leaders-set">{SET_WORDS[gset]} games only</span>.{' '}
+        {q.ot ? ' + overtime' : ''} · {!TIDY && `${PER_GAME} · `}{window === 'season' ? `the ${season} season` : `each team's last ${window} games`} · {!TIDY && `${atLeast(need)} · `}
+        {rows.length} players · <span data-testid="leaders-set">{SET_WORDS[gset]} games only</span>
+        {TIDY ? (
+          <TipQ text={`${PER_GAME}\n${atLeast(need)}`} testId="leaders-tip" />
+        ) : (
+        <>.{' '}
         {q.noGarbage ? (
           <span data-testid="garbage-note">
-            Garbage time left out: {GARBAGE_RULE.charAt(0).toLowerCase() + GARBAGE_RULE.slice(1)}
+            {GARBAGE_OUT}
           </span>
         ) : (
           <span data-testid="garbage-note">Garbage time included.</span>
+        )}
+        </>
         )}
       </p>}
       {!isNight && file.status === 'loading' && <p className="muted">Loading…</p>}

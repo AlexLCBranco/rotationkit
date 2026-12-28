@@ -13,6 +13,7 @@ import { missedLastGame, MISSED_TITLE, nextGame, nextGameWords, sharedFloor } fr
 import type { NotPlayed } from '../domain/sideColumn.ts';
 import { newerThanLast, NOT_LOADED } from '../domain/notLoaded.ts';
 import { easternToday } from '../domain/today.ts';
+import { TipQ } from './HelpLink.tsx';
 import { PlayerLink, TeamLink } from './Links.tsx';
 import type { PlayerData } from './PlayerGames.tsx';
 
@@ -91,15 +92,6 @@ function WithoutThem({ picked, never, nameOf, filters, onFilters }: { picked: No
     >
       See him without {who}
     </button>
-  );
-}
-
-/** A small "?" that says its words on hover (a tap on a phone, TapTips); it opens nothing. */
-export function TipQ({ text, testId }: { text: string; testId?: string }) {
-  return (
-    <span className="help-q" role="note" tabIndex={0} title={text} aria-label={text} data-capture-exclude="true" data-testid={testId}>
-      ?
-    </span>
   );
 }
 

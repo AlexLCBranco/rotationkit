@@ -9,7 +9,7 @@ import { format } from './route.ts';
 import { IS_PRIVATE } from './site.ts';
 import { USUAL_MIN_GAMES } from '../domain/leaders.ts';
 
-export type HelpSection = 'bar' | 'numbers' | 'fouls' | 'garbage' | 'usual' | 'fullq4' | 'dnp' | 'schedule' | 'usg' | 'lastnight' | 'datanote';
+export type HelpSection = 'bar' | 'numbers' | 'fouls' | 'garbage' | 'usual' | 'fullq4' | 'dnp' | 'schedule' | 'usg' | 'lastnight' | 'datanote' | 'questions';
 
 /** Sections in page order: id, heading, and what the small "?" next to the term says on hover. */
 export const HELP_SECTIONS: [HelpSection, string, string][] = [
@@ -25,6 +25,8 @@ export const HELP_SECTIONS: [HelpSection, string, string][] = [
   // RK-50: Leaders on one night is on the private site only
   ...(IS_PRIVATE ? ([['lastnight', '"Last night" and "Usually" on Leaders', 'What do "Last night" and "Usually" count?']] as [HelpSection, string, string][]) : []),
   ['datanote', '⚠ Data note', 'What is a data note?'],
+  // RK-62: the sentences that stand behind a "?" on the private site
+  ...(IS_PRIVATE ? ([['questions', 'What each small "?" says', 'What does each small "?" say?']] as [HelpSection, string, string][]) : []),
 ];
 
 export const isHelpSection = (s: string | null): s is HelpSection => HELP_SECTIONS.some(([id]) => id === s);

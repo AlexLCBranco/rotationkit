@@ -3,6 +3,8 @@
 // happened; a mouse click opens the game, on touch a second tap on the same square does.
 
 import { HINTS, OPEN_CHART } from '../app/hints.ts';
+import { SQUARES } from '../app/explain.ts';
+import { TipQ } from './HelpLink.tsx';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTapOutside } from '../app/phone.ts';
@@ -104,7 +106,7 @@ export function MissedBadge({ tag }: { tag: MissedTag | null }) {
 }
 
 /** The legend's words for the squares (one line, plain words). */
-export function SquaresLegend() {
+export function SquaresLegend({ tidy = false }: { /** RK-62: the words behind a "?". */ tidy?: boolean }) {
   return (
     <span className="sq-legend" data-testid="squares-legend">
       <span>
@@ -116,7 +118,7 @@ export function SquaresLegend() {
       <span>
         <i className="sq sq-out" /> {STATUS_WORDS.out}
       </span>
-      <span className="muted">· newest first · bars: games played only</span>
+      {tidy ? <TipQ text={SQUARES} testId="squares-note" /> : <span className="muted">· {SQUARES}</span>}
     </span>
   );
 }

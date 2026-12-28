@@ -5,6 +5,7 @@
 // A player → his page for that season (most recent team), current filters kept.
 
 import { HINTS } from '../app/hints.ts';
+import { TipQ } from './HelpLink.tsx';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { loadPlayers } from '../app/data.ts';
 import { useAsync } from '../app/hooks.ts';
@@ -231,7 +232,7 @@ export function GoAnywhere({ entries, nav }: { entries: GoEntry[]; nav: (r: Rout
 
 /** RK-20: Home's big "Find a player or team" box. The same search as Go anywhere; the results hang under the box
  * while it has text. */
-export function HomeSearch({ entries, nav, phone = false }: { entries: GoEntry[]; nav: (r: Route) => void; phone?: boolean }) {
+export function HomeSearch({ entries, nav, phone = false, says }: { entries: GoEntry[]; nav: (r: Route) => void; phone?: boolean; /** RK-62 (private site): its name is the page's heading, with these words behind a "?". */ says?: string }) {
   const [focused, setFocused] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const s = useGoSearch(entries, nav, () => input.current?.blur());
@@ -239,9 +240,15 @@ export function HomeSearch({ entries, nav, phone = false }: { entries: GoEntry[]
   const open = focused && !!s.q.trim();
   return (
     <div className="home-search" data-testid="home-search">
-      <label className="home-search-label" htmlFor="home-search-input">
-        Find a player or team
-      </label>
+      {says ? (
+        <h1 className="home-search-label">
+          <label htmlFor="home-search-input">Find a player or team</label> <TipQ text={says} testId="site-note" />
+        </h1>
+      ) : (
+        <label className="home-search-label" htmlFor="home-search-input">
+          Find a player or team
+        </label>
+      )}
       <input
         ref={input}
         id="home-search-input"

@@ -1,5 +1,6 @@
 import { ClickLine } from './Hints.tsx';
 import { HINTS } from '../app/hints.ts';
+import { CLOSE_GAMES, CLOSERS, GARBAGE_MINUTES, heatHint, TIDY } from '../app/explain.ts';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { NAME_COL_MIN, nameColWidth } from '../app/nameWidth.ts';
 import { appearanceIndex, loadSchedule, loadTeamGames } from '../app/data.ts';
@@ -25,16 +26,14 @@ import { PlayerLink, TeamLink } from './Links.tsx';
 import { PlayerName } from './PlayerName.tsx';
 import { GameByGame, GameByGameLegend } from './GameByGame.tsx';
 import { closersTable, type CloserRow } from '../domain/closers.ts';
-import { CLOSE_GAME } from '../domain/config.ts';
 import type { Game as G } from '../domain/types.ts';
 import { IS_PRIVATE } from '../app/site.ts';
 import { boxesHelp } from '../domain/quarterPatterns.ts';
 import { usePatternNames } from '../app/patternNames.ts';
 import { boxesOf, PatternTds } from './PatternBoxes.tsx';
-import { TipQ } from './PlayerSide.tsx';
 import { SitHeads, SitKey, SitTds, sitOf } from './SitCells.tsx';
 import { rosterOf, SelectionSummary, withoutWW } from './SelectionSummary.tsx';
-import { HelpLink } from './HelpLink.tsx';
+import { HelpLink, TipQ } from './HelpLink.tsx';
 import { GameSquares, MissedBadge, SquaresLegend } from './GameSquares.tsx';
 import { gameMarks, missedTag, type GameMark, type MissedTag } from '../domain/missedGames.ts';
 import { seasonOf } from '../domain/season.ts';
@@ -317,7 +316,7 @@ function TeamBlock({
           <i className="excluded-swatch" />
           only garbage time (excluded)
         </span>
-        <span className="muted">{onPhone ? 'Tap' : 'Hover or tap'} a strip for details.</span>
+        {TIDY && !onPhone ? <TipQ text={heatHint(false)} testId="view-note" /> : <span className="muted">{heatHint(onPhone)}</span>}
       </span>
     );
   const legends = (onPhone: boolean) =>
@@ -325,7 +324,7 @@ function TeamBlock({
       <>
         {legend(onPhone)}
         <span className="legend-part">
-          <SquaresLegend />
+          <SquaresLegend tidy={TIDY && !onPhone} />
         </span>
       </>
     );
@@ -461,7 +460,8 @@ function AveragesTable({ qa, sel, names }: { qa: QuarterAverages[]; sel: Selecti
   return (
     <details className={`avg-table${boxes ? ' qp-wide' : ''}`} open>
       <summary>
-        Minutes & fouls per game <span className="muted">· {basedOn(sel.games.length, sel.filters.set)}{sel.filters.blowout ? ' · garbage-time minutes excluded (fouls always count)' : ''}</span>
+        Minutes & fouls per game <span className="muted">· {basedOn(sel.games.length, sel.filters.set)}{sel.filters.blowout && !TIDY ? ` · ${GARBAGE_MINUTES}` : ''}</span>
+        {TIDY && sel.filters.blowout && <TipQ text={GARBAGE_MINUTES} testId="averages-note" />}
       </summary>
       <div className="table-wrap">
         <table className={`tbl${boxes ? ' qp-table' : ''}`} data-testid="averages-table">
@@ -536,9 +536,10 @@ function ClosersTable({ games, sel, names }: { games: G[]; sel: Selection; names
       <summary>
         Closers{' '}
         <span className="muted" data-testid="closers-based-on">
-          · {close.length ? `based on ${close.length} close game${close.length === 1 ? '' : 's'} · ${SET_WORDS[sel.filters.set ?? 'regular']}` : 'no close games in this selection'} (margin ≤ {CLOSE_GAME.margin} at some point in
-          the last {CLOSE_GAME.lastSeconds / 60}:00 of Q4 or in overtime)
+          · {close.length ? `based on ${close.length} close game${close.length === 1 ? '' : 's'} · ${SET_WORDS[sel.filters.set ?? 'regular']}` : 'no close games in this selection'}
+          {!TIDY && ` ${CLOSERS}`}
         </span>
+        {TIDY && <TipQ text={CLOSERS} testId="closers-note" />}
       </summary>
       {rows.length > 0 && (
         <div className="closers-body">
@@ -587,7 +588,7 @@ function CloseGames({ close, sel }: { close: G[]; sel: Selection }) {
   return (
     <section className="closers-games" data-testid="closers-games" aria-label="The close games">
       <h3>
-        The {list.length} close game{list.length === 1 ? '' : 's'} <span className="muted">· newest first · click one for its 4th quarter</span>
+        The {list.length} close game{list.length === 1 ? '' : 's'} {TIDY ? <TipQ text={CLOSE_GAMES} testId="close-games-note" /> : <span className="muted">· {CLOSE_GAMES}</span>}
       </h3>
       <table className="tbl">
         <thead>

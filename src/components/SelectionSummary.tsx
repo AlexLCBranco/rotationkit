@@ -2,6 +2,8 @@
 // whiteboard's widgets (RK-48).
 
 import { HINTS } from '../app/hints.ts';
+import { ESTIMATED, FLAGGED, TIDY } from '../app/explain.ts';
+import { TipQ } from './HelpLink.tsx';
 import { andList, basedOn, describeSelection } from '../app/labels.ts';
 import { shortNames } from '../app/names.ts';
 import { notInNumbers } from '../domain/notLoaded.ts';
@@ -97,7 +99,7 @@ export function SelectionSummary({
               With {who}: {games(ww.withGames)} · Without: {games(ww.withoutGames)}
             </>
           )}
-          {ww.withoutEstimated && <span className="est"> (estimated — some games have no official inactive list)</span>}
+          {ww.withoutEstimated && <span className="est"> (estimated{TIDY ? <TipQ text={ESTIMATED} testId="est-note" /> : ` — ${ESTIMATED}`})</span>}
           {ww.notWithTeam > 0 && (
             <span className="muted">
               {' '}
@@ -130,7 +132,7 @@ export function SelectionSummary({
       )}
       {!short && flagged > 0 && (
         <p className="warn" data-testid="flag-summary">
-          ⚠ {flagged} game{flagged === 1 ? '' : 's'} in this selection {flagged === 1 ? 'has' : 'have'} a data note (shown in the player and game views).
+          ⚠ {flagged} game{flagged === 1 ? '' : 's'} in this selection {flagged === 1 ? 'has' : 'have'} a data note{TIDY ? <TipQ text={FLAGGED} testId="flag-note" /> : ` ${FLAGGED}.`}
         </p>
       )}
     </div>

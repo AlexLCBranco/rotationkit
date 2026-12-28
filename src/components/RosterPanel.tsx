@@ -2,6 +2,8 @@
 // kept); the current player highlighted. Desktop: a narrow column left of the page. Phone: a "Roster" toggle.
 
 import { HINTS } from '../app/hints.ts';
+import { ROSTER_MINUTES, TIDY } from "../app/explain.ts";
+import { TipQ } from "./HelpLink.tsx";
 import { useState } from "react";
 import { loadSeasonAppearances, loadTeamGames } from "../app/data.ts";
 import { useAsync } from "../app/hooks.ts";
@@ -88,6 +90,11 @@ export function RosterPanel({
           {data.status === "error" && (
             <p className="error">Could not load the roster.</p>
           )}
+          {TIDY && data.status === "ok" && (
+            <p className="pl-roster-head muted">
+              Min <TipQ text={ROSTER_MINUTES} testId="roster-note" />
+            </p>
+          )}
           {data.status === "ok" && (
             <ol className="pl-roster-list">
               {data.value.roster.map((p) => (
@@ -114,8 +121,8 @@ export function RosterPanel({
               ))}
             </ol>
           )}
-          {data.status === "ok" && (
-            <p className="pl-roster-note muted">Minutes per game this season</p>
+          {!TIDY && data.status === "ok" && (
+            <p className="pl-roster-note muted">{ROSTER_MINUTES}</p>
           )}
         </div>
       )}

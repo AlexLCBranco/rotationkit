@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-28
+- RK-62 — No text written for strangers, on every page (v0.43.0)
+  On your own copy, the sentences that explain a page stand behind a small "?" next to the thing they explain, so every page starts with its content; "How to read this" has them all in one list.
 - Game page: going back to the chart is faster (v0.42.3)
   The closed "lineups" lists under the chart are now made only when you open them.
 - Game page: a click on a player's name always works, also right when the page opens (v0.42.2)

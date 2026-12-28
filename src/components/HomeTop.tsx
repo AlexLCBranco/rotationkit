@@ -9,6 +9,7 @@ import { goEntries, navContext } from '../app/nav.ts';
 import { usePhone } from '../app/phone.ts';
 import { recentPlayers } from '../app/recent.ts';
 import { format, type Nav, type Route } from '../app/route.ts';
+import { TIDY } from '../app/explain.ts';
 import { SITE_TAGLINE } from '../app/site.ts';
 import { teamName } from '../app/teams.ts';
 import { TEAM_BY_TRI } from '../data/teams.ts';
@@ -35,8 +36,8 @@ export function HomeTop({ route, season, rememberedTeam, nav }: Props) {
   const lastTeam = rememberedTeam ? TEAM_BY_TRI.get(rememberedTeam) : undefined;
   return (
     <section className="home-top" aria-label="Start" data-testid="home-top">
-      <h1 className="home-title">{SITE_TAGLINE}</h1>
-      <HomeSearch entries={entries} nav={nav} phone={phone} />
+      {!TIDY && <h1 className="home-title">{SITE_TAGLINE}</h1>}
+      <HomeSearch entries={entries} nav={nav} phone={phone} {...(TIDY ? { says: SITE_TAGLINE } : {})} />
       <div className="home-row">
         {(lastTeam || lastPlayer) && (
           <div className="home-back" data-testid="home-back">

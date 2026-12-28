@@ -3,11 +3,12 @@
 // games sit beside the table at 1280 px and wider, under it on smaller screens; each opens that game's 4th quarter.
 
 import { HINTS } from '../app/hints.ts';
+import { MAIN_PLAYERS, REST_CLOCKS, REST_GAMES, REST_RULE, TIDY } from '../app/explain.ts';
+import { TipQ } from './HelpLink.tsx';
 import { useMemo } from 'react';
 import { loadRestReturn } from '../app/data.ts';
 import { useAsync } from '../app/hooks.ts';
 import { format, type Nav, type Q4RestQuery, type Route } from '../app/route.ts';
-import { CLOSE_GAME } from '../domain/config.ts';
 import { RR, rrRows, sortRows, type RRRow, type RRSort } from '../domain/restReturn.ts';
 import { SET_WORDS, type GameSet } from '../domain/gameSet.ts';
 import { withSet } from '../domain/patterns.ts';
@@ -67,6 +68,10 @@ export function Q4RestView({ seasons, season, route, nav }: Props) {
     );
   };
 
+  const exampleWords =
+    example &&
+    `Example: ${example.name} did it in ${example.hits} of his ${example.close} close games; he usually sat down with ${mins(example.sit)} left and came back with ${mins(example.back)} left.`;
+
   return (
     <div className="page wide">
       <PageRows
@@ -95,21 +100,24 @@ export function Q4RestView({ seasons, season, route, nav }: Props) {
             Everyone
           </button>
         </div>
-      </div>
-      <p className="muted ld-note" data-testid="rr-rule">
-        A game counts when he is on the court as the 4th quarter starts (12:00), sits down, comes back in the same quarter and is still on the court for the
-        last {RR.lastSeconds / 60}:00, in a close game (the score was {CLOSE_GAME.margin} points or less apart at some point in the last {CLOSE_GAME.lastSeconds / 60}:00 of
-        the 4th or in overtime).
-      </p>
-      <p className="muted ld-note" data-testid="rr-note">
-        {q.all ? 'Every player' : `Main players = each team's ${RR.topPerTeam} players with the most minutes per game`} · {SET_WORDS[gset]} games only · the times are the clock in the 4th quarter.
-        {example && (
-          <>
-            {' '}
-            Example: {example.name} did it in {example.hits} of his {example.close} close games; he usually sat down with {mins(example.sit)} left and came back with {mins(example.back)} left.
-          </>
+        {TIDY && (
+          <span className="muted rr-set" data-testid="rr-note">
+            {SET_WORDS[gset]} games only
+            <TipQ text={[REST_RULE, ...(q.all ? [] : [MAIN_PLAYERS]), REST_CLOCKS, ...(exampleWords ? [exampleWords] : [])].join('\n')} testId="rr-rule" />
+          </span>
         )}
-      </p>
+      </div>
+      {!TIDY && (
+        <>
+          <p className="muted ld-note" data-testid="rr-rule">
+            {REST_RULE}
+          </p>
+          <p className="muted ld-note" data-testid="rr-note">
+            {q.all ? 'Every player' : MAIN_PLAYERS} · {SET_WORDS[gset]} games only · {REST_CLOCKS}
+            {exampleWords && ` ${exampleWords}`}
+          </p>
+        </>
+      )}
       {file.status === 'loading' && <p className="muted">Loading…</p>}
       {file.status === 'error' && <p className="error">Could not load: {file.error}</p>}
       {rows && rows.length === 0 && q.mine && <NoneOfMine />}
@@ -194,7 +202,8 @@ function PlayerGames({ row, season, filters }: { row: RRRow; season: string; fil
   return (
     <section className="rr-games" data-testid="rr-games" data-player={row.id} data-team={row.team} aria-label={`${row.name}'s games`}>
       <h3>
-        {row.name} · {row.team} <span className="muted">· {row.hits} game{row.hits === 1 ? '' : 's'}, newest first · tap one for its 4th quarter</span>
+        {row.name} · {row.team} <span className="muted">· {row.hits} game{row.hits === 1 ? '' : 's'}{!TIDY && `, ${REST_GAMES}`}</span>
+        {TIDY && <TipQ text={REST_GAMES} testId="rr-games-note" />}
       </h3>
       <table className="tbl">
         <thead>

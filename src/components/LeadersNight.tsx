@@ -2,6 +2,7 @@
 // part picked, and beside the ranked one his usual number of the season (domain/leaders.ts, nightLeaders).
 
 import { HINTS } from '../app/hints.ts';
+import { nightNote, TAP_LINE } from '../app/explain.ts';
 import { Fragment, useMemo, useState } from 'react';
 import { loadIndex, loadQuarters, loadSchedule } from '../app/data.ts';
 import { useAsync } from '../app/hooks.ts';
@@ -10,7 +11,7 @@ import { missingGames } from '../app/notLoaded.ts';
 import { usePhone } from '../app/phone.ts';
 import { format, type LeadersQuery, type Route } from '../app/route.ts';
 import { inSet } from '../domain/gameSet.ts';
-import { nightLeaders, USUAL_MIN_GAMES, type LeaderOpts, type NightRow, type QuartersFile } from '../domain/leaders.ts';
+import { nightLeaders, type LeaderOpts, type NightRow, type QuartersFile } from '../domain/leaders.ts';
 import { NOT_LOADED } from '../domain/notLoaded.ts';
 import { slateDates } from '../domain/slate.ts';
 import type { GameIndexEntry, ScheduleEntry } from '../domain/types.ts';
@@ -104,9 +105,7 @@ export function LeadersNight({ night, season, q, filters, onSort }: { night: Nig
       <p className="muted ld-note" data-testid="leaders-note">
         {q.part === 'q4' ? '4th quarter' : 'Second half'}
         {q.ot ? ' + overtime' : ''}
-        {date ? ` of the games on ${shortDate(date)}` : ''}, one line per player. {q.noGarbage ? 'Garbage time is left out.' : 'Garbage time is counted.'} USG% is for the whole game.
-        <br />
-        "Usually" = what he does per game in the {season} regular season, counted the same way. "new" = fewer than {USUAL_MIN_GAMES} games so far. <HelpLink section="lastnight" />
+        {date ? ` of the games on ${shortDate(date)}` : ''} <HelpLink section="lastnight" says={[...nightNote(season, q.noGarbage), ...(phone ? [TAP_LINE] : [])].join('\n')} />
       </p>
       {night.missing.length > 0 && (
         <p className="not-loaded ln-missing" data-testid="night-missing">
@@ -218,7 +217,6 @@ function PhoneTable({ rows, sort, gameLink }: TableProps) {
   const rest = (['min', 'pts', 'usg'] as const).filter((k) => k !== sort);
   return (
     <>
-      <p className="muted ld-note">Tap a line for his other numbers.</p>
       <table className="tbl ln-table phone" data-testid="night-table">
         <thead>
           <tr>

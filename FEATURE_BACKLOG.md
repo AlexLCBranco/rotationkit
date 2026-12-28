@@ -15,19 +15,6 @@ The player page, from the same walk-through (owner, 2026-12-27, with pictures of
 
 "Going all out" on the private site (owner, 2026-12-27: asked for "a list where going all out would improve stuff", then "all ur suggestions are fine and fuck the prop lines"). Prop lines beside his minutes are not planned: paid odds data. Nothing here is for the public site.
 
-### RK-62 — No text written for strangers, on every page
-**In short:** Every sentence that explains how to read the site moves behind a "?", on all pages, so each page starts with its content.
-**Batch:** G
-**Sites:** private only
-**What:**
-1. Go through Home, Games (a game, the 4th-quarter view, Full Q4), Averages, Leaders (its three views) and the player page: every line whose job is to explain a rule, a mark or a number ("players with at least 3 of the last 5…", "Each dot is a player…", the garbage-time rule under Leaders' switches, the tagline on Home) leaves the page.
-2. Each goes into the hover of one "?" beside the thing it explains, word for word, and stays on "How to read this". Nothing is deleted from the help page.
-3. What stays visible: names of things, counts, and any words that change with the filters (which games are listed, how many).
-4. The report lists every line moved, page by page, so he can ask for one back.
-5. A test holds the result: on a 1920 × 1080 window the first row of content of each page starts no lower than 300 px from the top of the page area.
-**Tests:** e2e desktop: the 300 px rule on every page; each "?" opens its text. Phone: no sideways scroll.
-**Estimate:** build ~80 min · suite ~6 min
-
 ### RK-63 — From a player, one click to your other tools
 **In short:** The player's left column gets a row of small buttons: his page on the StatMuse builder, the team on CalendarKit, tonight's game board on the whiteboard, and the last box score on Hoops Junkie.
 **Batch:** G
