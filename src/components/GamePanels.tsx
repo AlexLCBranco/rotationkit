@@ -80,12 +80,14 @@ export function CursorPanel({
 }
 
 export function LineupList({ g, team, segs, names, onPick }: { g: Game; team: string; segs: LineupSegment[]; names: Map<number, string>; onPick: (t: number) => void }) {
+  // The table (hundreds of links) is made when the list is first opened: closed, it only slowed the page down.
+  const [opened, setOpened] = useState(false);
   return (
-    <details className="lineups" data-testid="lineup-list">
-      <summary>
+    <details className="lineups" data-testid="lineup-list" onToggle={(e) => e.currentTarget.open && setOpened(true)}>
+      <summary onClick={() => setOpened(true)}>
         {team} lineups ({segs.length})
       </summary>
-      <div className="table-wrap">
+      {opened && <div className="table-wrap">
         <table className="tbl">
           <thead>
             <tr>
@@ -117,7 +119,7 @@ export function LineupList({ g, team, segs, names, onPick }: { g: Game; team: st
             ))}
           </tbody>
         </table>
-      </div>
+      </div>}
     </details>
   );
 }

@@ -154,6 +154,20 @@ test('lineup cursor: 5 per team, fouls at that moment, pin; lineup list moves th
   await page.screenshot({ path: `screenshots/game-cursor-${info.project.name}.png` });
 });
 
+test('a closed lineup list costs nothing: its rows are made when it is opened (mouse or keyboard), and stay', async ({ page }) => {
+  await page.goto('/game/0022500093');
+  const lists = page.getByTestId('lineup-list');
+  await expect(lists).toHaveCount(2);
+  await expect(page.getByTestId('lineup-row')).toHaveCount(0);
+  for (const [i, open] of [() => lists.nth(0).locator('summary').click(), () => lists.nth(1).locator('summary').press('Enter')].entries()) {
+    await open();
+    await expect(lists.nth(i).getByTestId('lineup-row').first()).toBeVisible();
+    // as many rows as the closed line promises: "ORL lineups (24)"
+    const n = Number((await lists.nth(i).locator('summary').textContent())!.match(/\((\d+)\)/)![1]);
+    await expect(lists.nth(i).getByTestId('lineup-row')).toHaveCount(n);
+  }
+});
+
 test('minutes & fouls by quarter: PF totals equal the box score; per-quarter sums match; sortable', async ({ page }) => {
   const g = load('2025-26', '0022500093');
   await page.goto('/game/0022500093');
