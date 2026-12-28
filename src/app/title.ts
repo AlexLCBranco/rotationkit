@@ -1,6 +1,7 @@
 // What the browser tab says for each page (RK-9 / RK-16): the page's own part; src/app/site.ts adds the site's name.
 // The same words are written into each generated page's <title> and link preview (RK-14), so they are pure functions.
 
+import { q4RestName } from './patternNames.ts';
 import { longDate } from './labels.ts';
 import type { Route } from './route.ts';
 import { teamName } from './teams.ts';
@@ -27,7 +28,7 @@ export function pageTitle(r: Route, d: TitleData): string | null {
   if (r.view === 'help') return 'How to read this';
   if (r.view === 'leaders') return `Leaders · ${d.season}`;
   if (r.view === 'fullq4') return `Full 4th quarters · ${d.season}`;
-  if (r.view === 'q4rest') return `4th quarter: rest and return · ${d.season}`;
+  if (r.view === 'q4rest') return `${q4RestName()} · ${d.season}`;
   if (r.view === 'day') return r.day.date ? `Games of ${longDate(r.day.date)}` : null;
   if (r.view === 'playerName') return r.name || null;
   if (r.view === 'player') return d.playerName ? playerTitle(d.playerName, r.team) : `${teamName(r.team)} · ${d.season}`;

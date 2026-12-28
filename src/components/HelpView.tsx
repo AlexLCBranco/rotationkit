@@ -9,6 +9,7 @@ import { foulRules, fullQ4Rule, garbageRule, HELP_SECTIONS, insideLabelRule, isH
 import { useAsync } from '../app/hooks.ts';
 import { formatMin, shortDate } from '../app/labels.ts';
 import type { Route } from '../app/route.ts';
+import { q4RestName } from '../app/patternNames.ts';
 import { IS_PRIVATE, SITE_NAME, SITE_TAGLINE } from '../app/site.ts';
 import { inSet } from '../domain/gameSet.ts';
 import { nightLeaders } from '../domain/leaders.ts';
@@ -210,7 +211,7 @@ export function HelpView({ route, season }: { route: Extract<Route, { view: 'hel
           <p>Overtime does not count. With "No blowouts" on, games with garbage time in the 4th quarter are left out.</p>
           {IS_PRIVATE && (
             <p data-testid="help-rest-rules">
-              "Starts, rests, finishes" in a First change box counts every game he played like that. "4th quarter: rest and return" on Leaders counts only close games where he then stayed on the court for the last {formatClock(RR.lastSeconds)}.
+              "Starts, rests, finishes" in a First change box counts every game he played like that. "{q4RestName()}" on Leaders counts only close games where he then stayed on the court for the last {formatClock(RR.lastSeconds)}.
             </p>
           )}
         </>,

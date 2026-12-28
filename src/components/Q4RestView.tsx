@@ -13,7 +13,7 @@ import { SET_WORDS, type GameSet } from '../domain/gameSet.ts';
 import { withSet } from '../domain/patterns.ts';
 import { formatClock } from '../domain/time.ts';
 import { shortDate } from '../app/labels.ts';
-import { LEADERS_HOWS, leadersHowRoute } from '../app/nav.ts';
+import { leadersHows, leadersHowRoute } from '../app/nav.ts';
 import { IS_PRIVATE } from '../app/site.ts';
 import { stars } from '../app/watch.ts';
 import { MineSwitch, NoneOfMine } from './Mine.tsx';
@@ -77,7 +77,7 @@ export function Q4RestView({ seasons, season, route, nav }: Props) {
               <SetChips season={season} value={gset} onChange={(s) => nav({ ...route, season, filters: withSet(route.filters, s), q4rest: { ...q, pick: null } })} />
             </Row>
             <Row label="View">
-              <Switch label="View" testId="how" idPrefix="how" value="q4rest" options={LEADERS_HOWS} onChange={(h) => nav(leadersHowRoute({ ...route, season }, h))} />
+              <Switch label="View" testId="how" idPrefix="how" value="q4rest" options={leadersHows()} onChange={(h) => nav(leadersHowRoute({ ...route, season }, h))} />
             </Row>
             <Row label="Team">
               <TeamPicker team={q.only} onChange={(t) => set({ only: t || null, pick: null })} label="Only this team" testId="rr-team" none={['All teams', "Every team's players"]} />

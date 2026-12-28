@@ -15,6 +15,7 @@ Public: not live yet
 - A small message next to the mouse on everything you can click, on every page: what it is, and last what a click does ("Click: open this game's rotation chart"). A click on a bar on a player's page opens that game. The public site keeps the browser's own small texts
 - Leaders opens on "Last night": one line per player and game of the newest day (arrows for other days), with his usual number beside it. The help page has a part about it
 - A ☆ next to a player's name (his page, the roster, the search) that puts him in "My players": his last game in one line on Home, a "My players" switch on Leaders, first in an empty search; "Export my list" / "Import my list" at the bottom of every page
+- Your own names for what a player does in a quarter ("Mitchell minutes" = starts, rests, finishes), typed in Settings: in the First change boxes, on Averages, and in the name of Leaders' third view. The whiteboard widgets keep the plain words
 - Three live widgets for the gauntlet whiteboard (a player's rotation bars, one game's chart, first changes): the site offers their files, and lets only the gauntlet read them
 
 ## Only on the public site

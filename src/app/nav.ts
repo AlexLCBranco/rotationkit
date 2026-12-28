@@ -2,6 +2,7 @@
 // Where = the app's main places (header tabs); the breadcrumb = the path to the current screen, each part with its
 // siblings; How = how the place is looked at (Games: whole game | 4th quarter; Leaders: minutes & points | full Q4s).
 
+import { q4RestName } from './patternNames.ts';
 import { longDate, shortDate } from './labels.ts';
 import { DEFAULT_FULLQ4, DEFAULT_LEADERS, DEFAULT_Q4REST, type Route } from './route.ts';
 import { tabRoute } from './tabs.ts';
@@ -68,10 +69,11 @@ export const GAME_HOWS: [GameHow, string, string][] = [
   ['q4', '4th quarter', 'The 4th quarter and overtime only, with every lineup change in words'],
 ];
 export type LeadersHow = 'leaders' | 'fullq4' | 'q4rest';
-export const LEADERS_HOWS: [LeadersHow, string, string][] = [
+/** (a function: the third one carries his own name for the pattern, RK-60) */
+export const leadersHows = (): [LeadersHow, string, string][] => [
   ['leaders', 'Minutes & points', '4th-quarter or second-half minutes and points per game'],
   ['fullq4', 'Full 4th quarters', 'Who played the whole 4th quarter, season count'],
-  ['q4rest', '4th quarter: rest and return', 'Stars who start the 4th, rest in the middle of it and come back to finish close games'],
+  ['q4rest', q4RestName(), 'Stars who start the 4th, rest in the middle of it and come back to finish close games'],
 ];
 
 export function leadersHowRoute(r: Extract<Route, { view: 'leaders' | 'fullq4' | 'q4rest' }>, h: LeadersHow): Route {
@@ -152,7 +154,7 @@ export function crumbs(r: Route, season: string, d: CrumbData): Crumb[] {
     if (r.day.date) out.push({ label: longDate(r.day.date), items: [] });
   } else if (r.view === 'leaders' || r.view === 'fullq4' || r.view === 'q4rest') {
     const how: LeadersHow = r.view;
-    out.push({ label: LEADERS_HOWS.find((h) => h[0] === how)![1], items: LEADERS_HOWS.map(([h, label]) => ({ label, route: leadersHowRoute(r, h), on: h === how })) });
+    out.push({ label: leadersHows().find((h) => h[0] === how)![1], items: leadersHows().map(([h, label]) => ({ label, route: leadersHowRoute(r, h), on: h === how })) });
   }
   return out;
 }
@@ -175,7 +177,7 @@ export function goEntries(c: NavContext): GoEntry[] {
     { label: 'Averages', kind: 'Place', route: whereRoute('averages', c), words: words('averages typical stints usual rotation') },
     { label: 'Leaders', kind: 'Place', route: whereRoute('leaders', c), words: words('leaders 4th quarter q4 second half minutes points') },
     { label: 'Full 4th quarters', kind: 'Place', route: tabRoute('fullq4', c), words: words('full q4 4th quarter whole fourth') },
-    { label: '4th quarter: rest and return', kind: 'Place', route: tabRoute('q4rest', c), words: words('rest and return 4th quarter q4 fourth sit comes back closers close games') },
+    { label: q4RestName(), kind: 'Place', route: tabRoute('q4rest', c), words: words(`${q4RestName()} rest and return 4th quarter q4 fourth sit comes back closers close games`) },
     { label: 'How to read this', kind: 'Place', route: whereRoute('help', c), words: words('how to read this help guide explain what means') },
   ];
   const teams = TEAM_CODES.flatMap((t): GoEntry[] => [

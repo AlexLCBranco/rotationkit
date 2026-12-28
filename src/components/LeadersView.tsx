@@ -23,7 +23,7 @@ import { TwoColumns } from './TwoColumns.tsx';
 import { TeamPicker } from './TeamPicker.tsx';
 import { inSet, SET_WORDS, type GameSet } from '../domain/gameSet.ts';
 import { withSet } from '../domain/patterns.ts';
-import { LEADERS_HOWS, leadersHowRoute } from '../app/nav.ts';
+import { leadersHows, leadersHowRoute } from '../app/nav.ts';
 import { Headshot, TeamCellLogo } from './Headshot.tsx';
 import { PlayerLink, TeamLink, useLinkContext } from './Links.tsx';
 import { playerHref } from '../app/links.ts';
@@ -83,7 +83,7 @@ export function LeadersView({ seasons, season, route, nav }: Props) {
               {!isNight && <SetChips season={season} value={gset} onChange={(s) => nav({ ...route, season, filters: withSet(route.filters, s) })} />}
             </Row>
             <Row label="View">
-              <Switch label="View" testId="how" idPrefix="how" value="leaders" options={LEADERS_HOWS} onChange={(h) => nav(leadersHowRoute({ ...route, season }, h))} />
+              <Switch label="View" testId="how" idPrefix="how" value="leaders" options={leadersHows()} onChange={(h) => nav(leadersHowRoute({ ...route, season }, h))} />
             </Row>
             <Row label="Team">
               <TeamPicker team={q.only} onChange={(t) => set({ only: t || null })} label="Only this team" testId="leaders-team" none={['All teams', "Every team's players"]} />

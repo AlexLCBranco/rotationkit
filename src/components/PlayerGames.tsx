@@ -23,7 +23,8 @@ import { gameMarks, missedTag, type GameMark, type MissedTag } from '../domain/m
 import { missingFrom, NOT_LOADED } from '../domain/notLoaded.ts';
 import { minutesTrend, playerGames, selectGames, sitCells, sitPattern, type Filters as F } from '../domain/patterns.ts';
 import { playerAverages, STAT_TITLES } from '../domain/playerLine.ts';
-import { pickedGames, pickedName, quarterBoxes, type PickedPattern } from '../domain/quarterPatterns.ts';
+import { usePatternNames } from '../app/patternNames.ts';
+import { PATTERN_NAMES, pickedGames, pickedName, quarterBoxes, type PatternNames, type PickedPattern } from '../domain/quarterPatterns.ts';
 import { restForTeam } from '../domain/rest.ts';
 import { playerRR } from '../domain/restReturn.ts';
 import { scheduleTags, type ScheduleTags } from '../domain/scheduleTags.ts';
@@ -61,7 +62,7 @@ export async function loadPlayerGames(season: string, team: string, player: numb
 export type PlayerData = Awaited<ReturnType<typeof loadPlayerGames>>;
 
 /** The games the filters pick, and what every part of the page says about them. */
-export function playerSelection(data: PlayerData, season: string, team: string, player: number, filters: F) {
+export function playerSelection(data: PlayerData, season: string, team: string, player: number, filters: F, /** RK-60 */ names?: PatternNames) {
   const { games, idx, rest } = data;
   const roster = rosterOf(games, team);
   const sel = selectGames(games, season, team, filters, idx, rest);
@@ -91,7 +92,7 @@ export function playerSelection(data: PlayerData, season: string, team: string, 
   // RK-39: his averages over the selection's games he played (follows every filter).
   const avg = playerAverages(sel.games, player, team);
   const noData = missingFrom(sel, data.his, rest);
-  return { ...roster, sel, rows, noData, missed, periods, trend, avg, fullQ4, rr, marks, tag, outRows, sit: IS_PRIVATE ? [] : sitCells(sitPattern(sel, player)), boxes: IS_PRIVATE ? quarterBoxes(sel, player) : [], fullName: anyName ?? String(player) };
+  return { ...roster, sel, rows, noData, missed, periods, trend, avg, fullQ4, rr, marks, tag, outRows, sit: IS_PRIVATE ? [] : sitCells(sitPattern(sel, player)), boxes: IS_PRIVATE ? quarterBoxes(sel, player, names) : [], fullName: anyName ?? String(player) };
 }
 export type PlayerSelection = ReturnType<typeof playerSelection>;
 
@@ -156,9 +157,10 @@ export function PlayerGames({ c, player, data, team, season, filters, nav, barPo
   // RK-55: a picked line of a First change box: the rows are its games only (the boxes and averages stay as they are)
   const only = pattern ? pickedGames(c.boxes, pattern) : null;
   const picks = { picked: pattern, href: (p: PickedPattern | undefined) => format({ view: 'player', team, player, season, filters, show, pattern: p }) };
+  const names = usePatternNames();
   const chip = pattern && (
-    <a className="qp-chip" href={picks.href(undefined)} title="Show all games again" data-click={HINTS ? 'show all games again' : undefined} data-testid="pattern-chip" data-capture-exclude="true">
-      {pickedName(pattern)} <span aria-hidden>×</span>
+    <a className="qp-chip" href={picks.href(undefined)} title={`${names[pattern.kind]?.trim() ? `${PATTERN_NAMES[pattern.kind]}\n` : ''}Show all games again`} data-click={HINTS ? 'show all games again' : undefined} data-testid="pattern-chip" data-capture-exclude="true">
+      {pickedName(pattern, names)} <span aria-hidden>×</span>
     </a>
   );
   const rows = playerListRows(c).filter((r) => !only || ('gameId' in r && only.has(r.gameId)));

@@ -7,6 +7,7 @@
 
 import { nameOf } from './data.ts';
 import { IN_KIT } from './kit.ts';
+import { q4RestName } from './patternNames.ts';
 import { parse } from './route.ts';
 import { IS_PRIVATE } from './site.ts';
 import { teamName } from './teams.ts';
@@ -49,7 +50,7 @@ export function linkClick(href: string, name?: string, text = ''): string {
     case 'fullq4':
       return 'go to Full Q4';
     case 'q4rest':
-      return r.q4rest.pick ? 'see these games' : 'go to “4th quarter: rest and return”';
+      return r.q4rest.pick ? 'see these games' : `go to “${q4RestName()}”`;
     case 'help':
       return r.section ? 'read the answer in “How to read this”' : 'open “How to read this”';
   }

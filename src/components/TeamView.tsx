@@ -29,6 +29,7 @@ import { CLOSE_GAME } from '../domain/config.ts';
 import type { Game as G } from '../domain/types.ts';
 import { IS_PRIVATE } from '../app/site.ts';
 import { boxesHelp } from '../domain/quarterPatterns.ts';
+import { usePatternNames } from '../app/patternNames.ts';
 import { boxesOf, PatternTds } from './PatternBoxes.tsx';
 import { TipQ } from './PlayerSide.tsx';
 import { SitHeads, SitKey, SitTds, sitOf } from './SitCells.tsx';
@@ -449,7 +450,8 @@ function AveragesTable({ qa, sel, names }: { qa: QuarterAverages[]; sel: Selecti
   const rows = useMemo(() => [...qa].sort((a, b) => (sort === 'usg' ? (b.usg ?? -1) - (a.usg ?? -1) : sort === 'pf' ? b.pf - a.pf : 0) || b.min - a.min), [qa, sort]);
   // RK-55: the private site says what he does in each quarter, the public one RK-31's two clocks
   const sit = useMemo(() => (IS_PRIVATE ? null : sitOf(sel, qa)), [qa, sel]);
-  const boxes = useMemo(() => (IS_PRIVATE ? boxesOf(sel, qa) : null), [qa, sel]);
+  const mine = usePatternNames();
+  const boxes = useMemo(() => (IS_PRIVATE ? boxesOf(sel, qa, mine) : null), [qa, sel, mine]);
   const th = (key: typeof sort, label: string, title?: string) => (
     <th className={`num sortable${sort === key ? ' sorted' : ''}`} aria-sort={sort === key ? 'descending' : 'none'} title={title}>
       <button onClick={() => setSort(key)}>{label}</button>

@@ -4,17 +4,18 @@
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { DEFAULT_FILTERS, selectGames } from '../src/domain/patterns.ts';
+import { FIRST_NAMES } from '../src/app/patternNames.ts';
 import { otherGames, quarterBoxes } from '../src/domain/quarterPatterns.ts';
 import type { Game } from '../src/domain/types.ts';
 import { CURRENT, index, noSidewaysScroll, settle, trackErrors } from './helpers.ts';
 
 const HIM = 1630558; // Davion Mitchell, the player of the owner's picture
 const PAGE = `/player/MIA/${HIM}?s=${CURRENT}`;
-const LINE = /^(Whole quarter|Starts, rests \d+:\d0 to \d+:\d0, finishes|Starts, sits at \d+:\d0|Comes in at \d+:\d0, finishes|Comes in at \d+:\d0, sits at \d+:\d0|Did not play it|Other) · \d+ games?$/;
+const LINE = /^(Whole quarter|Mitchell minutes · \d+:\d0 to \d+:\d0|Starts, sits at \d+:\d0|Comes in at \d+:\d0, finishes|Comes in at \d+:\d0, sits at \d+:\d0|Did not play it|Other) · \d+ games?$/;
 
 const boxes = () => {
   const games = index(CURRENT).filter((g) => g.home === 'MIA' || g.away === 'MIA').map((g) => JSON.parse(readFileSync(`data/${CURRENT}/games/${g.id}.json`, 'utf8')) as Game);
-  return quarterBoxes(selectGames(games, CURRENT, 'MIA', DEFAULT_FILTERS), HIM);
+  return quarterBoxes(selectGames(games, CURRENT, 'MIA', DEFAULT_FILTERS), HIM, FIRST_NAMES);
 };
 const open = async (page: Page, url: string, width = 1900) => {
   mkdirSync('screenshots', { recursive: true });
@@ -56,7 +57,7 @@ test('a click on a line lists only its games; the chip, a second click and ← l
   expect((await listed(page)).sort()).toEqual([...first.games].sort());
   await expect(page.getByTestId('out-row')).toHaveCount(0);
   const chip = page.getByTestId('pattern-chip');
-  await expect(chip).toHaveText(/^Q4: [a-z, ]+ ×$/);
+  await expect(chip).toHaveText(/^Q4: [A-Za-z, ]+ ×$/);
   await expect(line.first()).toHaveAttribute('aria-current', 'true');
   // the boxes and the averages stay over all his games; a square of a game that is not listed cannot be clicked
   expect(await page.getByTestId('player-avg-top').innerText()).toBe(averages);

@@ -15,20 +15,6 @@ The player page, from the same walk-through (owner, 2026-12-27, with pictures of
 
 "Going all out" on the private site (owner, 2026-12-27: asked for "a list where going all out would improve stuff", then "all ur suggestions are fine and fuck the prop lines"). Prop lines beside his minutes are not planned: paid odds data. Nothing here is for the public site.
 
-### RK-60 — Your own names for the patterns
-**In short:** The patterns in the First change boxes can carry the names you use, starting with "Mitchell minutes" for "starts, rests, finishes".
-**Batch:** F
-**Unblocked (2026-12-28):** rotationkit RK-55 shipped (v0.36.0)
-**Sites:** private only
-**Why (owner, 2026-11-21):** "Donovan Mitchell minutes" is his name for a player who plays the start of the quarter, rests in the middle and comes back to finish; he did not want his own names on a public site. 2026-12-27: the site is private, "go all out".
-**What:**
-1. "Settings" gets "My names": one row per pattern of RK-55 with its plain words and a box for his name. "Starts, rests A to B, finishes" comes filled with "Mitchell minutes"; the others are empty. Kept in the browser, and in RK-58's export file.
-2. A pattern with a name is written by it everywhere the plain words stand: the boxes ("Mitchell minutes · 7:00 to 3:30 · 3 games"), the filter chip, the hovers (which still say the plain words under the name).
-3. Leaders' "4th quarter: rest and return" view takes the same name in its title on the private site, its rule unchanged.
-4. "Solo banana minutes" (his name for minutes where a player scores less, 2026-11-21) is not in this item: it has no rule yet. It is idea I-1.
-**Tests:** unit: a named and an unnamed pattern's words. e2e: rename one in Settings → the box and the chip say it.
-**Estimate:** build ~45 min · suite ~6 min
-
 ### RK-61 — Your notes on a player
 **In short:** One or more short lines you type about a player show under his name every time you open him, each with the day you wrote it.
 **Batch:** F

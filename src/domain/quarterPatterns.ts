@@ -56,11 +56,17 @@ export function quarterPattern(stints: readonly Stint[], q: number, skip: readon
 /** The games of one pattern, with their usual clocks (medians, rounded to 0:10). */
 export interface PatternGames {
   kind: PatternKind;
-  /** "Starts, rests 7:00 to 3:30, finishes". */
+  /** "Starts, rests 7:00 to 3:30, finishes", or with his own name (RK-60) "Mitchell minutes · 7:00 to 3:30". */
   words: string;
+  /** The plain words, when `words` has his own name. */
+  plain?: string;
   clocks: string[];
   games: string[];
 }
+
+/** RK-60: his own names; none or blank = the plain words. */
+export type PatternNames = Partial<Record<PatternKind, string>>;
+const named = (name: string, clocks: string[]) => [name, clocks.join(' to ')].filter(Boolean).join(' · ');
 
 export function patternWords(kind: PatternKind, [a, b]: string[]): string {
   switch (kind) {
@@ -110,13 +116,13 @@ export const MAX_LINES = 3;
 const QUARTERS = ['1st', '2nd', '3rd', '4th'];
 export const gamesCount = (n: number) => `${n} game${n === 1 ? '' : 's'}`;
 export const otherGames = (b: QuarterBox) => b.other.flatMap((p) => p.games);
-const listed = (ps: PatternGames[]) => ps.map((p) => `${p.words} · ${gamesCount(p.games.length)}`);
+const listed = (ps: PatternGames[]) => ps.flatMap((p) => [`${p.words} · ${gamesCount(p.games.length)}`, ...(p.plain ? [`   = ${p.plain}`] : [])]);
 
 /** What the "Other" line stands for, one pattern a line. */
 export const otherText = (b: QuarterBox) => listed(b.other).join('\n');
 
 /** His four boxes over a selection, Q1 to Q4. */
-export function quarterBoxes(sel: Selection, player: number): QuarterBox[] {
+export function quarterBoxes(sel: Selection, player: number, names: PatternNames = {}): QuarterBox[] {
   const his = sel.games.flatMap((g) => {
     const p = g.players.find((x) => x.id === player && x.team === sel.team);
     return p?.played && p.stints.length ? [{ id: g.id, stints: p.stints, skip: sel.filters.blowout ? blowoutIntervals(g) : [] }] : [];
@@ -135,7 +141,9 @@ export function quarterBoxes(sel: Selection, player: number): QuarterBox[] {
       const f = found.get(kind);
       if (!f) return [];
       const clocks = f.at.map((ts) => formatClock(Math.round((periodEnd(period) - median(ts)) / 10) * 10));
-      return [{ kind, words: patternWords(kind, clocks), clocks, games: f.games }];
+      const plain = patternWords(kind, clocks);
+      const name = names[kind]?.trim();
+      return [{ kind, ...(name ? { words: named(name, clocks), plain } : { words: plain }), clocks, games: f.games }];
     }).sort((a, b) => b.games.length - a.games.length);
     const enough = his.length >= MIN_GAMES;
     const lines = enough ? all.filter((p) => p.kind !== 'other' && p.games.length >= MIN_GAMES).slice(0, MAX_LINES) : [];
@@ -161,8 +169,8 @@ export function pickedGames(boxes: QuarterBox[], { period, kind }: PickedPattern
   return new Set(kind === 'other' ? otherGames(b) : [...b.lines, ...b.other].find((p) => p.kind === kind)?.games);
 }
 
-/** "Q4: starts, rests, finishes". */
-export const pickedName = ({ period, kind }: PickedPattern) => `Q${period}: ${PATTERN_NAMES[kind]}`;
+/** "Q4: starts, rests, finishes", or "Q4: Mitchell minutes". */
+export const pickedName = ({ period, kind }: PickedPattern, names: PatternNames = {}) => `Q${period}: ${names[kind]?.trim() || PATTERN_NAMES[kind]}`;
 
 /** The address form, "q4-rest". */
 export const formatPick = ({ period, kind }: PickedPattern) => `q${period}-${kind}`;

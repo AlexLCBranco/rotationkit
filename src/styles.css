@@ -1408,7 +1408,7 @@ th .help-q { margin-left: 2px; }
 .pb-label .help-q { width: 13px; height: 13px; font-size: 9px; margin-left: 4px; }
 .pb .seg button { padding: 4px 9px; white-space: nowrap; }
 .pb-end { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-.pb-end .rd-panel { left: auto; right: 0; }
+.pb-end .rd-panel { left: auto; right: 0; max-height: calc(100vh - var(--header-h) - var(--bar-h, 90px) - 40px); overflow-y: auto; }
 .pb-reset { background: none; border: 1px solid var(--accent); border-radius: 6px; color: var(--accent); padding: 4px 10px; cursor: pointer; }
 .pb-reset:hover { background: var(--accent); color: #06121f; }
 .pb-ww { position: relative; }
@@ -1574,3 +1574,7 @@ a.qp-line[aria-current] { background: rgba(78, 161, 255, 0.25); }
 .without-them { display: block; margin: 5px 0 0; padding: 3px 9px; font-size: 12.5px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--accent); cursor: pointer; text-align: left; }
 .without-them[aria-pressed='true'] { background: var(--accent); color: #06121f; font-weight: 600; }
 @media (max-width: 767px) { .without-them { min-height: 32px; } }
+/* RK-60 (private site): Settings, "My names" */
+.rd-panel .my-names label { flex-direction: column; align-items: stretch; gap: 2px; cursor: default; }
+.rd-panel .my-names input { width: 100%; box-sizing: border-box; padding: 4px 7px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 5px; }
+@media (max-width: 767px) { .rd-menu .rd-panel { max-height: calc(100dvh - var(--header-h) - 24px); overflow-y: auto; box-sizing: border-box; } .rd-panel .my-names input { font-size: 16px; } }

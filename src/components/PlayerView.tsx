@@ -35,6 +35,7 @@ import { IS_PRIVATE } from '../app/site.ts';
 import { PlayerColumns, SoonLines } from './PlayerSide.tsx';
 import { PlayerBar } from './PlayerBar.tsx';
 import { AverageLine, FourthLine } from './PlayerBand.tsx';
+import { usePatternNames } from '../app/patternNames.ts';
 import { pickedName } from '../domain/quarterPatterns.ts';
 import { PARTS } from '../domain/showPart.ts';
 
@@ -56,7 +57,8 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
   const [readout, setReadout] = useState(loadReadout);
   const go = (patch: { season?: string; filters?: F }) => nav({ ...route, season: patch.season ?? season, filters: patch.filters ?? route.filters });
 
-  const c = useMemo(() => (data.status === 'ok' ? playerSelection(data.value, season, team, player, route.filters) : null), [data, season, team, player, route.filters]);
+  const names = usePatternNames();
+  const c = useMemo(() => (data.status === 'ok' ? playerSelection(data.value, season, team, player, route.filters, names) : null), [data, season, team, player, route.filters, names]);
   const fullName = c?.fullName;
   useEffect(() => {
     if (fullName && fullName !== String(player)) rememberPlayer({ id: player, name: fullName, team, season });
@@ -98,7 +100,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
           className="copy-inline"
           label="Copy his chart as a picture"
           of={(b) => b.closest<HTMLElement>('.page')?.querySelector<HTMLElement>('[data-testid=player-grid]') ?? null}
-          title={playerCopyTitle(c.fullName, teamName(team), season, c.sel.games.map((x) => x.date)) + (route.show ? ` · ${PARTS[route.show].words}` : '') + (route.pattern ? ` · ${pickedName(route.pattern)}` : '')}
+          title={playerCopyTitle(c.fullName, teamName(team), season, c.sel.games.map((x) => x.date)) + (route.show ? ` · ${PARTS[route.show].words}` : '') + (route.pattern ? ` · ${pickedName(route.pattern, names)}` : '')}
           day={c.sel.games.map((x) => x.date).sort().at(-1)}
           testId="copy-player"
         />

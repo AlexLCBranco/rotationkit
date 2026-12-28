@@ -11,7 +11,7 @@ import { NoBlowoutsToggle } from './DateBar.tsx';
 import { PageRows, Row, SeasonChips, SetChips, Switch } from './PageRows.tsx';
 import { inSet, SET_WORDS, type GameSet } from '../domain/gameSet.ts';
 import { withSet } from '../domain/patterns.ts';
-import { LEADERS_HOWS, leadersHowRoute } from '../app/nav.ts';
+import { leadersHows, leadersHowRoute } from '../app/nav.ts';
 import { Headshot, TeamCellLogo } from './Headshot.tsx';
 import { PlayerLink, TeamLink } from './Links.tsx';
 import { HelpLink } from './HelpLink.tsx';
@@ -69,7 +69,7 @@ export function FullQ4View({ seasons, season, route, nav }: Props) {
               <SetChips season={season} value={gset} onChange={(s) => nav({ ...route, season, filters: withSet(route.filters, s) })} />
             </Row>
             <Row label="View">
-              <Switch label="View" testId="how" idPrefix="how" value="fullq4" options={LEADERS_HOWS} onChange={(h) => nav(leadersHowRoute({ ...route, season }, h))} />
+              <Switch label="View" testId="how" idPrefix="how" value="fullq4" options={leadersHows()} onChange={(h) => nav(leadersHowRoute({ ...route, season }, h))} />
             </Row>
             {IS_PRIVATE && (
               <Row label="Players">

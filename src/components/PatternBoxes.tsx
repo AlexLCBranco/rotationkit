@@ -3,10 +3,11 @@
 
 import { HINTS } from '../app/hints.ts';
 import type { Selection } from '../domain/patterns.ts';
+import type { PatternNames } from '../domain/quarterPatterns.ts';
 import { gamesCount, MIN_GAMES, otherGames, otherText, quarterBoxes, samePick, type PatternKind, type PickedPattern, type QuarterBox } from '../domain/quarterPatterns.ts';
 
 /** Every player's four boxes over a selection. */
-export const boxesOf = (sel: Selection, players: readonly { id: number }[]) => new Map(players.map((p) => [p.id, quarterBoxes(sel, p.id)]));
+export const boxesOf = (sel: Selection, players: readonly { id: number }[], names?: PatternNames) => new Map(players.map((p) => [p.id, quarterBoxes(sel, p.id, names)]));
 
 /** On the player page a click on a line lists only its games; a second click lists all again. */
 export interface LinePicks {
@@ -23,7 +24,7 @@ interface Line {
 const linesOf = (b: QuarterBox): Line[] => {
   if (b.of < MIN_GAMES) return [];
   const other = otherGames(b).length;
-  return [...b.lines.map((p) => ({ kind: p.kind, words: p.words, n: p.games.length })), ...(other ? [{ kind: 'other' as const, words: 'Other', n: other, title: otherText(b) }] : [])];
+  return [...b.lines.map((p) => ({ kind: p.kind, words: p.words, n: p.games.length, ...(p.plain ? { title: p.plain } : {}) })), ...(other ? [{ kind: 'other' as const, words: 'Other', n: other, title: otherText(b) }] : [])];
 };
 
 const Words = ({ line }: { line: Line }) => (

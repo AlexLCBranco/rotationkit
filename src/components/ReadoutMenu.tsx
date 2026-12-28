@@ -8,6 +8,9 @@ import type { ReadoutSettings } from '../app/readoutSettings.ts';
 import { useTapOutside } from '../app/phone.ts';
 import { IS_PRIVATE } from '../app/site.ts';
 import { NUMBERS } from '../app/stintWords.ts';
+import { NAMEABLE, NAME_MAX, names } from '../app/patternNames.ts';
+import { MINE } from '../app/watch.ts';
+import { patternWords } from '../domain/quarterPatterns.ts';
 
 const LINEUPS: [ReadoutSettings['lineups'], string][] = [
   ['both', 'Both teams'],
@@ -76,6 +79,7 @@ export function SettingsMenu({ value, onChange, barsOnly = false, toggles }: { v
               ))}
             </fieldset>
           )}
+          {MINE && <MyNames />}
           <label>
             <input type="checkbox" checked={value.barPoints} onChange={(e) => onChange({ ...value, barPoints: e.target.checked })} data-testid="bar-points-toggle" />
             Points on the bars (“12:00 · 8p”)
@@ -83,5 +87,21 @@ export function SettingsMenu({ value, onChange, barsOnly = false, toggles }: { v
         </div>
       )}
     </div>
+  );
+}
+
+/** RK-60: "My names": his own name for each pattern of the First change boxes. */
+function MyNames() {
+  const mine = names.use();
+  return (
+    <fieldset className="my-names" data-testid="my-names">
+      <legend>My names: what you call a player’s quarter (empty = the plain words)</legend>
+      {NAMEABLE.map((k) => (
+        <label key={k}>
+          <span>{patternWords(k, ['A', 'B'])}</span>
+          <input type="text" value={mine[k] ?? ''} maxLength={NAME_MAX} placeholder="Your name" onChange={(e) => names.set({ ...mine, [k]: e.target.value })} data-testid={`my-name-${k}`} />
+        </label>
+      ))}
+    </fieldset>
   );
 }

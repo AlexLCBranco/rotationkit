@@ -178,6 +178,8 @@ describe('each widget says what the site’s own view of the same data says', ()
 
   const kit = async () => {
     const [blocks, { loadPlayerGames }, { LinkCtx }] = await Promise.all([import('../src/rotakit/blocks.tsx'), import('../src/components/PlayerGames.tsx'), import('../src/components/Links.tsx')]);
+    // RK-60: the widgets run on another site and cannot read his own names: they say what the page says without names
+    (await import('../src/app/patternNames.ts')).names.set({ rest: '' });
     const page = (el: ReactElement, filters: Filters) => createElement(LinkCtx.Provider, { value: { seasons: [season], season, filters, team } }, el);
     return { ...blocks, data: await loadPlayerGames(season, team, player), page };
   };
