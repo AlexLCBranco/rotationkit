@@ -1,11 +1,11 @@
 // "Go anywhere" (RK-8, NAV_PATTERN.md §1), always at the right of the header: the button, Ctrl+K or "/" opens it from
 // anywhere (not while typing in another field). Places and teams ("bos", "celtics averages") first, then players:
 // case- and accent-insensitive, any part of the name, initials ("sga"); up to 8 players (headshot, name, team), the
-// selected season's first. ↑/↓ move, Enter opens, Esc closes; the mouse works too. Empty: the last 5 players opened.
+// selected season's first. ↑/↓ move, Enter opens, Esc closes; the mouse works too. Empty: (private site) the starred players, then the last 5 players opened.
 // A player → his page for that season (most recent team), current filters kept.
 
 import { HINTS } from '../app/hints.ts';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { loadPlayers } from '../app/data.ts';
 import { useAsync } from '../app/hooks.ts';
 import { playerHref } from '../app/links.ts';
@@ -15,6 +15,8 @@ import { recentPlayers } from '../app/recent.ts';
 import { searchPlayers, type PlayerIndexEntry, type SearchHit } from '../domain/players.ts';
 import { Headshot } from './Headshot.tsx';
 import { useLinkContext } from './Links.tsx';
+import { MINE, stars } from '../app/watch.ts';
+import { Star } from './Mine.tsx';
 
 export const SEARCH_LIMIT = 8;
 
@@ -35,10 +37,23 @@ function useGoSearch(entries: GoEntry[], nav: (r: Route) => void, onDone: () => 
   const index = useAsync(async () => Object.fromEntries(await Promise.all(seasons.map(async (s) => [s, await loadPlayers(s)] as const))) as Record<string, PlayerIndexEntry[]>, [seasons]);
   const season = ctx?.season ?? seasons[seasons.length - 1]!;
   const places = useMemo(() => goFind(entries, q), [entries, q]);
+  // RK-58 (private site): with an empty box his starred players come first (names from the indexes, newest season first)
+  const ids = stars.use();
+  const mine: SearchHit[] = useMemo(() => {
+    if (!MINE || index.status !== 'ok') return [];
+    const newest = Object.keys(index.value).sort().reverse();
+    return ids.flatMap((id) => {
+      for (const s of newest) {
+        const e = index.value[s]!.find((x) => x[0] === id);
+        if (e) return [{ id, name: e[1], teams: e[2], season: s }];
+      }
+      return [];
+    });
+  }, [index, ids]);
   const hits: SearchHit[] = useMemo(() => {
-    if (!q.trim()) return recent.map((r) => ({ id: r.id, name: r.name, teams: [r.team], season: r.season }));
+    if (!q.trim()) return [...mine, ...recent.filter((r) => !mine.some((m) => m.id === r.id)).map((r) => ({ id: r.id, name: r.name, teams: [r.team], season: r.season }))];
     return index.status === 'ok' ? searchPlayers(index.value, q, season, SEARCH_LIMIT) : [];
-  }, [q, index, season, recent]);
+  }, [q, index, season, recent, mine]);
   useEffect(() => setActive(0), [q]);
   const href = (h: SearchHit) => (ctx ? playerHref(ctx, { id: h.id, team: h.teams[h.teams.length - 1]!, season: h.season }) : '#');
   const done = () => {
@@ -72,17 +87,17 @@ function useGoSearch(entries: GoEntry[], nav: (r: Route) => void, onDone: () => 
       else if (hits[active - places.length]) go(hits[active - places.length]!);
     }
   };
-  return { ctx, q, setQ, active, setActive, places, hits, n, index, season, href, go, goPlace, onKeyDown, refresh: () => setRecent(recentPlayers()) };
+  return { ctx, q, setQ, active, setActive, places, hits, starred: q.trim() ? 0 : mine.length, n, index, season, href, go, goPlace, onKeyDown, refresh: () => setRecent(recentPlayers()) };
 }
 
 type GoSearch = ReturnType<typeof useGoSearch>;
 
 /** The list under the box: places and teams, then players (or the last players opened when the box is empty). */
 function GoResults({ s, id, testId = 'search-results' }: { s: GoSearch; id: string; testId?: string }) {
-  const { q, places, hits, active, setActive, n, index, season } = s;
+  const { q, places, hits, starred, active, setActive, n, index, season } = s;
   return (
     <ul className="psearch-list" id={id} role="listbox" data-testid={testId} data-mode={q.trim() ? 'search' : 'recent'}>
-      {!q.trim() && hits.length > 0 && <li className="psearch-head muted">Recently opened</li>}
+      {!q.trim() && hits.length > 0 && <li className="psearch-head muted">{starred ? 'My players' : 'Recently opened'}</li>}
       {places.map((e, i) => (
         <li key={`${e.kind}|${e.label}`} id={`${id}-${i}`} role="option" aria-selected={i === active}>
           <a
@@ -106,7 +121,9 @@ function GoResults({ s, id, testId = 'search-results' }: { s: GoSearch; id: stri
         const i = places.length + k;
         const team = h.teams[h.teams.length - 1]!;
         return (
-          <li key={h.id} id={`${id}-${i}`} role="option" aria-selected={i === active}>
+          <Fragment key={h.id}>
+          {starred > 0 && k === starred && <li className="psearch-head muted">Recently opened</li>}
+          <li id={`${id}-${i}`} role="option" aria-selected={i === active} className={MINE ? 'psearch-row' : undefined}>
             <a
               className={`psearch-item${i === active ? ' active' : ''}`}
               href={s.href(h)}
@@ -130,7 +147,9 @@ function GoResults({ s, id, testId = 'search-results' }: { s: GoSearch; id: stri
                 {h.season !== season && <span className="muted"> · {h.season}</span>}
               </span>
             </a>
+            {MINE && <Star id={h.id} name={h.name} />}
           </li>
+          </Fragment>
         );
       })}
       {q.trim() && !n && <li className="psearch-empty muted">{index.status === 'loading' ? 'Loading players…' : `Nothing matches “${q.trim()}”.`}</li>}

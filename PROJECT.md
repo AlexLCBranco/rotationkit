@@ -28,7 +28,7 @@ scripts fetch and normalize the data. Production: **https://rotationkit.vercel.a
   for upcoming games, rest days and deep links), `validation.json`; `known-issues.json`, `update-status.json`.
   All times are seconds since tip-off (OT included); every stint lies in one period.
 - **Generated at build time, never committed** (`scripts/lib/generated.ts` → `dist/data/`, served by the Vite plugin in
-  dev): `<season>/q4rest.json` (RK-34), `<season>/players.json` = `[id, name, teams]` per box-score player, teams by last appearance (latest last), for the
+  dev): `<season>/q4rest.json` (RK-34), `<season>/last.json` (RK-58, private build only: every player's last game, `domain/lastGames.ts`), `<season>/players.json` = `[id, name, teams]` per box-score player, teams by last appearance (latest last), for the
   search; `<season>/teams/<TEAM>.json` = that team's game files in index order, so `loadTeamGames` (Averages, player
   page, Usual) is ONE request per team-season (~0.2 MB compressed). Single-game screens load `games/<id>.json`.
 - **Counts**: 2025-26 complete (1,230 regular-season games + 6 play-in, 85 playoff, the Cup final); 2026-27 grows daily (174 games through 2026-11-12). A few games fail a
@@ -58,7 +58,7 @@ State lives in the URL as a real path + query (RK-14, `src/app/route.ts`: link c
   `FULL_Q4_SECONDS`), a real example from the latest game; a small **"?"** (`HelpLink.tsx`) next to each term on every screen opens its part. **Footer** (`Footer.tsx`, every page; inside the window on Q4):
   unofficial-site notice, data source, How to read this, "Private copy" (private build only), **Report a problem** (also next to every "⚠ Data note"): the Tally form `REPORT_FORM_URL?page=<this page's address>`, new tab; no form set = no link.
   Tab titles name the page (`app/title.ts`). `index.html` gets title, description, Open Graph / Twitter tags at build time (`scripts/lib/head.ts`); preview image `public/og.png` (`scripts/make-og-image.ts`).
-- **Name links** (`Links.tsx`: `PlayerLink`, `TeamLink`; `src/app/links.ts`): every player / team name is a real `<a>`
+- **My players** (RK-58, private only, not in the kit: `MINE` in `app/watch.ts`; `Mine.tsx`, `MyPlayers.tsx`): a star on his page, roster lines and search results (`rk.watch`, ids, newest first; `app/stored.ts` = one browser value shared by the page); Home's "My players" = `last.json`, one request for any number of stars; Leaders' three views: `mine=1`; Go anywhere, empty box: starred first; footer "Export / Import my list" (`app/myList.ts`: **a new thing he makes himself gets a line in `PARTS`**; an import adds, never takes away). **Name links** (`Links.tsx`: `PlayerLink`, `TeamLink`; `src/app/links.ts`): every player / team name is a real `<a>`
   (his page / its Averages; that season, current filters, with/without only for its own team); a click never reaches the
   row under it. **Every new name in a table, list or chart must use them.** Not linked: Q4 sentences, tooltips, chips. **Stale banner** (`StaleBanner.tsx`): when the last update failed or the last success is older than 36 h.
 - **Games** (`/game/<id>?t=ORL&s=2026-27`; `/games?t=ORL` = that team's latest game): left, the game list

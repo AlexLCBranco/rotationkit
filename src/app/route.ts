@@ -17,6 +17,7 @@
 //   /fullq4?s=2026-27&th=11&nb=1   Full Q4 (th=11 → 11:00+, nb=1 → exclude blowouts)
 //   /q4rest?s=2026-27&lt=CLE&all=1&sort=sit&flip=1&pl=CLE-1628378   RK-34 rest and return (lt = team filter, all=1 =
 //   everyone, not only main players; sort + flip = the column order; pl = the row whose games are shown)
+//   (private site, RK-58: &mine=1 on /leaders, /fullq4 and /q4rest = only the players with a star; who they are is never in an address)
 //   /help?sec=garbage   "How to read this" (sec = the part to open at)
 //   / → Home, for everyone (RK-20)
 // Old links keep working: `/#/…` (the hash form used until RK-14) and `/?game=<id>` open the same view and the
@@ -58,6 +59,8 @@ export const DEFAULT_FULLQ4: FullQ4Query = { threshold: 'full', noBlowouts: fals
 export interface FullQ4Query {
   threshold: 'full' | '11';
   noBlowouts: boolean;
+  /** RK-58 (private site): only the players with a star. */
+  mine?: boolean;
 }
 
 /** RK-34 "4th quarter: rest and return" settings. */
@@ -71,6 +74,8 @@ export interface Q4RestQuery {
   flip: boolean;
   /** The row whose games are listed ("CLE-1628378"); null = the first row. */
   pick: string | null;
+  /** RK-58 (private site): only the players with a star. */
+  mine?: boolean;
 }
 export const DEFAULT_Q4REST: Q4RestQuery = { only: null, all: false, sort: 'hits', flip: false, pick: null };
 
@@ -89,6 +94,8 @@ export interface LeadersQuery {
   night?: boolean;
   /** That night, YYYY-MM-DD; none = the latest day with data. */
   date?: string | null;
+  /** RK-58 (private site): only the players with a star. */
+  mine?: boolean;
 }
 
 /** A route from an address: the path form ("/game/1?t=ORL") or the old hash form ("#/game/1?t=ORL"). */
@@ -115,6 +122,7 @@ export function parse(url: string): Route {
   const season = q.get('s');
   const t = q.get('t');
   const parts = path.split('/').filter(Boolean);
+  const mine = IS_PRIVATE && q.get('mine') === '1' ? { mine: true } : {};
   if (parts[0] === 'player' && parts[1] && Number(parts[2])) {
     const show = q.get('show');
     const pattern = IS_PRIVATE ? parsePick(q.get('fc')) : undefined;
@@ -139,14 +147,14 @@ export function parse(url: string): Route {
       team: t,
       season,
       filters,
-      leaders: { part: q.get('part') === 'h2' ? 'h2' : 'q4', ot: q.get('ot') === '1', sort: q.get('sort') === 'pts' ? 'pts' : q.get('sort') === 'usg' ? 'usg' : 'min', only: q.get('lt'), noGarbage: q.get('gt') !== '1', ...night },
+      leaders: { part: q.get('part') === 'h2' ? 'h2' : 'q4', ot: q.get('ot') === '1', sort: q.get('sort') === 'pts' ? 'pts' : q.get('sort') === 'usg' ? 'usg' : 'min', only: q.get('lt'), noGarbage: q.get('gt') !== '1', ...night, ...mine },
     };
   }
-  if (parts[0] === 'fullq4') return { view: 'fullq4', team: t, season, filters, fullq4: { threshold: q.get('th') === '11' ? '11' : 'full', noBlowouts: q.get('nb') === '1' } };
+  if (parts[0] === 'fullq4') return { view: 'fullq4', team: t, season, filters, fullq4: { threshold: q.get('th') === '11' ? '11' : 'full', noBlowouts: q.get('nb') === '1', ...mine } };
   if (parts[0] === 'q4rest') {
     const sort = RR_SORTS.find((x) => x === q.get('sort')) ?? 'hits';
     const pl = q.get('pl');
-    return { view: 'q4rest', team: t, season, filters, q4rest: { only: q.get('lt'), all: q.get('all') === '1', sort, flip: q.get('flip') === '1', pick: pl && /^[A-Z]{3}-\d+$/.test(pl) ? pl : null } };
+    return { view: 'q4rest', team: t, season, filters, q4rest: { only: q.get('lt'), all: q.get('all') === '1', sort, flip: q.get('flip') === '1', pick: pl && /^[A-Z]{3}-\d+$/.test(pl) ? pl : null, ...mine } };
   }
   if (parts[0] === 'help') return { view: 'help', team: t, season, filters, section: q.get('sec') };
   if (parts[0] === 'team') return { view: 'team', team: parts[1] ?? null, season, filters, vs: q.get('vs') };
@@ -205,6 +213,7 @@ function pathOf(r: Route): string {
     if (r.q4rest.flip) q.set('flip', '1');
     if (r.q4rest.pick) q.set('pl', r.q4rest.pick);
   }
+  if ((r.view === 'leaders' && r.leaders.mine) || (r.view === 'fullq4' && r.fullq4.mine) || (r.view === 'q4rest' && r.q4rest.mine)) q.set('mine', '1');
   if (r.view === 'player' && r.show) q.set('show', r.show);
   if (r.view === 'player' && r.pattern) q.set('fc', formatPick(r.pattern));
   if (r.view === 'help') {

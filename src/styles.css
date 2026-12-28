@@ -1528,3 +1528,45 @@ a.qp-line[aria-current] { background: rgba(78, 161, 255, 0.25); }
   .hints :is(a[href], button:not(:disabled), summary, [role=link], [data-click]:not([data-click=''])):not(.row, tr):hover,
   .hints .row[data-click]:hover > .name, .hints tr[data-click]:not([data-click='']):hover > * { background-image: linear-gradient(rgba(255, 255, 255, 0.07) 0 0); }
 }
+
+/* RK-58 (private site): stars, "My players" on Home, the list file in the footer */
+.star { background: none; border: 0; padding: 0 3px; font: 400 18px/1 system-ui, sans-serif; color: var(--muted); cursor: pointer; flex: none; }
+.star.on { color: var(--warn); }
+.star:hover { color: var(--text); }
+.pl-name .star { font-size: 24px; }
+.pl-roster-list .star { font-size: 14px; padding: 0 1px; align-self: center; }
+.psearch-row { display: flex; align-items: center; }
+.psearch-row .psearch-item { flex: 1; min-width: 0; }
+.mine { margin: 4px 0 18px; }
+.mine-none { margin: 6px 0 0; }
+.mine-list { list-style: none; margin: 8px 0 0; padding: 0; width: fit-content; max-width: 100%; display: grid; grid-template-columns: auto auto auto auto auto auto auto; column-gap: 14px; }
+.mine-row { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; min-height: 36px; border-top: 1px solid var(--line); }
+.mine-row:first-child { border-top: 0; }
+.mine-link { display: grid; grid-template-columns: subgrid; grid-column: 2 / -1; align-items: center; color: var(--text); padding: 3px 6px 3px 0; position: relative; }
+.mine-link .headshot { position: absolute; left: 0; }
+.mine-name { padding-left: 36px; font-weight: 600; overflow-wrap: anywhere; }
+.mine-team, .mine-min, .mine-half, .mine-when { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mine-team { display: inline-flex; align-items: center; gap: 5px; }
+.mine-out { grid-column: span 3; }
+.mine-newer { grid-column: 1 / -1; padding-left: 36px; font-size: 13px; }
+.mine-q4 { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+.mine-track { position: relative; display: inline-block; width: 132px; height: 12px; border-radius: 3px; background: #2b2b2b; overflow: hidden; }
+.mine-track i { position: absolute; top: 0; bottom: 0; background: var(--bar); }
+.my-list { display: inline-flex; flex-wrap: wrap; gap: 4px 16px; }
+.my-list .link { color: var(--muted); font: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.my-list .link:hover { color: var(--text); }
+@media (hover: hover) and (min-width: 768px) {
+  .star.quiet:not(.on, :focus-visible) { opacity: 0; }
+  li:hover > .star.quiet { opacity: 1; }
+}
+@media (max-width: 767px) {
+  .star { min-width: 32px; min-height: 32px; }
+  .pl-roster-list .star { min-width: 24px; }
+  .mine-list { display: block; width: auto; }
+  .mine-row { display: flex; }
+  .mine-link { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 6px 0 6px 40px; }
+  .mine-link .headshot { top: 8px; }
+  .mine-name, .mine-newer { padding-left: 0; }
+  .mine-half { font-size: 13px; }
+  .my-list .link { min-height: 24px; }
+}

@@ -10,6 +10,8 @@ import { usePhone } from "../app/phone.ts";
 import { teamName } from "../app/teams.ts";
 import { TEAM_BY_TRI } from "../data/teams.ts";
 import { rosterTeams, teamRoster } from "../domain/roster.ts";
+import { MINE } from "../app/watch.ts";
+import { Star } from "./Mine.tsx";
 import { TeamLogo } from "./Headshot.tsx";
 import { PlayerLink, TeamLink } from "./Links.tsx";
 import { inSet } from "../domain/gameSet.ts";
@@ -102,6 +104,7 @@ export function RosterPanel({
                   >
                     {p.name}
                   </PlayerLink>
+                  {MINE && <Star id={p.id} name={p.fullName} className="quiet" />}
                   <span className="muted pl-roster-min">
                     {p.gp ? formatMin(p.min / p.gp) : "—"}
                   </span>

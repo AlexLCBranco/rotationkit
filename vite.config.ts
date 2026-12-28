@@ -51,7 +51,7 @@ function dataDir(isPrivate: boolean): Plugin {
       const out = join(dist, 'data');
       cpSync(root, out, { recursive: true });
       for (const season of seasonsIn(root))
-        for (const [path, content] of Object.entries(generatedFiles(root, season))) {
+        for (const [path, content] of Object.entries(generatedFiles(root, season, isPrivate))) {
           mkdirSync(dirname(join(out, path)), { recursive: true });
           writeFileSync(join(out, path), JSON.stringify(content));
         }

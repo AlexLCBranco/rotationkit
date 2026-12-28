@@ -52,6 +52,8 @@ export const loadSchedule = (season: string) => get<ScheduleEntry[]>(`${season}/
 export const loadGame = (season: string, id: string) => get<Game>(`${season}/games/${id}.json`);
 /** Player index for the header search (generated at build time, src/domain/players.ts). */
 export const loadPlayers = (season: string) => get<import('../domain/players.ts').PlayerIndexEntry[]>(`${season}/players.json`);
+/** RK-58 (private site): every player's last game (generated at build time, src/domain/lastGames.ts). */
+export const loadLastGames = (season: string) => get<import('../domain/lastGames.ts').LastGame[]>(`${season}/last.json`);
 /** RK-34: the "rest and return" season file (generated at build time, src/domain/restReturn.ts). */
 export const loadRestReturn = (season: string) => get<import('../domain/restReturn.ts').RRFile>(`${season}/q4rest.json`);
 

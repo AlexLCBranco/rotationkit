@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-28
+- RK-58 — A watchlist: star the players you follow (v0.39.0)
+  On your own copy, a ☆ next to a player's name puts him in "My players": Home shows his last game in one line, Leaders has a "My players" switch, and "Export my list" at the bottom of every page keeps the list safe in a small file.
 - RK-57 — A bar's readout says his whole line for that stretch: shots, percentages, turnovers and more (v0.38.0)
   On your own copy, pointing at a bar shows, for just that stretch, his points, shots with the percentage, threes, free throws, assists, rebounds, turnovers, fouls and plus-minus; Settings can switch each one off.
 

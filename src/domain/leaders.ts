@@ -186,14 +186,14 @@ const shown = (sort: LeaderOpts['sort'], r: Pick<NightRow, 'min' | 'pts' | 'usg'
  * Every player of every game of one day, ranked by that game's number. `season`: the games "usually" counts (one set of
  * games, RK-13); `file`: every game, so a Cup final or a play-in night shows too.
  */
-export function nightLeaders(file: QuartersFile, season: QuartersFile, date: string, o: Pick<LeaderOpts, 'part' | 'ot' | 'team' | 'sort' | 'noGarbage'>): NightRow[] {
+export function nightLeaders(file: QuartersFile, season: QuartersFile, date: string, o: Pick<LeaderOpts, 'part' | 'ot' | 'team' | 'sort' | 'noGarbage'>, /** RK-58: only these players. */ only?: readonly number[] | null): NightRow[] {
   const opts = { ...o, team: null, window: 'season', everyone: true } as const;
   const usual = new Map(leaders(season, opts).map((r) => [r.id, r]));
   const rows: Omit<NightRow, 'rank'>[] = [];
   for (const g of file.games) {
     if (g[1] !== date) continue;
     for (const r of leaders({ names: file.names, games: [g] }, opts)) {
-      if (o.team && r.team !== o.team) continue;
+      if ((o.team && r.team !== o.team) || (only && !only.includes(r.id))) continue;
       const u = usual.get(r.id);
       const home = r.team === g[2];
       rows.push({ id: r.id, name: r.name, short: r.short, team: r.team, opp: home ? g[3] : g[2], home, game: g[0], min: r.min, pts: r.pts, per12: r.per12, usg: r.usg, usual: u && u.gp >= USUAL_MIN_GAMES ? u[o.sort] : null });

@@ -36,6 +36,8 @@ import { AxisLabels, ZoomAxis } from './Axis.tsx';
 import { BroadcastTags, GameBadge } from './GameBadge.tsx';
 import { BoxScoreButton } from './GameLinks.tsx';
 import { MissedBadge } from './GameSquares.tsx';
+import { MINE } from '../app/watch.ts';
+import { Star } from './Mine.tsx';
 import { Headshot, TeamLogo } from './Headshot.tsx';
 import { HelpLink } from './HelpLink.tsx';
 import { TeamLink, useLinkContext } from './Links.tsx';
@@ -115,7 +117,7 @@ export function PlayerHead({ player, name, tag, team, season, teams }: { player:
       <Headshot id={player} name={name ?? ''} />
       <div className="pl-head-text">
         <h1 className="pl-name" data-testid="player-title">
-          {name ?? '…'} <MissedBadge tag={tag} />
+          {name ?? '…'} {MINE && name && <Star id={player} name={name} />} <MissedBadge tag={tag} />
         </h1>
         <div className="pl-team-line">
           <TeamLink team={team} className="pl-team" {...(HINTS ? {} : { title: `${teamName(team)} averages` })}>

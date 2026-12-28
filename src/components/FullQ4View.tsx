@@ -15,6 +15,9 @@ import { LEADERS_HOWS, leadersHowRoute } from '../app/nav.ts';
 import { Headshot, TeamCellLogo } from './Headshot.tsx';
 import { PlayerLink, TeamLink } from './Links.tsx';
 import { HelpLink } from './HelpLink.tsx';
+import { IS_PRIVATE } from '../app/site.ts';
+import { stars } from '../app/watch.ts';
+import { MineSwitch, NoneOfMine } from './Mine.tsx';
 import { useWide } from '../app/phone.ts';
 import type { SeasonCount } from '../domain/fullQ4.ts';
 
@@ -40,10 +43,12 @@ export function FullQ4View({ seasons, season, route, nav }: Props) {
   const wide = useWide();
   const opts = { threshold: q.threshold, noBlowouts: q.noBlowouts };
 
+  const ids = stars.use();
   const c = useMemo(() => {
     if (data.status !== 'ok') return null;
-    return { board: leaderboard(seasonCounts(data.value, opts)) };
-  }, [data, q.threshold, q.noBlowouts]); // eslint-disable-line react-hooks/exhaustive-deps
+    const board = leaderboard(seasonCounts(data.value, opts));
+    return { board: q.mine ? board.filter((r) => ids.includes(r.id)) : board };
+  }, [data, q.threshold, q.noBlowouts, q.mine, ids]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const seg = <T extends string>(label: string, value: T, options: [T, string][], on: (v: T) => void) => (
     <div className="seg" role="group" aria-label={label}>
@@ -66,6 +71,11 @@ export function FullQ4View({ seasons, season, route, nav }: Props) {
             <Row label="View">
               <Switch label="View" testId="how" idPrefix="how" value="fullq4" options={LEADERS_HOWS} onChange={(h) => nav(leadersHowRoute({ ...route, season }, h))} />
             </Row>
+            {IS_PRIVATE && (
+              <Row label="Players">
+                <MineSwitch on={!!q.mine} onChange={(mine) => set({ mine })} />
+              </Row>
+            )}
           </>
         }
       />
@@ -86,7 +96,9 @@ export function FullQ4View({ seasons, season, route, nav }: Props) {
             <h2>
               Season leaderboard <span className="muted">· {season} · {thLabel(q.threshold)}</span>
             </h2>
+            {q.mine && !c.board.length && <NoneOfMine />}
             {(() => {
+              if (q.mine && !c.board.length) return null;
               // RK-32: at 1280 px and wider the leaderboard flows into two columns side by side (ranks continue in the second).
               const shown = showAll ? c.board : c.board.slice(0, TOP_ROWS);
               const half = Math.ceil(shown.length / 2);

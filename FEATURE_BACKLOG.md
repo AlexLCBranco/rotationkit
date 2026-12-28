@@ -15,20 +15,6 @@ The player page, from the same walk-through (owner, 2026-12-27, with pictures of
 
 "Going all out" on the private site (owner, 2026-12-27: asked for "a list where going all out would improve stuff", then "all ur suggestions are fine and fuck the prop lines"). Prop lines beside his minutes are not planned: paid odds data. Nothing here is for the public site.
 
-### RK-58 — A watchlist: star the players you follow
-**In short:** A star on any player puts him on your list; Home opens with your players' last games, and Leaders gets a "My players" switch.
-**Batch:** F
-**Sites:** private only
-**What:**
-1. A star beside the player's name on his page, on roster lines (on hover) and on search results. A click adds or removes him; it is kept in the browser (`rk.watch`, by player id) and is in the address of nothing.
-2. Home, over "Latest games": "My players", one line each, newest game first: photo, name, team, his last game ("Dec 26 @ BOS"), Min with 1st / 2nd half, his 4th-quarter bar drawn small, and the tag of a missed game with its reason. A click opens his page. No star yet: one line saying how to add one.
-3. Leaders: a "My players" switch beside the team picker, on every view (RK-50's Last night too).
-4. "Go anywhere" lists the starred players first when its box is empty, before the last five opened.
-5. No new request per starred player: "My players" is drawn from files Home already loads, or from one small file the data job writes for it. If neither is possible, stop and ask the owner with the count.
-6. An "Export / Import my list" pair in the footer's private part writes and reads one small file with the stars and the notes of RK-61, so a cleared browser loses nothing.
-**Tests:** unit: the list's order, a player traded (both teams, one star). e2e desktop and phone: star on the page → he is on Home and in Leaders' switch; export, clear, import.
-**Estimate:** build ~90 min · suite ~6 min
-
 ### RK-59 — One click: "without the players out tonight"
 **In short:** A button on the player page applies every teammate who missed the last game as the Without filter at once.
 **Batch:** F

@@ -4,6 +4,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
+import { MyListFile } from './Mine.tsx';
 import { helpHref } from '../app/help.ts';
 import { IS_PRIVATE, reportUrl, SITE_NAME } from '../app/site.ts';
 
@@ -56,6 +57,7 @@ export function Footer() {
             Private copy
           </span>
         )}
+        {IS_PRIVATE && <MyListFile />}
         <a href={helpHref()} data-testid="footer-help">
           How to read this
         </a>

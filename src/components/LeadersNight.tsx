@@ -15,6 +15,8 @@ import { NOT_LOADED } from '../domain/notLoaded.ts';
 import { slateDates } from '../domain/slate.ts';
 import type { GameIndexEntry, ScheduleEntry } from '../domain/types.ts';
 import { formatUsg } from '../domain/usage.ts';
+import { stars } from '../app/watch.ts';
+import { NoneOfMine } from './Mine.tsx';
 import { Headshot, TeamCellLogo } from './Headshot.tsx';
 import { HelpLink } from './HelpLink.tsx';
 import { PlayerLink, TeamLink } from './Links.tsx';
@@ -67,11 +69,13 @@ export function LeadersNight({ night, season, q, filters, onSort }: { night: Nig
   const phone = usePhone();
   const file = night?.file ?? null;
   const date = night?.date ?? null;
+  const ids = stars.use();
+  const only = q.mine ? ids : null;
   const rows = useMemo(() => {
     if (!file || !date) return [];
     const regular = { ...file, games: file.games.filter((g) => inSet(g[0], 'regular')) };
-    return nightLeaders(file, regular, date, { part: q.part, ot: q.ot, team: q.only, sort: q.sort, noGarbage: q.noGarbage });
-  }, [file, date, q.part, q.ot, q.only, q.sort, q.noGarbage]);
+    return nightLeaders(file, regular, date, { part: q.part, ot: q.ot, team: q.only, sort: q.sort, noGarbage: q.noGarbage }, only);
+  }, [file, date, q.part, q.ot, q.only, q.sort, q.noGarbage, only]);
   if (!night || night.status === 'loading') return <p className="muted">Loading…</p>;
   if (night.status === 'error') return <p className="error">Could not load: {night.error}</p>;
 
@@ -109,7 +113,8 @@ export function LeadersNight({ night, season, q, filters, onSort }: { night: Nig
           {NOT_LOADED}: {night.missing.map((e) => `${e.away} @ ${e.home}`).join(', ')}
         </p>
       )}
-      {rows.length === 0 && !(night.missing.length > 0 && !played) && (
+      {rows.length === 0 && played && q.mine && <NoneOfMine />}
+      {rows.length === 0 && !(night.missing.length > 0 && !played) && !(played && q.mine) && (
         <p className="muted" data-testid="night-empty">
           {played ? 'This team did not play that day.' : 'No finished games.'}
         </p>

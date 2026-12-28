@@ -76,9 +76,11 @@ export const LEADERS_HOWS: [LeadersHow, string, string][] = [
 
 export function leadersHowRoute(r: Extract<Route, { view: 'leaders' | 'fullq4' | 'q4rest' }>, h: LeadersHow): Route {
   const base = { team: r.team, season: r.season, filters: r.filters };
-  if (h === 'fullq4') return { view: 'fullq4', ...base, fullq4: r.view === 'fullq4' ? r.fullq4 : DEFAULT_FULLQ4 };
-  if (h === 'q4rest') return { view: 'q4rest', ...base, q4rest: r.view === 'q4rest' ? r.q4rest : DEFAULT_Q4REST };
-  return { view: 'leaders', ...base, leaders: r.view === 'leaders' ? r.leaders : DEFAULT_LEADERS };
+  // RK-58: "My players" stays on from one view to the next
+  const mine = (r.view === 'leaders' ? r.leaders : r.view === 'fullq4' ? r.fullq4 : r.q4rest).mine ? { mine: true } : {};
+  if (h === 'fullq4') return { view: 'fullq4', ...base, fullq4: r.view === 'fullq4' ? r.fullq4 : { ...DEFAULT_FULLQ4, ...mine } };
+  if (h === 'q4rest') return { view: 'q4rest', ...base, q4rest: r.view === 'q4rest' ? r.q4rest : { ...DEFAULT_Q4REST, ...mine } };
+  return { view: 'leaders', ...base, leaders: r.view === 'leaders' ? r.leaders : { ...DEFAULT_LEADERS, ...mine } };
 }
 
 // ---------- Same screen, another season / team ----------

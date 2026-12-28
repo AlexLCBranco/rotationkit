@@ -14,6 +14,9 @@ import { withSet } from '../domain/patterns.ts';
 import { formatClock } from '../domain/time.ts';
 import { shortDate } from '../app/labels.ts';
 import { LEADERS_HOWS, leadersHowRoute } from '../app/nav.ts';
+import { IS_PRIVATE } from '../app/site.ts';
+import { stars } from '../app/watch.ts';
+import { MineSwitch, NoneOfMine } from './Mine.tsx';
 import { usePhone, useWide } from '../app/phone.ts';
 import { PageRows, Row, SeasonChips, SetChips, Switch } from './PageRows.tsx';
 import { BoxScoreButton } from './GameLinks.tsx';
@@ -43,7 +46,11 @@ export function Q4RestView({ seasons, season, route, nav }: Props) {
   const phone = usePhone();
   const set = (patch: Partial<Q4RestQuery>, s?: string) => nav({ ...route, season: s ?? season, q4rest: { ...q, ...patch } });
 
-  const rows = useMemo(() => (file.status === 'ok' ? sortRows(rrRows(file.value, { set: gset, team: q.only, all: q.all }), q.sort, q.flip) : null), [file, gset, q.only, q.all, q.sort, q.flip]);
+  const ids = stars.use();
+  const rows = useMemo(
+    () => (file.status === 'ok' ? sortRows(rrRows(file.value, { set: gset, team: q.only, all: q.all }).filter((r) => !q.mine || ids.includes(r.id)), q.sort, q.flip) : null),
+    [file, gset, q.only, q.all, q.sort, q.flip, q.mine, ids],
+  );
   const picked = rows?.find((r) => rowKey(r) === q.pick) ?? rows?.[0] ?? null;
   const example = rows?.length ? sortRows(rows, 'hits', false)[0]! : null;
 
@@ -74,6 +81,7 @@ export function Q4RestView({ seasons, season, route, nav }: Props) {
             </Row>
             <Row label="Team">
               <TeamPicker team={q.only} onChange={(t) => set({ only: t || null, pick: null })} label="Only this team" testId="rr-team" none={['All teams', "Every team's players"]} />
+              {IS_PRIVATE && <MineSwitch on={!!q.mine} onChange={(mine) => set({ mine, pick: null })} />}
             </Row>
           </>
         }
@@ -104,7 +112,8 @@ export function Q4RestView({ seasons, season, route, nav }: Props) {
       </p>
       {file.status === 'loading' && <p className="muted">Loading…</p>}
       {file.status === 'error' && <p className="error">Could not load: {file.error}</p>}
-      {rows && rows.length === 0 && (
+      {rows && rows.length === 0 && q.mine && <NoneOfMine />}
+      {rows && rows.length === 0 && !q.mine && (
         <p className="muted" data-testid="rr-empty">
           Nobody did this yet{q.only ? ` for this team` : ''} in {season} ({SET_WORDS[gset]}).
         </p>

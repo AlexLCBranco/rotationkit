@@ -16,6 +16,8 @@ import type { Window } from '../domain/patterns.ts';
 import { DateBar, GARBAGE_RULE } from './DateBar.tsx';
 import { LeadersNight, useNight } from './LeadersNight.tsx';
 import { IS_PRIVATE } from '../app/site.ts';
+import { stars } from '../app/watch.ts';
+import { MineSwitch, NoneOfMine } from './Mine.tsx';
 import { PageRows, Row, SeasonChips, SetChips, Switch } from './PageRows.tsx';
 import { TwoColumns } from './TwoColumns.tsx';
 import { TeamPicker } from './TeamPicker.tsx';
@@ -49,10 +51,12 @@ export function LeadersView({ seasons, season, route, nav }: Props) {
   const file = useMemo(() => (all.status === 'ok' ? { status: 'ok' as const, value: { ...all.value, games: all.value.games.filter((g) => inSet(g[0], gset)) } } : all), [all, gset]);
   const set = (patch: Partial<LeadersQuery>, w?: Window, s?: string) =>
     nav({ ...route, season: s ?? season, filters: { ...route.filters, window: w ?? route.filters.window }, leaders: { ...q, ...patch } });
-  const rows = useMemo(
+  const ids = stars.use();
+  const every = useMemo(
     () => (file.status === 'ok' && !isNight ? leaders(file.value, { part: q.part, ot: q.ot, window, team: q.only, sort: q.sort, noGarbage: q.noGarbage }) : []),
     [file, q.part, q.ot, window, q.only, q.sort, q.noGarbage, isNight],
   );
+  const rows = useMemo(() => (q.mine ? every.filter((r) => ids.includes(r.id)) : every), [every, q.mine, ids]);
   // The night's own first day is not written in the address, so tomorrow's visit opens tomorrow's.
   const latest = night?.latest ?? null;
   const onDate = useCallback((d: string) => nav({ ...route, season, leaders: { ...route.leaders, night: true, date: d === latest ? null : d } }), [nav, route, season, latest]);
@@ -83,6 +87,7 @@ export function LeadersView({ seasons, season, route, nav }: Props) {
             </Row>
             <Row label="Team">
               <TeamPicker team={q.only} onChange={(t) => set({ only: t || null })} label="Only this team" testId="leaders-team" none={['All teams', "Every team's players"]} />
+              {IS_PRIVATE && <MineSwitch on={!!q.mine} onChange={(mine) => set({ mine })} />}
             </Row>
           </>
         }
@@ -126,7 +131,8 @@ export function LeadersView({ seasons, season, route, nav }: Props) {
       </p>}
       {!isNight && file.status === 'loading' && <p className="muted">Loading…</p>}
       {!isNight && file.status === 'error' && <p className="error">Could not load: {file.error}</p>}
-      {!isNight && file.status === 'ok' && rows.length === 0 && <p className="muted">No player has enough games for this choice yet.</p>}
+      {!isNight && file.status === 'ok' && rows.length === 0 && q.mine && <NoneOfMine />}
+      {!isNight && file.status === 'ok' && rows.length === 0 && !q.mine && <p className="muted">No player has enough games for this choice yet.</p>}
       {rows.length > 0 && IS_PRIVATE && (
         <TwoColumns rows={rows.slice(0, TABLE_ROWS)} table={(part, first) => <Table rows={part} first={first} sort={q.sort} hover={hover} setHover={setHover} onSort={(s) => set({ sort: s })} />} />
       )}

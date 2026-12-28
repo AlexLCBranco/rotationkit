@@ -24,6 +24,8 @@ import { ScheduleChips } from './ScheduleChips.tsx';
 import { PageRows, Row, SeasonChips } from './PageRows.tsx';
 import { HelpLink } from './HelpLink.tsx';
 import { HomeTop } from './HomeTop.tsx';
+import { MyPlayers } from './MyPlayers.tsx';
+import { IS_PRIVATE } from '../app/site.ts';
 import { KeyQ } from './Legend.tsx';
 import { CopyButton } from './CopyButton.tsx';
 import { gameCopyTitle } from '../domain/copyTitle.ts';
@@ -72,6 +74,7 @@ export function DayView({ seasons, season, route, nav, rememberedTeam }: Props) 
   return (
     <div className="page wide">
       <HomeTop route={route} season={season} rememberedTeam={rememberedTeam} nav={nav} />
+      {IS_PRIVATE && <MyPlayers seasons={seasons} />}
       <h2 className="home-games-title" data-testid="home-games-title">
         {c?.date ? (c.latest ? 'Latest games' : `Games on ${longDate(c.date)}`) : 'Games'}
       </h2>
