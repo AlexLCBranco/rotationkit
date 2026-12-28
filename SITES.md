@@ -14,8 +14,9 @@ Public: not live yet
 - "Game played, data not available yet" wherever a played game is still missing: a team's and a player's games lists, their averages, the "Next game" and "Last game" boxes, and Home
 - A small message next to the mouse on everything you can click, on every page: what it is, and last what a click does ("Click: open this game's rotation chart"). A click on a bar on a player's page opens that game. The public site keeps the browser's own small texts
 - Leaders opens on "Last night": one line per player and game of the newest day (arrows for other days), with his usual number beside it. The help page has a part about it
-- A ☆ next to a player's name (his page, the roster, the search) that puts him in "My players": his last game in one line on Home, a "My players" switch on Leaders, first in an empty search; "Export my list" / "Import my list" at the bottom of every page
+- A ☆ next to a player's name (his page, the roster, the search) that puts him in "My players": his last game in one line on Home, a "My players" switch on Leaders, first in an empty search; "Export my list" / "Import my list" at the bottom of every page (stars, notes and your own names)
 - Your own names for what a player does in a quarter ("Mitchell minutes" = starts, rests, finishes), typed in Settings: in the First change boxes, on Averages, and in the name of Leaders' third view. The whiteboard widgets keep the plain words
+- On a player's page, "+ note": short notes you type about him, each with its day, and a small dot by his name on the roster and in "My players" that shows the newest one
 - Three live widgets for the gauntlet whiteboard (a player's rotation bars, one game's chart, first changes): the site offers their files, and lets only the gauntlet read them
 
 ## Only on the public site

@@ -12,6 +12,7 @@ import { TEAM_BY_TRI } from "../data/teams.ts";
 import { rosterTeams, teamRoster } from "../domain/roster.ts";
 import { MINE } from "../app/watch.ts";
 import { Star } from "./Mine.tsx";
+import { NoteDot } from "./Notes.tsx";
 import { TeamLogo } from "./Headshot.tsx";
 import { PlayerLink, TeamLink } from "./Links.tsx";
 import { inSet } from "../domain/gameSet.ts";
@@ -103,6 +104,7 @@ export function RosterPanel({
                     title={p.fullName}
                   >
                     {p.name}
+                    {MINE && <NoteDot id={p.id} />}
                   </PlayerLink>
                   {MINE && <Star id={p.id} name={p.fullName} className="quiet" />}
                   <span className="muted pl-roster-min">

@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-28
+- RK-61 — Your notes on a player (v0.42.0)
+  On your own copy, "+ note" on a player's page keeps short lines you type about him, each with its day; a small yellow dot by his name on the roster and in "My players" shows the newest one.
 - RK-60 — Your own names for the patterns (v0.41.0)
   On your own copy, "Settings" on a player's page has "My names": a player who starts a quarter, rests and comes back to finish it is now called "Mitchell minutes" in the First change boxes, on Averages and on Leaders, and you can name the other patterns too.
 - RK-59 — One click: "without the players out tonight" (v0.40.0)

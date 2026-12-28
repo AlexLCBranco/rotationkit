@@ -1,6 +1,7 @@
 // RK-58 (private site): "Export / Import my list": everything he made himself (kept only in this browser) in one small
 // file. Each part is a line of PARTS; a file may miss some (an older one) or have more (a newer one).
 
+import { addNotes, notes, readNotes } from './notes.ts';
 import { addNames, changedNames, names, readNames } from './patternNames.ts';
 import type { Stored } from './stored.ts';
 import { readStars, stars } from './watch.ts';
@@ -21,6 +22,7 @@ export const count = (n: number, one: string) => (n ? `${n} ${one}${n === 1 ? ''
 const PARTS: Record<string, Part<unknown>> = {
   stars: part({ store: stars, read: readStars, add: (now, file) => [...new Set([...now, ...file])], words: (v) => count(v.length, 'starred player') }),
   names: part({ store: names, read: readNames, add: addNames, words: (v) => count(changedNames(v), 'pattern name') }),
+  notes: part({ store: notes, read: readNotes, add: addNotes, words: (v) => count(Object.values(v).flat().length, 'note') }),
 };
 
 const say = (of: (p: Part<unknown>, k: string) => unknown) =>

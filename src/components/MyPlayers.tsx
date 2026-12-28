@@ -12,6 +12,7 @@ import type { ScheduleEntry } from '../domain/types.ts';
 import { Headshot, TeamCellLogo } from './Headshot.tsx';
 import { PlayerLink } from './Links.tsx';
 import { Star } from './Mine.tsx';
+import { NoteDot } from './Notes.tsx';
 
 export function MyPlayers({ seasons }: { seasons: string[] }) {
   const ids = stars.use();
@@ -53,7 +54,7 @@ function List({ ids, seasons }: { ids: number[]; seasons: string[] }) {
             {p ? (
               <PlayerLink id={id} team={p.team} season={season} className="mine-link">
                 <Headshot id={id} name={p.name} />
-                <span className="mine-name">{p.name}</span>
+                <span className="mine-name">{p.name}<NoteDot id={id} /></span>
                 <span className="muted mine-when">No game in {season} yet</span>
               </PlayerLink>
             ) : (
@@ -74,7 +75,7 @@ function Line({ x, season, newer }: { x: LastGame; season: string; newer: Schedu
       <Star id={x.id} name={x.name} />
       <PlayerLink id={x.id} team={x.team} season={season} className="mine-link">
         <Headshot id={x.id} name={x.name} />
-        <span className="mine-name">{x.name}</span>
+        <span className="mine-name">{x.name}<NoteDot id={x.id} /></span>
         <span className="mine-team">
           <TeamCellLogo tri={x.team} /> {x.team}
         </span>

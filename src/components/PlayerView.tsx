@@ -34,6 +34,7 @@ import { SitLine } from './SitCells.tsx';
 import { IS_PRIVATE } from '../app/site.ts';
 import { PlayerColumns, SoonLines } from './PlayerSide.tsx';
 import { PlayerBar } from './PlayerBar.tsx';
+import { PlayerNotes } from './Notes.tsx';
 import { AverageLine, FourthLine } from './PlayerBand.tsx';
 import { usePatternNames } from '../app/patternNames.ts';
 import { pickedName } from '../domain/quarterPatterns.ts';
@@ -215,7 +216,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
         <PlayerColumns
           head={head}
           seasons={seasonRow}
-          lines={c && data.status === 'ok' && <SoonLines data={data.value} names={c.names} team={team} season={season} player={player} filters={route.filters} onFilters={(f) => go({ filters: f })} />}
+          lines={<>{c && data.status === 'ok' && <SoonLines data={data.value} names={c.names} team={team} season={season} player={player} filters={route.filters} onFilters={(f) => go({ filters: f })} />}{(c || data.status !== 'loading') && <PlayerNotes key={player} player={player} />}</>}
           roster={<RosterPanel season={season} team={team} player={player} underPlayer />}
         >
           {main}

@@ -15,18 +15,6 @@ The player page, from the same walk-through (owner, 2026-12-27, with pictures of
 
 "Going all out" on the private site (owner, 2026-12-27: asked for "a list where going all out would improve stuff", then "all ur suggestions are fine and fuck the prop lines"). Prop lines beside his minutes are not planned: paid odds data. Nothing here is for the public site.
 
-### RK-61 — Your notes on a player
-**In short:** One or more short lines you type about a player show under his name every time you open him, each with the day you wrote it.
-**Batch:** F
-**Sites:** private only
-**What:**
-1. In the left column under the two short lines (RK-52): "+ note". A click opens a one-line box; Enter or a click outside saves it (never lost on a click away); each note shows its text and "Dec 27" in small type, newest first, with a hover "×" to delete and a click to edit. Ctrl+Z right after a delete brings it back.
-2. Kept in the browser by player id (`rk.notes`), in RK-58's export file.
-3. A player with a note has a small dot by his name on roster lines and in "My players" (RK-58); its hover is the newest note.
-4. Long notes wrap in the column; nothing is cut with "…".
-**Tests:** e2e desktop and phone: add, edit by click, click outside saves, delete and undo; the dot on the roster.
-**Estimate:** build ~50 min · suite ~6 min
-
 ### RK-62 — No text written for strangers, on every page
 **In short:** Every sentence that explains how to read the site moves behind a "?", on all pages, so each page starts with its content.
 **Batch:** G
