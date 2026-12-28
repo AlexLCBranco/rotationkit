@@ -71,5 +71,20 @@ export function missedLastGame(games: Game[], team: string, season: string): Mis
   return { game: g, home, opp: home ? g.away.tri : g.home.tri, out: notPlayedIn(g, team) };
 }
 
+/**
+ * RK-59: of the team-mates who missed the last game, those `player` was on the floor with this season (for this team),
+ * and those he never was: there is no "with" to compare them to, so the button leaves them out.
+ */
+export function sharedFloor(out: NotPlayed[], games: Game[], team: string, season: string, player: number): { picked: NotPlayed[]; never: NotPlayed[] } {
+  const his = teamGamesNewest(games, team, season).flatMap((g) => {
+    const me = g.players.find((p) => p.id === player && p.team === team);
+    return me?.stints.length ? [{ g, me }] : [];
+  });
+  const together = (id: number) =>
+    his.some(({ g, me }) => g.players.some((p) => p.id === id && p.team === team && p.stints.some(([a, b]) => me.stints.some(([c, d]) => Math.min(b, d) > Math.max(a, c)))));
+  const mates = out.filter((p) => p.id !== player);
+  return { picked: mates.filter((p) => together(p.id)), never: mates.filter((p) => !together(p.id)) };
+}
+
 /** The tooltip of the "Missed the last game" line. */
 export const MISSED_TITLE = "From the last game's box score. This is not an injury report.";

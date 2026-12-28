@@ -118,12 +118,14 @@ export function SelectionSummary({
           )}
         </p>
       )}
-      {n < 5 && older && onSwitchSeason && (
+      {onSwitchSeason && (older ? n < 5 : short && n < 3) && (
         <p className="note" data-testid="low-sample">
           {n === 0 ? 'No games' : `Only ${n} game${n === 1 ? '' : 's'}`} {n === 1 ? 'matches' : 'match'} in {sel.season}.{' '}
-          <button className="link" onClick={() => onSwitchSeason(older)} data-click={HINTS ? `show the same view for ${older}` : undefined}>
-            Show the same view for {older}
-          </button>
+          {older && (
+            <button className="link" onClick={() => onSwitchSeason(older)} data-click={HINTS ? `show the same view for ${older}` : undefined}>
+              Show the same view for {older}
+            </button>
+          )}
         </p>
       )}
       {!short && flagged > 0 && (

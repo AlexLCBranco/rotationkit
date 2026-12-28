@@ -213,7 +213,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
         <PlayerColumns
           head={head}
           seasons={seasonRow}
-          lines={c && data.status === 'ok' && <SoonLines data={data.value} names={c.names} team={team} season={season} />}
+          lines={c && data.status === 'ok' && <SoonLines data={data.value} names={c.names} team={team} season={season} player={player} filters={route.filters} onFilters={(f) => go({ filters: f })} />}
           roster={<RosterPanel season={season} team={team} player={player} underPlayer />}
         >
           {main}

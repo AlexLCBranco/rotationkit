@@ -5,14 +5,19 @@
 import type { ReactNode } from 'react';
 import { usePhone } from '../app/phone.ts';
 import { shortDate } from '../app/labels.ts';
-import { missedLastGame, MISSED_TITLE, nextGame, nextGameWords } from '../domain/nextGame.ts';
+import { HINTS } from '../app/hints.ts';
+import { andList } from '../app/labels.ts';
+import type { Filters } from '../domain/patterns.ts';
+import { withoutWW } from './SelectionSummary.tsx';
+import { missedLastGame, MISSED_TITLE, nextGame, nextGameWords, sharedFloor } from '../domain/nextGame.ts';
+import type { NotPlayed } from '../domain/sideColumn.ts';
 import { newerThanLast, NOT_LOADED } from '../domain/notLoaded.ts';
 import { easternToday } from '../domain/today.ts';
 import { PlayerLink, TeamLink } from './Links.tsx';
 import type { PlayerData } from './PlayerGames.tsx';
 
 /** "Next: tonight 8:00 PM vs CHA (home)" and "Missed Dec 25: Goldin · Donaldson". A line with nothing to say is left out. */
-export function SoonLines({ data, names, team, season }: { data: PlayerData; names: Map<number, string>; team: string; season: string }) {
+export function SoonLines({ data, names, team, season, player, filters, onFilters }: { data: PlayerData; names: Map<number, string>; team: string; season: string; player: number; filters: Filters; onFilters: (f: Filters) => void }) {
   const phone = usePhone();
   const { missing, games, schedule, played } = data;
   const next = nextGame(schedule, team, missing.length ? new Set([...played, ...missing.map((e) => e.id)]) : played, easternToday());
@@ -20,7 +25,8 @@ export function SoonLines({ data, names, team, season }: { data: PlayerData; nam
   const newer = newerThanLast(missing, last?.game ?? null);
   const why = (p: { tag: string; detail?: string }) => `${p.tag}${p.detail ? `: ${p.detail}` : ''}`;
   // (a phone has no hover: the "?" there also says each one's reason)
-  const note = last && phone ? `${MISSED_TITLE}\n${last.out.map((p) => `${names.get(p.id) ?? p.name}: ${why(p)}`).join('\n')}` : MISSED_TITLE;
+  const them = last && !newer ? sharedFloor(last.out, games, team, season, player) : null;
+  const note = last && phone ? `${MISSED_NOTE}\n${last.out.map((p) => `${names.get(p.id) ?? p.name}: ${why(p)}`).join('\n')}` : MISSED_NOTE;
   return (
     <div className="pc-lines" data-testid="soon-lines">
       {next && (
@@ -53,10 +59,38 @@ export function SoonLines({ data, names, team, season }: { data: PlayerData; nam
               </span>
             ))}{' '}
             <TipQ text={note} testId="missed-note" />
+            {them && them.picked.length > 0 && <WithoutThem {...them} nameOf={(p) => names.get(p.id) ?? p.name} filters={filters} onFilters={onFilters} />}
           </p>
         )
       )}
     </div>
+  );
+}
+
+const MISSED_NOTE = `${MISSED_TITLE} Tonight's list may be different.`;
+
+/** RK-59: one click = the TEAMMATES filter on "Without" everyone who missed the last game; a second click takes it off. */
+function WithoutThem({ picked, never, nameOf, filters, onFilters }: { picked: NotPlayed[]; never: NotPlayed[]; nameOf: (p: NotPlayed) => string; filters: Filters; onFilters: (f: Filters) => void }) {
+  const ids = picked.map((p) => p.id);
+  const ww = filters.withWithout;
+  const on = ww?.mode === 'without' && ww.players.length === ids.length && ids.every((id) => ww.players.includes(id));
+  const who = picked.length === 1 ? nameOf(picked[0]!) : 'them';
+  const title = [
+    `Only games without ${andList(picked.map(nameOf))}.`,
+    ...(never.length ? [`Left out: ${andList(never.map(nameOf))}. He was never on the floor with ${never.length === 1 ? 'this team-mate' : 'them'} this season.`] : []),
+  ].join('\n');
+  return (
+    <button
+      type="button"
+      className="without-them"
+      aria-pressed={on}
+      title={title}
+      data-click={HINTS ? on ? 'show all his games again' : `show only his games without ${who}` : undefined}
+      onClick={() => onFilters(on ? withoutWW(filters) : { ...filters, withWithout: { players: ids, mode: 'without' } })}
+      data-testid="without-them"
+    >
+      See him without {who}
+    </button>
   );
 }
 

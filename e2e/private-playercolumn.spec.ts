@@ -32,7 +32,7 @@ test('the name, the roster and "Next:" stay in view at the bottom of the games; 
   const last = missedLastGame(games, 'MIA', CURRENT)!;
   await expect(page.getByTestId('missed-player')).toHaveCount(last.out.length);
   for (const p of last.out) await expect(page.locator(`[data-testid=missed-player][data-player="${p.id}"]`)).toHaveAttribute('title', p.tag + (p.detail ? `: ${p.detail}` : ''));
-  if (last.out.length) await expect(page.getByTestId('missed-note')).toHaveAttribute('title', "From the last game's box score. This is not an injury report.");
+  if (last.out.length) await expect(page.getByTestId('missed-note')).toHaveAttribute('title', "From the last game's box score. This is not an injury report. Tonight's list may be different.");
 
   await page.getByTestId('game-row').last().scrollIntoViewIfNeeded();
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(500);

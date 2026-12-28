@@ -15,18 +15,6 @@ The player page, from the same walk-through (owner, 2026-12-27, with pictures of
 
 "Going all out" on the private site (owner, 2026-12-27: asked for "a list where going all out would improve stuff", then "all ur suggestions are fine and fuck the prop lines"). Prop lines beside his minutes are not planned: paid odds data. Nothing here is for the public site.
 
-### RK-59 — One click: "without the players out tonight"
-**In short:** A button on the player page applies every teammate who missed the last game as the Without filter at once.
-**Batch:** F
-**Sites:** private only
-**What:**
-1. In the left column's "Missed Dec 25: …" line (RK-52), a small button "See him without them". It sets TEAMMATES to Without those players (RK-33 takes several) and the bar (RK-53) says "Without Goldin +2".
-2. It uses the players who missed the team's last game and have played at least one game this season with him; one he has never shared the floor with is left out and the hover says so.
-3. Fewer than 3 games match: the page's usual "not enough games" words, with the count, and "Reset" takes it off.
-4. The line's own "?" says once that this is the last game's box score, not an injury report: tonight's list may differ.
-**Tests:** unit: the players picked; one with no shared game left out. e2e: the click sets the filter and the address; Reset clears it.
-**Estimate:** build ~40 min · suite ~6 min
-
 ### RK-60 — Your own names for the patterns
 **In short:** The patterns in the First change boxes can carry the names you use, starting with "Mitchell minutes" for "starts, rests, finishes".
 **Batch:** F

@@ -1395,7 +1395,7 @@ th .help-q { margin-left: 2px; }
   .pc-side .rk-prow { flex-wrap: wrap; gap: 4px 6px; }
   .pc-side .rk-prow-label { flex-basis: 100%; }
   .pc-side .rk-chip { height: 26px; padding: 0 9px; font-size: 13px; }
-  .pc-side .pl-roster { position: static; flex: 0 1 auto; min-height: 130px; max-height: none; }
+  .pc-side .pl-roster { position: static; flex: 0 1 auto; min-height: 90px; max-height: none; }
   .pc-side .pl-roster-list li a { white-space: nowrap; }
 }
 @media (max-width: 767px) {
@@ -1570,3 +1570,7 @@ a.qp-line[aria-current] { background: rgba(78, 161, 255, 0.25); }
   .mine-half { font-size: 13px; }
   .my-list .link { min-height: 24px; }
 }
+/* RK-59 (private site): "See him without them", under who missed the last game */
+.without-them { display: block; margin: 5px 0 0; padding: 3px 9px; font-size: 12.5px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--accent); cursor: pointer; text-align: left; }
+.without-them[aria-pressed='true'] { background: var(--accent); color: #06121f; font-weight: 600; }
+@media (max-width: 767px) { .without-them { min-height: 32px; } }
