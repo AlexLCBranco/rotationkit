@@ -429,7 +429,9 @@ function TeamRows({
       ))}
     </>
   );
-  const Name = ({ id, name }: { id: number; name: string }) => {
+  // A function, not a component: a component made here would be a new one on every redraw, and every name link would be
+  // thrown away and built again (a click or a hover at that moment was lost).
+  const nameOf = ({ id, name }: { id: number; name: string }) => {
     const short = names.get(id) ?? name;
     // Very long single words (Wembanyama, Antetokounmpo) get a smaller font on phone instead of a mid-word break.
     const longWord = Math.max(...short.split(/[\s-]+/).map((w) => w.length)) > 10;
@@ -489,11 +491,11 @@ function TeamRows({
         <div className="gc-pf gc-sticky-r gc-colhead" title={board ? 'Fouls' : undefined}>PF</div>
       </div>}
       {starters.map((p) => (
-        <PlayerRow key={p.id} p={p} g={g} W={W} k={k} trouble={trouble} points={points} compact={compact} board={board} band={band} show={show} leave={leave} usual={usual?.get(p.id) ?? null} name={<Name id={p.id} name={p.name} />} />
+        <PlayerRow key={p.id} p={p} g={g} W={W} k={k} trouble={trouble} points={points} compact={compact} board={board} band={band} show={show} leave={leave} usual={usual?.get(p.id) ?? null} name={nameOf(p)} />
       ))}
       {bench.length > 0 && <div className="gc-bench-divider" aria-hidden />}
       {bench.map((p) => (
-        <PlayerRow key={p.id} p={p} g={g} W={W} k={k} trouble={trouble} points={points} compact={compact} board={board} band={band} show={show} leave={leave} usual={usual?.get(p.id) ?? null} name={<Name id={p.id} name={p.name} />} />
+        <PlayerRow key={p.id} p={p} g={g} W={W} k={k} trouble={trouble} points={points} compact={compact} board={board} band={band} show={show} leave={leave} usual={usual?.get(p.id) ?? null} name={nameOf(p)} />
       ))}
       {board && dnp.length > 0 && (
         <p className="gc-board-dnp" data-testid="board-dnp">
@@ -526,7 +528,7 @@ function TeamRows({
         <div className="gc-row gc-dnp" key={p.id} data-testid="dnp-row" data-kind={p.label.kind}>
           <div className="gc-left gc-sticky">
             <Headshot id={p.id} name={p.name} />
-            <Name id={p.id} name={p.name} />
+            {nameOf(p)}
             <span className="gc-min muted">—</span>
           </div>
           <div className="gc-track" {...OWN_POP} style={{ width: W }}>

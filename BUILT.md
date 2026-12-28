@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-28
+- Game page: a click on a player's name always works, also right when the page opens (v0.42.2)
+  The names were made again each time the chart was drawn again, so a click at that moment could get lost.
 - Roster: the ☆ stands left of the name, so the longest names keep their line (v0.42.1)
   On your own copy, with wider letters "Gilgeous-Alexander" no longer ran out of its place on the roster.
 - RK-61 — Your notes on a player (v0.42.0)

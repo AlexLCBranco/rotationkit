@@ -85,6 +85,20 @@ test('links look like plain text until hovered (no blue charts); hover underline
   expect(await q4.evaluate((e) => getComputedStyle(e).color === getComputedStyle(e.parentElement!).color)).toBe(true);
 });
 
+test('the name links stay the same ones when the chart is drawn again (a click or a hover is never lost)', async ({ page }) => {
+  await page.goto('/game/0022500093');
+  const links = page.locator('[data-testid=gc-player-row] [data-testid=player-link]');
+  await expect(links.first()).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  const kept = await links.evaluateAll((els) => ((window as unknown as { kept: Element[] }).kept = els).length);
+  expect(kept).toBeGreaterThan(10);
+  const width = () => page.locator('[data-testid=gc-player-row] .gc-track').first().evaluate((e) => (e as HTMLElement).offsetWidth);
+  const before = await width();
+  await page.setViewportSize({ width: 1700, height: 900 });
+  await expect.poll(width).not.toBe(before); // drawn again, wider
+  expect(await page.evaluate(() => (window as unknown as { kept: Element[] }).kept.filter((e) => !e.isConnected).length)).toBe(0);
+});
+
 test('Ctrl+click and middle-click open a new tab; the app stays where it was', async ({ page, context }) => {
   await page.goto('/game/0022500093');
   const link = page.locator('[data-testid=gc-player-row] [data-testid=player-link]').first();
