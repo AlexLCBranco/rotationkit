@@ -24,6 +24,7 @@ spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Featu
 
 ### Internal
 - Copy-as-picture test: it waits until the dashed "usual" outlines are on the chart before it copies
+- Name-links test: it has the chart drawn again with the "Foul trouble" switch, which works with any font (GitHub's is wider)
 
 ## 2026-12-27
 - RK-56 — Pointing at anything clickable says where the click goes (v0.37.0)

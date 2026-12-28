@@ -5,6 +5,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import type { Game } from '../src/domain/types.ts';
 import { teamName } from '../src/app/teams.ts';
+import { openSettings } from './helpers.ts';
 
 const load = (s: string, id: string) => JSON.parse(readFileSync(`data/${s}/games/${id}.json`, 'utf8')) as Game;
 const playerHref = (team: string, id: number, q: string) => `/player/${team}/${id}?${q}`;
@@ -92,10 +93,11 @@ test('the name links stay the same ones when the chart is drawn again (a click o
   await page.waitForLoadState('networkidle');
   const kept = await links.evaluateAll((els) => ((window as unknown as { kept: Element[] }).kept = els).length);
   expect(kept).toBeGreaterThan(10);
-  const width = () => page.locator('[data-testid=gc-player-row] .gc-track').first().evaluate((e) => (e as HTMLElement).offsetWidth);
-  const before = await width();
-  await page.setViewportSize({ width: 1700, height: 900 });
-  await expect.poll(width).not.toBe(before); // drawn again, wider
+  // the switch draws every bar again in one color (not the window's width: with a wide font the chart keeps its size)
+  await expect(page.locator('.gc-seg.lvl-ok').first()).toBeAttached();
+  await openSettings(page);
+  await page.getByRole('checkbox', { name: 'Foul trouble' }).click();
+  await expect(page.locator('.gc-seg.lvl-ok')).toHaveCount(0);
   expect(await page.evaluate(() => (window as unknown as { kept: Element[] }).kept.filter((e) => !e.isConnected).length)).toBe(0);
 });
 
