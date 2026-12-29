@@ -1,7 +1,7 @@
 // Stint bars on a game timeline (positioned HTML so text renders crisply), with foul markers,
 // blowout shading and hover/tap callbacks. Duration labels appear only when they fit.
 
-import { byMouse, HINTS, OPEN_CHART } from '../app/hints.ts';
+import { byMouse, HINTS, OPEN_CHART, OWN_POP } from '../app/hints.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatClock, periodAt, periodEnd, periodStart, REG_PERIODS } from '../domain/time.ts';
 import type { Stint } from '../domain/types.ts';
@@ -69,6 +69,8 @@ interface Props {
   from?: number;
   /** RK-53: words after his last bar ("sat the rest · up 24"). */
   closing?: string | null;
+  /** RK-69: other words for a bar that is no real stint (his usual stretch). */
+  say?: (s: Stint) => string;
   /** RK-56: the bars stand in a row that opens the game. */
   opens?: boolean;
 }
@@ -95,7 +97,7 @@ const BIG = labelSizes(14, 14);
 /** RK-49: nothing under 12 px on the whiteboard. */
 const BOARD = labelSizes(12, 12);
 
-export function StintBars({ stints: raw, total, periods, blowout = [], labels = false, pts: rawPts = null, barPoints = false, onHover, onLeave, active, big = false, board = false, from = 0, closing = null, opens = false }: Props) {
+export function StintBars({ stints: raw, total, periods, blowout = [], labels = false, pts: rawPts = null, barPoints = false, onHover, onLeave, active, big = false, board = false, from = 0, closing = null, opens = false, say }: Props) {
   const { textPx, outPx, smallPx } = board ? BOARD : big ? BIG : NORMAL;
   const [ref, width] = useWidth<HTMLDivElement>();
   const { stints, pts } = useMemo(() => mergeContinuousPts(raw, rawPts), [raw, rawPts]);
@@ -150,9 +152,9 @@ export function StintBars({ stints: raw, total, periods, blowout = [], labels = 
               e.stopPropagation();
               onHover?.(s, p, e.currentTarget);
             }}
-            aria-label={describeStint(s, p)}
+            aria-label={say ? say(s) : describeStint(s, p)}
             title={board ? describeStint(s, p) : undefined}
-            {...(HINTS && opens ? { 'data-click': OPEN_CHART, ...(onHover ? { 'data-own-pop': '' } : {}) } : {})}
+            {...(HINTS && opens ? { 'data-click': OPEN_CHART, ...(onHover ? { 'data-own-pop': '' } : {}) } : say ? OWN_POP : {})}
             data-testid="pl-stint"
             data-parts={lab.parts.length}
             {...(p !== null ? { 'data-pts': p } : {})}

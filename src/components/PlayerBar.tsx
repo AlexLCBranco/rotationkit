@@ -20,6 +20,8 @@ interface Props extends BarState {
   onChange: (s: BarState) => void;
   /** Settings and the copy button. */
   tools?: ReactNode;
+  /** RK-69: one half of a comparison has no "Show" (one choice for both halves, over them). */
+  noShow?: boolean;
 }
 
 function Group({ label, name, children, help }: { label: string; name: string; children: ReactNode; help?: ReactNode }) {
@@ -120,16 +122,18 @@ function barHeight(el: HTMLDivElement | null) {
   return () => ro.disconnect();
 }
 
-export function PlayerBar({ filters, show, teammates, onChange, tools }: Props) {
+export function PlayerBar({ filters, show, teammates, onChange, tools, noShow = false }: Props) {
   const phone = usePhone();
   const set = (f: F) => onChange({ filters: f, show });
-  if (phone) return <Filters filters={filters} {...(teammates ? { teammates } : {})} onFilters={set} show={show} onShow={(s) => onChange({ filters, show: s })} />;
-  const usual = !show && filters.window === 'season' && filters.venue === 'all' && !filters.rest && !filters.withWithout && filters.blowout;
+  if (phone) return <Filters filters={filters} {...(teammates ? { teammates } : {})} onFilters={set} {...(noShow ? {} : { show, onShow: (s: ShowPart | undefined) => onChange({ filters, show: s }) })} />;
+  const usual = (noShow || !show) && filters.window === 'season' && filters.venue === 'all' && !filters.rest && !filters.withWithout && filters.blowout;
   return (
     <div className="pb" data-testid="filter-chips" ref={barHeight}>
-      <Group label="Show" name="show">
-        <Pick value={show} options={SHOWS} onPick={(s) => onChange({ filters, show: s })} />
-      </Group>
+      {!noShow && (
+        <Group label="Show" name="show">
+          <Pick value={show} options={SHOWS} onPick={(s) => onChange({ filters, show: s })} />
+        </Group>
+      )}
       <Group label="Games" name="games">
         <Pick value={filters.window} options={[[5, 'Last 5'], [10, 'Last 10'], ['season', 'Season']] as const} onPick={(window) => set({ ...filters, window })} />
       </Group>

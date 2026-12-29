@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-29
+- RK-69 — Compare: two players, or one player against himself (v0.46.0)
+  On your own copy, "Compare" on a player's page puts a second set of bars under the first on the same clock: another player, the same player in other games, or one game against his usual, with a line between them that says what is different.
+
 ## 2026-12-28
 - The page of a game being played, not working on the live site yet (v0.45.0)
   On your own copy, a game being played is marked "LIVE" and opens a page made to show the bars so far, but the NBA does not let our server read it, so the page says "The live data does not answer right now".

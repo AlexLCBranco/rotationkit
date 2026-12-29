@@ -41,6 +41,7 @@ import { AverageLine, FourthLine } from './PlayerBand.tsx';
 import { usePatternNames } from '../app/patternNames.ts';
 import { pickedName } from '../domain/quarterPatterns.ts';
 import { PARTS } from '../domain/showPart.ts';
+import { CompareButton, CompareView } from './Compare.tsx';
 
 interface Props {
   seasons: string[];
@@ -91,16 +92,20 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
   const nextBox = !IS_PRIVATE && sideW !== null && data.status === 'ok' && (
     <NextGameBox missing={data.value.missing} games={data.value.games} schedule={data.value.schedule} played={data.value.played} team={team} season={season} filters={route.filters} nav={nav} />
   );
+  const settings = (
+    <SettingsMenu
+      barsOnly
+      value={readout}
+      onChange={(r) => {
+        setReadout(r);
+        saveReadout(r);
+      }}
+    />
+  );
   const tools = c && (
     <>
-      <SettingsMenu
-        barsOnly
-        value={readout}
-        onChange={(r) => {
-          setReadout(r);
-          saveReadout(r);
-        }}
-      />
+      {IS_PRIVATE && <CompareButton route={{ ...route, season }} nav={nav} />}
+      {settings}
       {/* RK-36: copy his chart (the game rows below) */}
       {c.rows.length + c.outRows.size > 0 && (
         <CopyButton
@@ -117,7 +122,11 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
   const summary = c && (
     <SelectionSummary short={IS_PRIVATE} sel={c.sel} missing={c.noData.length} names={c.names} seasons={seasons} onSwitchSeason={(s) => go({ season: s })} onClearWW={() => go({ filters: withoutWW(route.filters) })} />
   );
-  const main = (
+  // RK-69 (private site): two halves on one clock scale in place of his list; "Close compare" brings the list back.
+  const comparing = IS_PRIVATE && c && data.status === 'ok' && route.compare;
+  const main = comparing ? (
+    <CompareView c={c} data={data.value} season={season} route={route} compare={comparing} nav={nav} settings={settings} barPoints={readout.barPoints} off={readout.off} />
+  ) : (
     <>
       {IS_PRIVATE ? (
         <PlayerBar filters={route.filters} show={route.show} {...(c ? { teammates: c.teammates } : {})} onChange={(s) => nav({ ...route, season, filters: s.filters, show: s.show })} tools={tools} />

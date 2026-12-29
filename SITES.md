@@ -10,6 +10,7 @@ Public: not live yet
 - "First change" boxes that list what a player really does in each quarter ("Starts, rests 7:10 to 3:20, finishes · 14 games"), on his page (a click lists only those games) and in the table on Averages; the public site keeps the two usual clocks ("sits 4:40", "in 9:00")
 - On a player's page, a left column that stays on screen: the player, his seasons, his next game and who missed the last one in two short lines (with "See him without them": one click shows only the games they all missed), and the roster
 - On a player's page, the filters as a bar that stays at the top, with a name on each group, "Reset", and "Show": only the 2nd half or only the 4th quarter of every game, with the clock on every bar
+- On a player's page, "Compare": a second set of bars under the first on the same clock (another player, the same player in other games, or one game against his usual), with a line that says what is different
 - On a player's page, small marks on each game row: back-to-back, 3 games in 4 nights (or a longer busy stretch), and long rest
 - "Game played, data not available yet" wherever a played game is still missing: a team's and a player's games lists, their averages, the "Next game" and "Last game" boxes, and Home
 - A small message next to the mouse on everything you can click, on every page: what it is, and last what a click does ("Click: open this game's rotation chart"). A click on a bar on a player's page opens that game. The public site keeps the browser's own small texts

@@ -5,6 +5,8 @@
 //   /player/ORL/1630532?…same filters
 //   (private site, RK-53: &show=h2 | q4 = only the 2nd half / 4th quarter of each game)
 //   (private site, RK-55: &fc=q4-rest = only the games of one line of a First change box)
+//   (private site, RK-69: &cmp=player | LAL-1629029 | self | game | 0022600428 = a second half under the first: another
+//   player, himself with other filters, or one game over his usual; cw, cv, crest, cb, cp, cm = the second half's own filters)
 //   /player?name=Luka%20Don%C4%8Di%C4%87&s=…  a player by full name (other apps): resolved, then replaced by the line above
 //   /game/0022500093?t=ORL&s=2025-26…  main screen: a team's game (t = whose games the picker lists)
 //   /game/0022500093?t=ORL&day=2026-11-12  same, opened from By day (previous / next game of that day, back link)
@@ -34,7 +36,7 @@ import { expect as expectUrl, onUrlChange } from './pageHistory.ts';
 
 export type Route =
   | { view: 'team'; team: string | null; season: string | null; filters: Filters; vs?: string | null }
-  | { view: 'player'; team: string; player: number; season: string | null; filters: Filters; /** RK-53 (private site): only this part of each game (`show=h2|q4`); never carried to another player. */ show?: ShowPart | undefined; /** RK-55 (private site): only the games of this line of a First change box (`fc=q4-rest`); never carried either. */ pattern?: PickedPattern | undefined }
+  | { view: 'player'; team: string; player: number; season: string | null; filters: Filters; /** RK-53 (private site): only this part of each game (`show=h2|q4`); never carried to another player. */ show?: ShowPart | undefined; /** RK-55 (private site): only the games of this line of a First change box (`fc=q4-rest`); never carried either. */ pattern?: PickedPattern | undefined; /** RK-69 (private site): the second half under the first; never carried either. */ compare?: Compare | undefined }
   | { view: 'playerName'; name: string; team: null; season: string | null; filters: Filters }
   | { view: 'game'; game: string; team: string | null; season: string | null; filters: Filters; tab?: 'games' | 'q4'; day?: string | null }
   | { view: 'day'; team: string | null; season: string | null; filters: Filters; day: DayQuery }
@@ -42,6 +44,13 @@ export type Route =
   | { view: 'fullq4'; team: string | null; season: string | null; filters: Filters; fullq4: FullQ4Query }
   | { view: 'q4rest'; team: string | null; season: string | null; filters: Filters; q4rest: Q4RestQuery }
   | { view: 'help'; team: string | null; season: string | null; filters: Filters; section: string | null };
+
+/** RK-69: what the second half shows. Another player without filters of his own follows the first half's. */
+export type Compare =
+  | { with: 'player'; who: { team: string; player: number } | null; filters?: Filters | undefined }
+  | { with: 'self'; filters: Filters }
+  /** null = his latest game. */
+  | { with: 'game'; game: string | null };
 
 /** Games tab, By day. */
 export interface DayQuery {
@@ -98,27 +107,58 @@ export interface LeadersQuery {
   mine?: boolean;
 }
 
+/** The filters in an address; `pre` = "c" for the second half of a comparison (RK-69). */
+function parseFilters(q: URLSearchParams, pre = ''): Filters {
+  const w = q.get(`${pre}w`);
+  const window: Window = w === '5' ? 5 : w === '10' ? 10 : 'season';
+  const v = q.get(`${pre}v`);
+  const venue: Venue = v === 'home' || v === 'away' ? v : 'all';
+  // RK-33: p=1,2 (several team-mates); an old link's p=1 is a list of one.
+  const ps = (q.get(`${pre}p`) ?? '').split(',').map(Number).filter((n) => Number.isInteger(n) && n > 0);
+  const players = [...new Set(ps)];
+  const m = q.get(`${pre}m`);
+  const rest = q.get(`${pre}rest`);
+  return {
+    window,
+    venue,
+    ...(rest === 'b2b' || rest === 'rested' ? { rest } : {}),
+    blowout: q.get(`${pre}b`) !== '0',
+    ...(m === 'with' || m === 'without' ? { withWithout: { players, mode: m } } : {}),
+    // (which set of games: one choice for the whole page)
+    ...(q.get('gs') === 'post' ? { set: 'post' as const } : {}),
+  };
+}
+
+function parseCompare(q: URLSearchParams): Compare | undefined {
+  const c = q.get('cmp') ?? '';
+  const own = q.has('cw') ? { filters: parseFilters(q, 'c') } : {};
+  if (c === 'self') return { with: 'self', filters: parseFilters(q, 'c') };
+  if (c === 'game' || /^\d{10}$/.test(c)) return { with: 'game', game: c === 'game' ? null : c };
+  const [, team, player] = /^([A-Z]{3})-(\d+)$/.exec(c) ?? [];
+  if (team) return { with: 'player', who: { team, player: Number(player) }, ...own };
+  return c === 'player' ? { with: 'player', who: null, ...own } : undefined;
+}
+
+function writeCompare(q: URLSearchParams, c: Compare) {
+  q.set('cmp', c.with === 'game' ? (c.game ?? 'game') : c.with === 'player' && c.who ? `${c.who.team}-${c.who.player}` : c.with);
+  const f = c.with === 'game' ? undefined : c.filters;
+  if (!f) return;
+  q.set('cw', String(f.window)); // always: it says the second half has filters of its own
+  if (f.venue !== 'all') q.set('cv', f.venue);
+  if (f.rest) q.set('crest', f.rest);
+  if (!f.blowout) q.set('cb', '0');
+  if (f.withWithout) {
+    if (f.withWithout.players.length) q.set('cp', f.withWithout.players.join(','));
+    q.set('cm', f.withWithout.mode);
+  }
+}
+
 /** A route from an address: the path form ("/game/1?t=ORL") or the old hash form ("#/game/1?t=ORL"). */
 export function parse(url: string): Route {
   const [path = '', query = ''] = url.replace(/^#?\/*/, '').split('?');
   const q = new URLSearchParams(query);
   const w = q.get('w');
-  const window: Window = w === '5' ? 5 : w === '10' ? 10 : 'season';
-  const v = q.get('v');
-  const venue: Venue = v === 'home' || v === 'away' ? v : 'all';
-  // RK-33: p=1,2 (several team-mates); an old link's p=1 is a list of one.
-  const ps = (q.get('p') ?? '').split(',').map(Number).filter((n) => Number.isInteger(n) && n > 0);
-  const players = [...new Set(ps)];
-  const m = q.get('m');
-  const rest = q.get('rest');
-  const filters: Filters = {
-    window,
-    venue,
-    ...(rest === 'b2b' || rest === 'rested' ? { rest } : {}),
-    blowout: q.get('b') !== '0',
-    ...(m === 'with' || m === 'without' ? { withWithout: { players, mode: m } } : {}),
-    ...(q.get('gs') === 'post' ? { set: 'post' as const } : {}),
-  };
+  const filters = parseFilters(q);
   const season = q.get('s');
   const t = q.get('t');
   const parts = path.split('/').filter(Boolean);
@@ -126,7 +166,8 @@ export function parse(url: string): Route {
   if (parts[0] === 'player' && parts[1] && Number(parts[2])) {
     const show = q.get('show');
     const pattern = IS_PRIVATE ? parsePick(q.get('fc')) : undefined;
-    return { view: 'player', team: parts[1], player: Number(parts[2]), season, filters, ...(IS_PRIVATE && isShowPart(show) ? { show } : {}), ...(pattern ? { pattern } : {}) };
+    const compare = IS_PRIVATE ? parseCompare(q) : undefined;
+    return { view: 'player', team: parts[1], player: Number(parts[2]), season, filters, ...(IS_PRIVATE && isShowPart(show) ? { show } : {}), ...(pattern ? { pattern } : {}), ...(compare ? { compare } : {}) };
   }
   if (parts[0] === 'player' && !parts[1]) return { view: 'playerName', name: (q.get('name') ?? '').trim(), team: null, season, filters };
   const day = q.get('day');
@@ -216,6 +257,7 @@ function pathOf(r: Route): string {
   if ((r.view === 'leaders' && r.leaders.mine) || (r.view === 'fullq4' && r.fullq4.mine) || (r.view === 'q4rest' && r.q4rest.mine)) q.set('mine', '1');
   if (r.view === 'player' && r.show) q.set('show', r.show);
   if (r.view === 'player' && r.pattern) q.set('fc', formatPick(r.pattern));
+  if (r.view === 'player' && r.compare) writeCompare(q, r.compare);
   if (r.view === 'help') {
     if (r.team) q.set('t', r.team);
     if (r.section) q.set('sec', r.section);

@@ -66,6 +66,9 @@ export const REST_GAMES = 'newest first · tap one for its 4th quarter';
 
 // A player
 export const ROSTER_MINUTES = 'Minutes per game this season';
+export const COMPARE_USUAL = '"Usual" = the times he is on the court in at least half of the games he played. Overtime is not in it.';
+export const COMPARE_LINE = `Only what is different is listed. Two clocks less than 0:30 apart count as the same. "Usually" = in at least half of his games. "Most often" = in fewer than half, but nothing else happens more. The clock is the time left in the quarter: a quarter starts at 12:00 and ends at 0:00.`;
+export const COMPARE_NIGHT = 'The game on top is not counted in his usual below.';
 
 /** "How to read this": what every "?" says, page by page (the usual filters' words). */
 export const explained = (season: string): [string, string[]][] => [
@@ -76,5 +79,5 @@ export const explained = (season: string): [string, string[]][] => [
   ['Leaders', [PER_GAME, atLeast('3 of the last 5'), GARBAGE_OUT, ...nightNote(season, true), TAP_LINE]],
   ['Leaders: full 4th quarters', [fullQ4Note(true), FULLQ4_NO_BLOWOUTS]],
   ['Leaders: rest and return', [REST_RULE, MAIN_PLAYERS, REST_CLOCKS, REST_GAMES]],
-  ['A player', [ROSTER_MINUTES]],
+  ['A player', [ROSTER_MINUTES, COMPARE_USUAL, COMPARE_LINE, COMPARE_NIGHT]],
 ];

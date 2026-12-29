@@ -60,6 +60,8 @@ const PAGES: [string, string, string][] = [
   ['a game', `/game/${GAME}?t=POR`, '[data-testid=gc-player-row]'],
   ['its 4th quarter', `/q4/${GAME}?t=POR`, '[data-testid=q4-row]'],
   ['a player', PLAYER, '[data-testid=game-row]'],
+  ['a comparison', `${PLAYER}&cmp=MIA-1630558`, '[data-half="2"] [data-testid=compare-row]'],
+  ['one game against the usual', `${PLAYER}&cmp=game`, '[data-half="2"] [data-testid=compare-usual]'],
   ['a team', '/team/MIA?s=2026-27', '[data-testid=averages-table]'],
   ['Leaders, last night', '/leaders', '[data-testid=night-row]'],
   ['Leaders, the season', '/leaders?w=season', '[data-testid=leaders-row]'],

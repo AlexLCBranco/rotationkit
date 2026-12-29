@@ -1630,3 +1630,33 @@ a.qp-line[aria-current] { background: rgba(78, 161, 255, 0.25); }
 .live-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: 13px; padding-top: 4px; position: relative; z-index: 2; background: var(--bg); }
 .gl-table tbody tr.gl-upcoming.on { opacity: 1; cursor: pointer; }
 .gl-table tbody tr.gl-upcoming.on .gl-date-future { color: var(--text); }
+
+/* RK-69 (private site): Compare: two halves on one clock scale (fixed side columns, so the quarters line up exactly) */
+.cmp-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 14px; padding: 5px 0 9px; font-size: 13px; border-bottom: 1px solid var(--line); }
+.cmp-top .seg button { padding: 4px 9px; }
+.cmp .pb { position: static; }
+.cmp-half { padding: 6px 0 4px; }
+.cmp-half .summary p { margin: 2px 0; }
+.cmp-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 17px; margin: 4px 0; }
+.cmp-grid { grid-template-columns: 120px minmax(0, 1fr) 46px; row-gap: 5px; font-size: 13px; }
+.cmp-grid .usual-strip .bar { background: var(--accent); }
+.cmp-all { margin-top: 6px; font-size: 13px; }
+.cmp-diff { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; margin: 8px 0; padding: 8px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+.cmp-pick { position: relative; margin: 4px 0; }
+.cmp-games { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; width: 620px; max-width: 100%; max-height: 50vh; overflow-y: auto; box-sizing: border-box; background: #1d1d1d; border: 1px solid #3a3a3a; border-radius: 8px; padding: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+.cmp-search { position: relative; max-width: 460px; margin: 4px 0 6px; }
+.cmp-search .home-search-input { height: 38px; font-size: 15px; }
+.cmp-search .psearch-item { width: 100%; background: none; border: 0; font: inherit; text-align: left; cursor: pointer; }
+.cmp-search .psearch-item.active { background: #2c3440; }
+@media (min-width: 768px) {
+  .cmp-grid .track { height: 34px; }
+  .cmp-grid .track.big .bar, .cmp-grid .track.big .bar-out { font-size: 14px; }
+  .cmp-grid .track.big.has-above { margin-top: 16px; }
+  .cmp-grid .track.big .bar-out.above { top: -16px; height: 15px; color: var(--text); }
+}
+@media (max-width: 767px) {
+  .cmp-grid { grid-template-columns: 82px minmax(0, 1fr) 40px; column-gap: 6px; }
+  .cmp-top .seg { flex-wrap: wrap; }
+  .cmp-diff { flex-direction: column; gap: 4px; }
+  .cmp-search .home-search-input { height: 44px; font-size: 16px; }
+}
