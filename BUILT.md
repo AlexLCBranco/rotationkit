@@ -5,8 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-28
-- RK-68 — Tonight's game while it is played (v0.45.0)
-  On your own copy, a game being played says "LIVE · Q3 4:12" beside the score and its bars grow about once a minute while you have it open; so does the top row on the page of a player whose team is playing.
+- The page of a game being played, not working on the live site yet (v0.45.0)
+  On your own copy, a game being played is marked "LIVE" and opens a page made to show the bars so far, but the NBA does not let our server read it, so the page says "The live data does not answer right now".
 - RK-63 — From a player, one click to your other tools (v0.44.0)
   On your own copy, a player's page has small buttons under his team: StatMuse (the builder with his name filled in), Box (his team's last box score), CAL (his team's schedule) and Board (the whiteboard's board of the next game); point at a name on the roster for that player's StatMuse and Box.
 - RK-62 — No text written for strangers, on every page (v0.43.0)

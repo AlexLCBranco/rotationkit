@@ -546,3 +546,7 @@ Scripts route through `HTTPS_PROXY` automatically when it is set (cloud session)
   The averages and the boxes stay over all games while a line is picked. In Averages and the gauntlet's widget a line opens nothing: there is no
   list of games under it. The Averages table may be wider than 1,168 px so its rows stay two lines high. The widget's props and files are the
   same, so `ROTAKIT_API` stays 1 (raising it would make the gauntlet refuse the kit until it is changed).
+
+## 2026-12-28 — RK-68: the NBA refuses Vercel's servers
+
+`/api/live` on production: cdn.nba.com answers HTTP 403 (function in iad1, two tries, 2026-12-29 01:52 and 01:54 UTC); the same addresses and headers from the owner's PC at 01:53 UTC: 200. A browser can't read the feed itself: `access-control-allow-origin` is https://www.nba.com only. No way around the refusal was tried; the owner decides (FEATURE_BACKLOG.md, RK-68).
