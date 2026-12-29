@@ -1,7 +1,10 @@
 import { HINTS } from '../app/hints.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadGame, loadIndex, loadSchedule } from '../app/data.ts';
-import { useAsync } from '../app/hooks.ts';
+import { useAsync, useDataVersion } from '../app/hooks.ts';
+import { isOn, LIVE, soonOrOn, useLive } from '../app/live.ts';
+import { liveWait } from './Live.tsx';
+import { Q4_START } from '../domain/q4.ts';
 import { longDate } from '../app/labels.ts';
 import { format, here, parse, type Nav, type Route } from '../app/route.ts';
 import { teamName } from '../app/teams.ts';
@@ -34,10 +37,18 @@ interface Props {
 
 const plays = (e: { home: string; away: string }, t: string) => e.home === t || e.away === t;
 
+/** RK-68: this game's line in the schedule when it is on (or starts soon) and has no data yet. */
+async function liveEntryOf(season: string, id: string): Promise<ScheduleEntry | undefined> {
+  const has = new Set((await loadIndex(season)).map((e) => e.id));
+  if (has.has(id)) return undefined;
+  return (await loadSchedule(season).catch(() => [])).find((e) => e.id === id && soonOrOn(e, has));
+}
+
 export function GameView({ seasons, season, route, nav, rememberedTeam }: Props) {
   const gameSeason = route.game === 'latest' ? season : seasonOf(route.game);
   const tab = route.tab ?? 'games';
-  const meta = useAsync(() => Promise.all([loadIndex(gameSeason), loadSchedule(gameSeason).catch(() => null)]), [gameSeason]);
+  const version = useDataVersion();
+  const meta = useAsync(() => Promise.all([loadIndex(gameSeason), loadSchedule(gameSeason).catch(() => null)]), [gameSeason, version]);
   // `latest` = the team's most recent finished game in the season.
   const id =
     route.game !== 'latest'
@@ -45,18 +56,31 @@ export function GameView({ seasons, season, route, nav, rememberedTeam }: Props)
       : meta.status === 'ok'
         ? ([...meta.value[0]].reverse().find((e) => !route.team || plays(e, route.team))?.id ?? null)
         : undefined;
-  const loaded = useAsync(() => (id ? loadGame(seasonOf(id), id) : Promise.reject(new Error('none'))), [id]);
+  const loaded = useAsync(async () => {
+    if (!id) throw new Error('none');
+    if (LIVE && (await liveEntryOf(gameSeason, id))) throw new Error('no data yet'); // RK-68: there is no file to ask for
+    return loadGame(seasonOf(id), id);
+  }, [id, version]);
+  // RK-68 (private site): a game being played (or about to start): asked once a minute while this page is in view.
+  const entry = useMemo(() => {
+    if (!LIVE || meta.status !== 'ok' || !id) return null;
+    const has = new Set(meta.value[0].map((e) => e.id));
+    return meta.value[1]?.find((e) => e.id === id && soonOrOn(e, has)) ?? null;
+  }, [meta, id]);
+  const live = useLive(entry, gameSeason);
+  const liveGame = entry && live.answer && live.answer.state !== 'soon' ? live.answer.game : null;
   // While the next game loads, keep showing the previous one (no blank flash when stepping through games).
   const last = useRef<Game | null>(null);
   if (loaded.status === 'ok') last.current = loaded.value;
-  const g = loaded.status === 'ok' ? loaded.value : loaded.status === 'loading' && id !== null ? last.current : null;
+  if (liveGame) last.current = liveGame;
+  const g = loaded.status === 'ok' ? loaded.value : liveGame ? liveGame : loaded.status === 'loading' && id !== null ? last.current : null;
   const [cursor, setCursor] = useState<Cursor | null>(null);
   const [trouble, setTrouble] = useState(() => remember('rk.trouble') !== '0');
   useEffect(() => void remember('rk.trouble', trouble ? '1' : '0'), [trouble]);
   useEffect(() => setCursor(null), [g?.id]);
 
   // Whose games the list shows: the URL's team if it played, else the remembered team if it played, else home.
-  const fresh = loaded.status === 'ok' ? loaded.value : null;
+  const fresh = loaded.status === 'ok' ? loaded.value : liveGame;
   // The selected team (URL, else remembered) when it played this game: its list, and its rows first in the chart.
   const selected = fresh ? ([route.team, rememberedTeam].find((t): t is string => !!t && (fresh.home.tri === t || fresh.away.tri === t)) ?? null) : null;
   const team = fresh ? (selected ?? fresh.home.tri) : (route.team ?? rememberedTeam ?? null);
@@ -106,7 +130,7 @@ export function GameView({ seasons, season, route, nav, rememberedTeam }: Props)
     const row = (e: ScheduleEntry): UpcomingGame => {
       const home = e.home === team;
       const opp = home ? e.away : e.home;
-      return { id: e.id, date: e.date, team, teamId: TEAM_BY_TRI.get(team)?.id ?? 0, opp, oppId: TEAM_BY_TRI.get(opp)?.id ?? 0, home, status: e.status, label: e.label, tags: ours.get(e.id), tv: e.tv, cup: e.cup };
+      return { id: e.id, date: e.date, team, teamId: TEAM_BY_TRI.get(team)?.id ?? 0, opp, oppId: TEAM_BY_TRI.get(opp)?.id ?? 0, home, status: e.status, on: isOn(e, played), label: e.label, tags: ours.get(e.id), tv: e.tv, cup: e.cup };
     };
     const upcoming: UpcomingGame[] = (schedule ?? [])
       .filter((e) => plays(e, team) && !noDataIds.has(e.id) && e.status !== 'final' && !played.has(e.id) && !e.id.startsWith('001') && !e.id.startsWith('003'))
@@ -118,7 +142,7 @@ export function GameView({ seasons, season, route, nav, rememberedTeam }: Props)
   // The game being opened (not the one still on screen while it loads), so quick ↑/↓ or ◀ ▶ never skip or repeat.
   const current = id ?? g?.id ?? null;
   const pos = picker && current ? picker.games.findIndex((x) => x.id === current) : -1;
-  const older = picker && pos > 0 ? picker.games[pos - 1] : undefined;
+  const older = picker && pos > 0 ? picker.games[pos - 1] : picker && entry ? picker.games.at(-1) : undefined;
   const newer = picker && pos >= 0 ? picker.games[pos + 1] : undefined;
   // Leaving the day's games (team list, ◀ ▶, team or season change) drops the By day context.
   const open = (id: string) => {
@@ -256,12 +280,27 @@ export function GameView({ seasons, season, route, nav, rememberedTeam }: Props)
             </p>
           )}
           {meta.status === 'error' && <p className="error">Could not load games: {meta.error}</p>}
-          {loaded.status === 'error' && id && <p className="error">Could not load game: {loaded.error}</p>}
+          {entry && !liveGame && loaded.status !== 'ok' && (
+            <p className="muted" data-testid="live-wait">
+              <strong>
+                {teamName(entry.away)} @ {teamName(entry.home)}
+              </strong>{' '}
+              · {longDate(entry.date)}
+              <br />
+              {liveWait(live, entry.tip)}
+            </p>
+          )}
+          {loaded.status === 'error' && id && !entry && meta.status !== 'loading' && <p className="error">Could not load game: {loaded.error}</p>}
           {g && picker && team && (g.home.tri === team || g.away.tri === team) && (
-            <GameHeader g={g} team={team} label={picker.games.find((x) => x.id === g.id)?.label} entry={meta.status === 'ok' ? meta.value[0].find((e) => e.id === g.id) : undefined} ours={picker.ours.get(g.id)} theirs={scheduleTags(picker.sched, g.home.tri === team ? g.away.tri : g.home.tri).get(g.id)} />
+            <GameHeader g={g} live={liveGame && g === liveGame ? live : undefined} team={team} label={picker.games.find((x) => x.id === g.id)?.label} entry={meta.status === 'ok' ? meta.value[0].find((e) => e.id === g.id) : undefined} ours={picker.ours.get(g.id)} theirs={scheduleTags(picker.sched, g.home.tri === team ? g.away.tri : g.home.tri).get(g.id)} />
           )}
           {g && tab === 'games' && <GameBody g={g} settings={settings} cursor={cursor} setCursor={setCursor} first={selected} />}
-          {g && tab === 'q4' && (
+          {g && tab === 'q4' && g.soFar !== undefined && g.soFar <= Q4_START && (
+            <p className="muted" data-testid="live-no-q4">
+              The 4th quarter has not started yet.
+            </p>
+          )}
+          {g && tab === 'q4' && !(g.soFar !== undefined && g.soFar <= Q4_START) && (
             <>
               <QualityWarning g={g} />
               <Q4View g={g} trouble={trouble} setTrouble={setTrouble} first={selected} />

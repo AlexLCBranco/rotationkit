@@ -53,6 +53,8 @@ export interface UpcomingGame {
   oppId: number;
   home: boolean;
   status: 'scheduled' | 'live' | 'final' | 'unknown';
+  /** RK-68 (private site): being played now: the row opens the live chart. */
+  on?: boolean;
   label?: string;
   tags: ScheduleTags | undefined;
   tv?: string[] | undefined;
@@ -326,19 +328,22 @@ export function GameList({ games, upcoming = [], missing = NONE, selected, onSel
             {next.map((g, i) => (
               <tr
                 key={g.id}
-                className={`gl-upcoming${i === next.length - 1 ? ' last' : ''}${g.opp && matchupHref ? ' open' : ''}${rowClass(g)}`}
+                className={`gl-upcoming${g.on ? ' on' : ''}${i === next.length - 1 ? ' last' : ''}${g.opp && matchupHref ? ' open' : ''}${rowClass(g)}`}
                 title={
-                  (g.status === 'live' ? 'In progress. The chart appears about an hour after the game ends' : 'Not played yet') +
+                  g.on ? 'Being played now' : (g.status === 'live' ? 'In progress. The chart appears about an hour after the game ends' : 'Not played yet') +
                   (g.opp && matchupHref ? `. Click for the matchup: ${g.team} vs ${g.opp}, last 10 games.` : '')
                 }
-                onClick={() => g.opp && matchupHref && navigate(matchupHref(g.opp))}
-                data-click={HINTS && g.opp && matchupHref ? linkClick(matchupHref(g.opp)) : undefined}
+                aria-selected={g.on ? g.id === selected : undefined}
+                onClick={() => (g.on ? onSelect(g.id) : g.opp && matchupHref && navigate(matchupHref(g.opp)))}
+                data-click={HINTS && g.on ? OPEN_CHART : HINTS && g.opp && matchupHref ? linkClick(matchupHref(g.opp)) : undefined}
                 data-testid="upcoming-row"
                 data-id={g.id}
                 data-opp={g.opp}
               >
                 <td className="gl-date-future gl-c1">
-                  {g.opp && matchupHref ? (
+                  {g.on ? (
+                    listDate(g.date)
+                  ) : g.opp && matchupHref ? (
                     <a className="gl-date-future" href={matchupHref(g.opp)} onClick={(e) => e.stopPropagation()} data-testid="upcoming-matchup">
                       {listDate(g.date)}
                     </a>
@@ -366,7 +371,7 @@ export function GameList({ games, upcoming = [], missing = NONE, selected, onSel
                   )}
                 </td>
                 <td className="gl-result-future" data-testid="upcoming-status">
-                  {g.status === 'live' ? 'live' : 'upcoming'}
+                  {g.on ? <strong className="live-word">LIVE</strong> : g.status === 'live' ? 'live' : 'upcoming'}
                 </td>
                 {tagCells(g)}
               </tr>

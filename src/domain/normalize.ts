@@ -7,7 +7,7 @@ import { stintsFromPbp, type PlayerRef } from './stintsPbp.ts';
 import { compactCounts, countsOf } from './usage.ts';
 import { boxLine, countLetters, lettersOf, lineDiffs, sortLetters } from './stintLine.ts';
 import type { Game, InactivePlayer, PlayerFoul, PlayerGame, Stint, TeamInfo } from './types.ts';
-import { parseIsoDuration, periodAt, periodEnd, r1 } from './time.ts';
+import { parseIsoDuration, periodAt, periodEnd, r1, REG_PERIODS } from './time.ts';
 import { blowoutIntervals } from './patterns.ts';
 
 /** Foul subTypes that count toward a player's personal fouls (PF). Technicals do not. */
@@ -100,7 +100,8 @@ export function stintIndexFor(list: Stint[], bounds: (s: Stint) => [number, numb
   return list.findIndex((st) => inPeriod(st) && st[0] === x.t);
 }
 
-export function normalizeGame(raw: RawGame): Game {
+/** `now` (RK-68): the game is still being played, up to there: its stints end at that clock at the latest. */
+export function normalizeGame(raw: RawGame, now?: { t: number; period: number }): Game {
   const bg = raw.boxscore.game;
   const team = (t: typeof bg.homeTeam): TeamInfo => ({ id: t.teamId, tri: t.teamTricode, name: t.teamName, city: t.teamCity, score: t.score });
   const home = team(bg.homeTeam);
@@ -165,8 +166,15 @@ export function normalizeGame(raw: RawGame): Game {
 
   const stintsBy = new Map<number, Stint[]>();
   const refs = new Map<number, PlayerRef>();
-  for (const [id, { side, p }] of box) refs.set(id, { side, starter: p.starter === '1', min: p.played === '1' ? parseIsoDuration(p.statistics.minutes) : 0 });
-  const rebuilt = stintsFromPbp(evs, refs, bg.period);
+  // RK-68: a player who just came in can still stand at 0 minutes in the box score of a game being played.
+  const cameIn = new Set(now ? evs.flatMap((e) => (e.a.actionType === 'substitution' && e.a.personId ? [e.a.personId] : [])) : []);
+  for (const [id, { side, p }] of box) {
+    const min = p.played === '1' ? parseIsoDuration(p.statistics.minutes) : 0;
+    const onCourt = !!now && p.oncourt === '1';
+    const inIt = now && (onCourt || cameIn.has(id) || p.starter === '1');
+    refs.set(id, { side, starter: p.starter === '1', min: inIt ? Math.max(min, 1) : min, ...(onCourt ? { onCourt } : {}) });
+  }
+  const rebuilt = stintsFromPbp(evs, refs, now?.period ?? bg.period, now?.t);
   // Event-order bounds of each stint, so fouls at the same clock as a substitution land in the right stint.
   const orderBounds = new Map<Stint, [number, number]>();
   const firstIdx = new Map<number, number>();
@@ -273,14 +281,15 @@ export function normalizeGame(raw: RawGame): Game {
   }
 
   const players: PlayerGame[] = [...box.values()].map(({ side, p }) => {
+    const so = stintsBy.get(p.personId) ?? [];
     return {
       id: p.personId,
       name: p.name,
       ...namesOf(p),
       team: triOf[side],
       starter: p.starter === '1',
-      played: p.played === '1',
-      min: r1(parseIsoDuration(p.statistics.minutes)),
+      played: p.played === '1' || (!!now && so.length > 0),
+      min: now ? r1(so.reduce((x, [s, e]) => x + e - s, 0)) : r1(parseIsoDuration(p.statistics.minutes)),
       pts: p.statistics.points,
       reb: p.statistics.reboundsTotal,
       ast: p.statistics.assists,
@@ -288,7 +297,7 @@ export function normalizeGame(raw: RawGame): Game {
       pm: p.statistics.plusMinusPoints,
       ...(usg ? compactCounts(counts.get(p.personId)!) : {}),
       ...reasonOf(p),
-      stints: stintsBy.get(p.personId) ?? [],
+      stints: so,
       ...(foulsBy.has(p.personId) ? { fouls: foulsBy.get(p.personId)! } : {}),
       ...(ptsBy.has(p.personId) ? { ptsQ: ptsBy.get(p.personId)! } : {}),
       ...(ptsSBy.has(p.personId) ? { ptsS: ptsSBy.get(p.personId)! } : {}),
@@ -336,7 +345,8 @@ export function normalizeGame(raw: RawGame): Game {
     date: bg.gameEt.slice(0, 10),
     home,
     away,
-    periods: bg.period,
+    periods: now ? Math.max(REG_PERIODS, now.period) : bg.period,
+    ...(now ? { soFar: now.t } : {}),
     players,
     inactive,
     ...(rebuilt.notes.length ? { stintNotes: rebuilt.notes } : {}),

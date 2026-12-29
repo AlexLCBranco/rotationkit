@@ -25,6 +25,7 @@ export const cardFive = (ot: boolean) => `On court at the end of regulation${ot 
 export const FOUL_COLORS = '(thresholds adjust per quarter)';
 export const chartHint = (phone: boolean) =>
   phone ? 'Tap a row for both lineups at that moment; drag the clock handle to move it.' : 'Hover a row for both lineups at that moment; click to pin it.';
+export const LIVE_HOW = 'LIVE = this game is being played now. The bars grow about once a minute while you look at this page. When the game is over, the full data takes its place, usually within an hour.';
 export const DATA_NOTE = 'Stints and minutes below come from play-by-play and are used in patterns.';
 export const q4Chart = (ot: boolean) => `4th quarter${ot ? ' + overtime' : ''} only · closers first · hover for both lineups, click to pin`;
 export const Q4_STORY = 'Hover a sentence to see the moment on the chart; click to pin it.';
@@ -69,7 +70,7 @@ export const ROSTER_MINUTES = 'Minutes per game this season';
 /** "How to read this": what every "?" says, page by page (the usual filters' words). */
 export const explained = (season: string): [string, string[]][] => [
   ['Home', [SITE_TAGLINE, cardFive(true), Q4_LEADERS]],
-  ['A game', [FOUL_COLORS, chartHint(false), DATA_NOTE]],
+  ['A game', [FOUL_COLORS, chartHint(false), DATA_NOTE, ...(TIDY ? [LIVE_HOW] : [])]],
   ['4th quarter of a game', [q4Chart(true), Q4_STORY]],
   ['Averages', [TYPICAL, typicalBars(true, true, false), NO_STRETCH_WHY, heatHint(false), gameByGame(5, true, false), SQUARES, GARBAGE_MINUTES, CLOSERS, CLOSE_GAMES, ESTIMATED, FLAGGED, MISSED_TITLE, lastGameNote(season, false), KEEP_ROW, LET_GO]],
   ['Leaders', [PER_GAME, atLeast('3 of the last 5'), GARBAGE_OUT, ...nightNote(season, true), TAP_LINE]],

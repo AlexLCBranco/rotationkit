@@ -24,8 +24,9 @@ export async function nothingMissing(page: Page) {
   await page.clock.setFixedTime(new Date(Date.parse(`${last}T12:00:00Z`) + 86_400_000));
 }
 
-export async function oneGameBehind(page: Page) {
-  await page.clock.setFixedTime(new Date('2026-12-17T05:00:00Z'));
+/** `clock` false: the test sets its own (RK-68: ORL–CLE is being played). */
+export async function oneGameBehind(page: Page, clock = true) {
+  if (clock) await page.clock.setFixedTime(new Date('2026-12-17T05:00:00Z'));
   const json = (path: string, body: unknown) => page.route(`**/data/${CURRENT}/${path}`, (r) => r.fulfill({ json: body }));
   await json('index.json', index);
   await json('schedule.json', read('tests/fixtures/schedule-2026-27-ORL.json'));

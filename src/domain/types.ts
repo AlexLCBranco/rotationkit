@@ -83,6 +83,8 @@ export interface Game {
   home: TeamInfo;
   away: TeamInfo;
   periods: number;
+  /** RK-68: still being played: seconds played so far (`periods` is then at least 4). Never in a committed file. */
+  soFar?: number;
   players: PlayerGame[];
   /**
    * Official inactive list: from the box score (status INACTIVE, with reasons) when it has one, else from

@@ -13,7 +13,7 @@ import { teamName } from '../app/teams.ts';
 import { axisTicks, clockLabel, cursorInfo, layoutRow, periodName, troubleLevel, type RowLayout } from '../domain/gameChart.ts';
 import { blowoutIntervals } from '../domain/patterns.ts';
 import { Q4_START, q4Geometry, q4RowHeight, q4Rows, type Q4Row } from '../domain/q4.ts';
-import { gameLength, periodAt, periodEnd, periodStart } from '../domain/time.ts';
+import { gameLength, periodAt, periodEnd, periodStart, playedTo } from '../domain/time.ts';
 import type { Game } from '../domain/types.ts';
 import { q4Story } from '../domain/q4Story.ts';
 import { useGameNames } from './GamePanels.tsx';
@@ -97,7 +97,7 @@ export function Q4View({ g, trouble, setTrouble, first = null }: { g: Game; trou
   const tAt = (clientX: number) => {
     const r = contentRef.current!.getBoundingClientRect();
     const px = clientX - r.left - LEFT;
-    return px < 0 || px > W ? null : Q4_START + Math.max(0, Math.min(total, px / k));
+    return px < 0 || px > W ? null : Q4_START + Math.max(0, Math.min(playedTo(g) - Q4_START, px / k));
   };
 
   return (

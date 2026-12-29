@@ -24,7 +24,19 @@ let cache: RequestCache = 'default';
 export function refreshData() {
   memo.clear();
   cache = 'no-cache';
+  version++;
+  for (const f of listeners) f();
 }
+/** RK-68: goes up with every refreshData, so a page that is open reads its files again. */
+let version = 0;
+const listeners = new Set<() => void>();
+export const dataVersion = {
+  get: () => version,
+  subscribe: (f: () => void) => {
+    listeners.add(f);
+    return () => void listeners.delete(f);
+  },
+};
 function get<T>(path: string): Promise<T> {
   if (!memo.has(path)) {
     memo.set(

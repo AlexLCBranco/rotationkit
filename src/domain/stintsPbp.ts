@@ -11,7 +11,7 @@
 // - Then substitutions are replayed in order; everyone on court is closed out at period end.
 
 import type { Ev, RawStint } from './pbp.ts';
-import { periodEnd, periodLength, periodStart, r1 } from './time.ts';
+import { periodEnd, periodStart, r1 } from './time.ts';
 
 /** Actions that can name a player who is not on court; they are not evidence of being on court. */
 const NOT_ON_COURT_EVIDENCE = (e: Ev) =>
@@ -20,12 +20,16 @@ const NOT_ON_COURT_EVIDENCE = (e: Ev) =>
   (e.a.actionType === 'violation' && e.a.subType === 'delay-of-game');
 
 const MIN_TOL = 1;
+/** RK-68: while a game is played its box score's minutes can be some seconds behind the play-by-play. */
+const LIVE_MIN_TOL = 60;
 
 export interface PlayerRef {
   side: 'home' | 'away';
   starter: boolean;
   /** Box-score seconds played. */
   min: number;
+  /** RK-68: on the court right now, says the box score (a game being played only). */
+  onCourt?: boolean;
 }
 
 export interface PbpStints {
@@ -34,8 +38,9 @@ export interface PbpStints {
   notes: string[];
 }
 
-export function stintsFromPbp(evs: Ev[], players: Map<number, PlayerRef>, periods: number): PbpStints {
+export function stintsFromPbp(evs: Ev[], players: Map<number, PlayerRef>, periods: number, /** RK-68: a game being played: seconds played so far. */ now?: number): PbpStints {
   const notes: string[] = [];
+  const endOf = (p: number) => Math.min(periodEnd(p), now ?? Infinity);
   const ids = (e: Ev) => (e.a.personIdsFilter?.length ? e.a.personIdsFilter : e.a.personId ? [e.a.personId] : []);
 
   type PeriodInfo = { period: number; side: 'home' | 'away'; starters: Set<number>; noEvent: Set<number> };
@@ -94,7 +99,7 @@ export function stintsFromPbp(evs: Ev[], players: Map<number, PlayerRef>, period
         else on.set(id, { t: e.t, ev: e });
       }
     }
-    for (const id of [...on.keys()]) close(id, periodEnd(info.period));
+    for (const id of [...on.keys()]) close(id, endOf(info.period));
     return { stints, problems };
   };
 
@@ -104,16 +109,21 @@ export function stintsFromPbp(evs: Ev[], players: Map<number, PlayerRef>, period
   for (const r of firstPass) for (const s of r.stints) played.set(s.player, (played.get(s.player) ?? 0) + s.end - s.start);
 
   const out: RawStint[] = [];
-  for (const r of firstPass) {
+  // (RK-68: the quarter being played first: its minutes are then known when an earlier quarter needs them)
+  for (const r of now === undefined ? firstPass : [...firstPass].reverse()) {
     let { stints, problems } = r;
     const { info } = r;
     if (info.starters.size > 5) {
       problems.push(`P${info.period} ${info.side}: ${info.starters.size} players look like period starters`);
     } else if (info.starters.size < 5) {
       const need = 5 - info.starters.size;
-      const len = periodLength(info.period);
+      const len = endOf(info.period) - periodStart(info.period);
+      const current = now !== undefined && info.period === periods;
       const residual = (id: number) => players.get(id)!.min - (played.get(id) ?? 0);
-      const fits = [...info.noEvent].filter((id) => residual(id) >= len - MIN_TOL);
+      const byMinutes = () => [...info.noEvent].filter((id) => residual(id) >= len - (now === undefined ? MIN_TOL : LIVE_MIN_TOL));
+      // the quarter being played: the box score says who is on the court, and he had no "sub in" there
+      const here = current ? [...info.noEvent].filter((id) => players.get(id)!.onCourt) : [];
+      const fits = current ? here : byMinutes();
       if (fits.length === need) {
         for (const id of fits) {
           info.starters.add(id);

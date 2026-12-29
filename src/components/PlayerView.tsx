@@ -4,7 +4,8 @@ import { loadSeasonAppearances } from '../app/data.ts';
 import { rememberPlayer } from '../app/recent.ts';
 import { teamsOf } from '../domain/players.ts';
 import { TeamLink } from './Links.tsx';
-import { useAsync, useElementWidth } from '../app/hooks.ts';
+import { useAsync, useDataVersion, useElementWidth } from '../app/hooks.ts';
+import { LIVE, soonOrOn, useLive } from '../app/live.ts';
 import { usePhone } from '../app/phone.ts';
 import { playerSideWidth } from '../domain/sideColumn.ts';
 import { NextGameBox, PlayerGameTable } from './SideColumn.tsx';
@@ -50,7 +51,11 @@ interface Props {
 
 export function PlayerView({ seasons, season, route, nav }: Props) {
   const { team, player } = route;
-  const data = useAsync(() => loadPlayerGames(season, team, player), [season, team, player]);
+  const version = useDataVersion();
+  const data = useAsync(() => loadPlayerGames(season, team, player), [season, team, player, version]);
+  // RK-68 (private site): his team's game being played (or about to start): asked once a minute while this page is in view.
+  const entry = useMemo(() => (LIVE && data.status === 'ok' ? (data.value.schedule.find((e) => (e.home === team || e.away === team) && soonOrOn(e, data.value.played)) ?? null) : null), [data, team]);
+  const live = useLive(entry, season);
   // His teams this season (season-wide appearances, as the with/without rule uses): a traded player gets a switch.
   const teams = useAsync(async () => teamsOf(await loadSeasonAppearances(season), player), [season, player]);
   const phone = usePhone();
@@ -179,6 +184,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
             off={readout.off}
             show={route.show}
             pattern={route.pattern}
+            live={entry && live.answer && live.answer.state !== 'soon' ? { entry, state: live, game: live.answer.game } : undefined}
             summary={summary}
             tools={IS_PRIVATE && !phone ? null : tools}
           />

@@ -13,6 +13,7 @@ import { missedLastGame, MISSED_TITLE, nextGame, nextGameWords, sharedFloor } fr
 import type { NotPlayed } from '../domain/sideColumn.ts';
 import { newerThanLast, NOT_LOADED } from '../domain/notLoaded.ts';
 import { easternToday } from '../domain/today.ts';
+import { isOn } from '../app/live.ts';
 import { TipQ } from './HelpLink.tsx';
 import { PlayerLink, TeamLink } from './Links.tsx';
 import type { PlayerData } from './PlayerGames.tsx';
@@ -21,7 +22,9 @@ import type { PlayerData } from './PlayerGames.tsx';
 export function SoonLines({ data, names, team, season, player, filters, onFilters }: { data: PlayerData; names: Map<number, string>; team: string; season: string; player: number; filters: Filters; onFilters: (f: Filters) => void }) {
   const phone = usePhone();
   const { missing, games, schedule, played } = data;
-  const next = nextGame(schedule, team, missing.length ? new Set([...played, ...missing.map((e) => e.id)]) : played, easternToday());
+  const soon = nextGame(schedule, team, missing.length ? new Set([...played, ...missing.map((e) => e.id)]) : played, easternToday());
+  // RK-68: the schedule we have can be an hour old; by the clock the game is on
+  const next = soon && { ...soon, live: soon.live || isOn(schedule.find((e) => e.id === soon.id), played) };
   const last = missedLastGame(games, team, season);
   const newer = newerThanLast(missing, last?.game ?? null);
   const why = (p: { tag: string; detail?: string }) => `${p.tag}${p.detail ? `: ${p.detail}` : ''}`;

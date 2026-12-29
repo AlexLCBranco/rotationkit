@@ -3,7 +3,7 @@
 
 import { useMemo } from 'react';
 import { finalMarginText, marginPaths, marginSteps } from '../domain/margin.ts';
-import { gameLength } from '../domain/time.ts';
+import { gameLength, playedTo } from '../domain/time.ts';
 import type { Game } from '../domain/types.ts';
 
 export const MARGIN_STRIP_PX = 34;
@@ -14,7 +14,7 @@ export function MarginSvg({ g, from = 0, width, height = MARGIN_STRIP_PX }: { g:
   const to = gameLength(g.periods);
   const steps = useMemo(() => marginSteps(g, from, to), [g, from, to]);
   const k = width / (to - from);
-  const p = marginPaths(steps, to, from, k, height);
+  const p = marginPaths(steps, Math.max(from, Math.min(to, playedTo(g))), from, k, height);
   return (
     <svg
       className="margin-svg"
@@ -43,8 +43,8 @@ export function MarginLabel({ g }: { g: Game }) {
         <span className="margin-away-text">▲ {g.away.tri}</span>
         <span className="margin-home-text">▼ {g.home.tri}</span>
       </span>
-      <span className="margin-final" data-testid="margin-final" title="Final margin">
-        Final {finalMarginText(g)}
+      <span className="margin-final" data-testid="margin-final" title={g.soFar === undefined ? 'Final margin' : 'Margin now'}>
+        {g.soFar === undefined ? 'Final' : 'Now'} {finalMarginText(g)}
       </span>
     </span>
   );

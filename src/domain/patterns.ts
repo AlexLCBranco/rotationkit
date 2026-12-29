@@ -6,7 +6,7 @@ import { PATTERN_CONFIG, TEAM_PATTERN, type BlowoutConfig, type TeamPatternConfi
 import { availabilityFor, buildAppearances, type AppearanceIndex } from './availability.ts';
 import { seasonOf } from './season.ts';
 import { matchesRest, restForTeam, type RestFilter, type RestInfo } from './rest.ts';
-import { gameLength, periodEnd, periodStart, REGULATION_LEN } from './time.ts';
+import { gameLength, periodEnd, periodStart, playedTo, REGULATION_LEN } from './time.ts';
 import { usagePart, usageRate, type UsagePart } from './usage.ts';
 import type { Game, PlayerGame } from './types.ts';
 
@@ -56,7 +56,7 @@ function computeBlowoutIntervals(g: Game, cfg: BlowoutConfig): Interval[] {
   const out: Interval[] = [];
   const marginAt = (i: number) => g.margin[i]![1];
   for (let p = cfg.fromPeriod; p <= g.periods; p++) {
-    const [w0, w1] = [Math.max(periodStart(p), periodEnd(p) - cfg.underSecondsLeft), periodEnd(p)];
+    const [w0, w1] = [Math.max(periodStart(p), periodEnd(p) - cfg.underSecondsLeft), Math.min(periodEnd(p), playedTo(g))];
     // Margin segments [t_i, t_{i+1}) overlapping the window.
     for (let i = 0; i < g.margin.length; i++) {
       const a = Math.max(g.margin[i]![0], w0);

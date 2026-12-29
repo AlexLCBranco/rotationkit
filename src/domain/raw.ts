@@ -7,6 +7,8 @@ export interface RawBoxPlayer {
   familyName?: string;
   starter: string; // "1" | "0"
   played: string; // "1" | "0"
+  /** On the court at this moment ("1" | "0"), while the game is played. */
+  oncourt?: string;
   status?: string;
   notPlayingReason?: string;
   notPlayingDescription?: string;
@@ -48,6 +50,8 @@ export interface RawBoxscore {
     gameEt: string;
     gameStatus: number;
     period: number;
+    /** Time left in the period, e.g. "PT04M12.00S". */
+    gameClock?: string;
     homeTeam: RawBoxTeam;
     awayTeam: RawBoxTeam;
   };

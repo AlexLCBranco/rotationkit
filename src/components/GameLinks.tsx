@@ -9,7 +9,7 @@ export function GameLinks({ g }: { g: Game }) {
   if (!IS_PRIVATE) return null;
   return (
     <span className="game-links">
-      <BoxScoreButton date={g.date} away={g.away.tri} home={g.home.tri} />
+      {g.soFar === undefined && <BoxScoreButton date={g.date} away={g.away.tri} home={g.home.tri} />}
       <a className="icon-link" href={calendarkitUrl(g)} target="_blank" rel="noopener noreferrer" title="Open in calendarkit" aria-label="Open in calendarkit" data-testid="link-calendarkit">
         {/* calendar */}
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

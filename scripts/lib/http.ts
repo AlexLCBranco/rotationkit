@@ -2,18 +2,12 @@
 // retries with exponential backoff, and a fixed delay between requests.
 
 import { EnvHttpProxyAgent, setGlobalDispatcher } from 'undici';
+import { HEADERS } from './nbaFeed.ts';
 
 // Cloud sessions route HTTPS through a proxy; Node's fetch ignores HTTPS_PROXY by default.
 if (process.env.HTTPS_PROXY || process.env.https_proxy) setGlobalDispatcher(new EnvHttpProxyAgent());
 
-export const HEADERS: Record<string, string> = {
-  'User-Agent':
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
-  Referer: 'https://www.nba.com/',
-  Origin: 'https://www.nba.com',
-  Accept: 'application/json, text/plain, */*',
-  'Accept-Language': 'en-US,en;q=0.9',
-};
+export { HEADERS };
 
 const TIMEOUT_MS = 15_000;
 const RETRY_DELAYS_MS = [2_000, 4_000, 8_000];

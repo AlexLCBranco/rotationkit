@@ -5,6 +5,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fetchJson, gapFor, sleep } from './http.ts';
+import { boxscoreUrl, playbyplayUrl } from './nbaFeed.ts';
 
 export const CACHE_DIR = 'cache';
 
@@ -13,8 +14,8 @@ export const CACHE_DIR = 'cache';
  * (stats.nba.com) are logged on failure but never block a game.
  */
 export const SOURCES = {
-  boxscore: { required: true, url: (id: string) => `https://cdn.nba.com/static/json/liveData/boxscore/boxscore_${id}.json` },
-  playbyplay: { required: true, url: (id: string) => `https://cdn.nba.com/static/json/liveData/playbyplay/playbyplay_${id}.json` },
+  boxscore: { required: true, url: boxscoreUrl },
+  playbyplay: { required: true, url: playbyplayUrl },
   // Cross-check for the play-by-play stints (Path B).
   gamerotation: { required: false, url: (id: string) => `https://stats.nba.com/stats/gamerotation?GameID=${id}&LeagueID=00` },
   // Per-game roster incl. inactive players (no reasons).

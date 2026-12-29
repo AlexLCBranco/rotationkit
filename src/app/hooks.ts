@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { dataVersion } from './data.ts';
 
 export type Async<T> = { status: 'loading' } | { status: 'error'; error: string } | { status: 'ok'; value: T };
 
@@ -19,6 +20,9 @@ export function useAsync<T>(load: () => Promise<T>, deps: unknown[]): Async<T> {
   }, [key]);
   return state.key === key ? state.value : { status: 'loading' };
 }
+
+/** RK-68: put it in a load's `deps` and the page reads its files again after refreshData. */
+export const useDataVersion = () => useSyncExternalStore(dataVersion.subscribe, dataVersion.get);
 
 export function remember(key: string, value?: string): string | null {
   try {

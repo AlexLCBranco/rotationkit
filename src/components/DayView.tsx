@@ -7,6 +7,7 @@ import { useCallback, useMemo } from 'react';
 import { loadGame, loadIndex, loadQuarters, loadSchedule } from '../app/data.ts';
 import { useAsync } from '../app/hooks.ts';
 import { missingGames } from '../app/notLoaded.ts';
+import { isOn } from '../app/live.ts';
 import { NOT_LOADED } from '../domain/notLoaded.ts';
 import { formatMin, longDate } from '../app/labels.ts';
 import { cardFive, Q4_LEADERS, TIDY } from '../app/explain.ts';
@@ -60,7 +61,9 @@ export function DayView({ seasons, season, route, nav, rememberedTeam }: Props) 
     const tags = new Map<string, ReturnType<typeof scheduleTags>>();
     const tagsOf = (t: string, id: string) => (tags.get(t) ?? tags.set(t, scheduleTags(sched, t)).get(t)!).get(id);
     const home = latestFinished ?? dates[dates.length - 1] ?? null;
-    return { dates, date, home, latest: date === latestFinished, games, noData: new Set(noData.map((e) => e.id)), tagsOf, leaders: date ? dayQ4Leaders(quarters, date, q.noBlowouts) : [] };
+    const loaded = new Set(index.map((e) => e.id));
+    const on = new Set((schedule ?? []).filter((e) => isOn(e, loaded)).map((e) => e.id)); // RK-68
+    return { on, dates, date, home, latest: date === latestFinished, games, noData: new Set(noData.map((e) => e.id)), tagsOf, leaders: date ? dayQ4Leaders(quarters, date, q.noBlowouts) : [] };
   }, [meta, q.date, q.noBlowouts]);
 
   const finishedIds = c ? c.games.filter((g) => g.finished).map((g) => g.id) : [];
@@ -116,7 +119,7 @@ export function DayView({ seasons, season, route, nav, rememberedTeam }: Props) 
           <section className="dv-cards" aria-label="Games of the day">
             {c.games.length === 0 && <p className="muted">No games.</p>}
             {c.games.map((sg) => (
-              <GameCard key={sg.id} sg={sg} noData={c.noData.has(sg.id)} g={files.status === 'ok' ? files.value.get(sg.id) : undefined} tagsOf={c.tagsOf} open={open} />
+              <GameCard key={sg.id} on={c.on.has(sg.id)} sg={sg} noData={c.noData.has(sg.id)} g={files.status === 'ok' ? files.value.get(sg.id) : undefined} tagsOf={c.tagsOf} open={open} />
             ))}
           </section>
           <section className="dv-leaders" aria-label="Q4 minutes leaders of the day">
@@ -181,7 +184,7 @@ export function DayView({ seasons, season, route, nav, rememberedTeam }: Props) 
   );
 }
 
-function GameCard({ sg, noData, g, tagsOf, open }: { sg: SlateGame; /** RK-47: played, no data yet. */ noData: boolean; g: Game | undefined; tagsOf: (t: string, id: string) => ReturnType<typeof scheduleTags> extends Map<string, infer V> ? V | undefined : never; open: (id: string, t: string) => void }) {
+function GameCard({ sg, on, noData, g, tagsOf, open }: { sg: SlateGame; /** RK-68 (private site): being played now: a click opens the live chart. */ on: boolean; /** RK-47: played, no data yet. */ noData: boolean; g: Game | undefined; tagsOf: (t: string, id: string) => ReturnType<typeof scheduleTags> extends Map<string, infer V> ? V | undefined : never; open: (id: string, t: string) => void }) {
   const e = sg.entry;
   const extra = e && e.periods > REG_PERIODS ? (e.periods === 5 ? 'OT' : `${e.periods - REG_PERIODS}OT`) : null;
   const side = (where: 'away' | 'home') => {
@@ -190,14 +193,15 @@ function GameCard({ sg, noData, g, tagsOf, open }: { sg: SlateGame; /** RK-47: p
     const score = e ? (where === 'home' ? e.hs : e.as) : undefined;
     const won = e ? (where === 'home' ? e.hs > e.as : e.as > e.hs) : false;
     const s = g ? cardSide(g, tri) : null;
-    const go = () => sg.finished && open(sg.id, tri);
+    const opens = sg.finished || on;
+    const go = () => opens && open(sg.id, tri);
     return (
       <div
-        className={`dv-side${sg.finished ? ' clickable' : ''}`}
+        className={`dv-side${opens ? ' clickable' : ''}`}
         data-testid="dv-side"
         data-team={tri}
         data-side={where}
-        {...(sg.finished
+        {...(opens
           ? {
               role: 'link',
               tabIndex: 0,
@@ -266,7 +270,7 @@ function GameCard({ sg, noData, g, tagsOf, open }: { sg: SlateGame; /** RK-47: p
     );
   };
   return (
-    <article className={`dv-game${sg.finished || noData ? '' : ' upcoming'}`} data-testid="dv-game" data-game={sg.id} data-finished={sg.finished ? '1' : '0'}>
+    <article className={`dv-game${sg.finished || noData || on ? '' : ' upcoming'}`} data-testid="dv-game" data-game={sg.id} data-finished={sg.finished ? '1' : '0'}>
       {/* RK-36: copy this game's card */}
       {sg.finished && e && (
         <CopyButton
@@ -282,6 +286,7 @@ function GameCard({ sg, noData, g, tagsOf, open }: { sg: SlateGame; /** RK-47: p
         <span className="dv-tip" data-testid="dv-tip">
           {sg.finished ? (sg.tip ? tipLabel(sg.tip) : 'Final') : tipLabel(sg.tip)}
         </span>
+        {on && <strong className="live-word" data-testid="dv-live"> · LIVE</strong>}
         {sg.finished && <span className="muted"> · Final{extra ? `/${extra}` : ''}</span>}
         {!sg.finished && !noData && sg.status === 'final' && <span className="muted"> · Final, rotation data not added yet</span>}
         {e?.flagged && (

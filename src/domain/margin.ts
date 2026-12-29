@@ -2,7 +2,7 @@
 // time axis, drawn as two filled areas around a zero line (away lead above, home lead below, like the chart's
 // team order: away team first).
 
-import { gameLength } from './time.ts';
+import { gameLength, playedTo } from './time.ts';
 import type { Game } from './types.ts';
 
 /**
@@ -10,6 +10,7 @@ import type { Game } from './types.ts';
  * scored at the final horn (t = to) make a last zero-width step, so the strip ends on the final margin.
  */
 export function marginSteps(g: Game, from = 0, to = gameLength(g.periods)): [number, number][] {
+  to = Math.min(to, playedTo(g));
   const out: [number, number][] = [];
   let cur = 0;
   // Stable sort by time: a couple of games log a score change out of clock order in the play-by-play.
