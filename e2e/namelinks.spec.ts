@@ -149,7 +149,7 @@ test('Q4 tab: row names, team names and the pinned lineup card', async ({ page }
   await expect(page.locator('[data-testid=q4-cursor-card] [data-testid=player-link]')).toHaveCount(10);
 });
 
-test('Averages: Typical stints, Heat map, minutes table and the team name; filters kept', async ({ page }) => {
+test('Averages: Typical stints, Game by game, minutes table and the team name; filters kept', async ({ page }) => {
   await page.goto('/team/ORL?s=2025-26&w=10&v=home');
   const chart = page.getByTestId('pattern-chart');
   await expect(chart.getByTestId('player-row').first()).toBeVisible();
@@ -158,8 +158,8 @@ test('Averages: Typical stints, Heat map, minutes table and the team name; filte
   await expect(chart.getByTestId('player-link').first()).toHaveAttribute('href', /^\/player\/ORL\/\d+\?s=2025-26&w=10&v=home$/);
   await expect(page.locator('[data-testid=averages-table] [data-testid=player-link]')).toHaveCount(await page.getByTestId('avg-row').count());
   await expect(page.locator('.block-head [data-testid=team-link]')).toHaveAttribute('href', '/team/ORL?s=2025-26&w=10&v=home');
-  await page.getByRole('button', { name: 'Heat map' }).click();
-  await expect(page.locator('[data-testid=team-grid] [data-testid=player-link]').first()).toHaveAttribute('href', /^\/player\/ORL\/\d+\?s=2025-26&w=10&v=home$/);
+  await page.getByRole('button', { name: 'Game by game' }).click();
+  await expect(page.locator('[data-testid=game-by-game] [data-testid=player-row] [data-testid=player-link]').first()).toHaveAttribute('href', /^\/player\/ORL\/\d+\?s=2025-26&w=10&v=home$/);
   // Hover on the timeline still shows the tooltip (unchanged).
   await page.getByRole('button', { name: 'Typical stints' }).click();
   await chart.locator('.gc-track').nth(1).click({ position: { x: 5, y: 20 } });

@@ -100,11 +100,10 @@ test('filters change the "based on N games" count and the plain-words label', as
   await expect(page.getByTestId('ww-groups')).not.toContainText('estimated');
   await page.getByRole('button', { name: 'Season' }).click();
   await expect(label(page)).toHaveText('All 2025-26 games without F. Wagner · based on 48 games · regular season');
-  // Typical stints are the default; strip readout on hover/tap in the heat map.
+  // Typical stints are the default.
   await expect(page.getByTestId('pattern-chart')).toBeVisible();
-  await page.getByRole('button', { name: 'Heat map' }).click();
-  await page.locator('svg.heat').first().click({ position: { x: 1, y: 5 } });
-  await expect(page.getByTestId('pattern-tip')).toContainText(/Q1 12:00–11:30 · on court in \d+ of \d+ games/);
+  await page.locator('[data-testid=pattern-chart] .gc-row:not(.gc-axis) .gc-track').first().click({ position: { x: 5, y: 20 } });
+  await expect(page.getByTestId('pattern-tip')).toContainText(/Q1 1[12]:\d\d · on court in \d+ of \d+ games/);
   await noHorizontalScroll(page);
   await shot(page, 'team-without-wagner', info.project.name);
   const blowout = page.getByRole('checkbox', { name: 'Hide blowout time' });
@@ -245,7 +244,19 @@ test('team page: rarely-used group follows the window\'s game count; no pattern 
   expect(errors).toEqual([]);
 });
 
-test('heat map: same "Rarely used" group and the same open/closed state as the default view', async ({ page }) => {
+test('RK-70: Averages has two views, no Heat map; an old address that asks for it opens Typical stints', async ({ page }) => {
+  const errors = trackErrors(page);
+  for (const url of ['/team/MIA?s=2026-27', '/team/MIA?s=2026-27&view=heat', '/#/team/MIA?s=2026-27&view=heat']) {
+    await page.goto(url);
+    await expect(page.getByTestId('pattern-chart')).toBeVisible();
+    const views = page.getByRole('group', { name: 'Pattern view' }).getByRole('button');
+    await expect(views).toHaveText(['Typical stints', 'Game by game']);
+    await expect(views.first()).toHaveAttribute('aria-pressed', 'true');
+  }
+  expect(errors).toEqual([]);
+});
+
+test('Game by game: same "Rarely used" group and the same open/closed state as the default view', async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto('/team/ORL?s=2025-26&w=10');
   await expect(label(page)).toContainText('based on 10 games');
@@ -256,15 +267,15 @@ test('heat map: same "Rarely used" group and the same open/closed state as the d
   const typicalRare = await page.getByTestId('rare-toggle').textContent();
   await page.getByTestId('rare-toggle').click();
   const typicalIds = await rareRows.evaluateAll((els) => els.map((e) => e.getAttribute('data-player')));
-  // Heat map: still open, same players, same rule.
-  await page.getByRole('button', { name: 'Heat map' }).click();
-  await expect(page.getByTestId('team-grid')).toBeVisible();
+  // Game by game: still open, same players, same rule.
+  await page.getByRole('button', { name: 'Game by game' }).click();
+  await expect(page.getByTestId('game-by-game')).toBeVisible();
   await expect(page.getByTestId('rare-toggle')).toHaveAttribute('aria-expanded', 'true');
   expect(await page.getByTestId('rare-toggle').textContent()).toBe(typicalRare!.replace('▸', '▾'));
   expect(await rareRows.evaluateAll((els) => els.map((e) => e.getAttribute('data-player')))).toEqual(typicalIds);
-  expect((await gps('[data-testid=team-grid] [data-testid=player-row][data-rare=true]')).every((gp) => gp * 3 < 10)).toBe(true);
-  expect((await gps('[data-testid=team-grid] [data-testid=player-row][data-rare=false]')).every((gp) => gp * 3 >= 10)).toBe(true);
-  // Close in the heat map → closed in the default view too.
+  expect((await gps('[data-testid=game-by-game] [data-testid=player-row][data-rare=true]')).every((gp) => gp * 3 < 10)).toBe(true);
+  expect((await gps('[data-testid=game-by-game] [data-testid=player-row][data-rare=false]')).every((gp) => gp * 3 >= 10)).toBe(true);
+  // Close in Game by game → closed in the default view too.
   await page.getByTestId('rare-toggle').click();
   await expect(rareRows).toHaveCount(0);
   await page.getByRole('button', { name: 'Typical stints' }).click();
@@ -274,7 +285,7 @@ test('heat map: same "Rarely used" group and the same open/closed state as the d
   expect(errors).toEqual([]);
 });
 
-test('Averages tooltips sit right next to the pointer (Typical stints and Heat map)', async ({ page }) => {
+test('Averages tooltips sit right next to the pointer', async ({ page }) => {
   await page.goto('/team/ATL?s=2025-26&w=5');
   const near = async (x: number, y: number) => {
     const b = (await page.getByTestId('pattern-tip').boundingBox())!;
@@ -292,11 +303,4 @@ test('Averages tooltips sit right next to the pointer (Typical stints and Heat m
     await expect(page.getByTestId('pattern-tip')).toBeVisible();
     await near(x, y);
   }
-  // Heat map.
-  await page.getByRole('button', { name: 'Heat map' }).click();
-  const strip = page.locator('svg.heat').nth(13);
-  const s = (await strip.boundingBox())!;
-  await page.mouse.move(s.x + s.width / 2, s.y + s.height / 2);
-  await expect(page.getByTestId('pattern-tip')).toBeVisible();
-  await near(s.x + s.width / 2, s.y + s.height / 2);
 });

@@ -18,7 +18,6 @@ function game(date: string, home: string, away: string, players: PlayerGame[], o
   };
 }
 const F = (f: Partial<Filters>): Filters => ({ ...DEFAULT_FILTERS, blowout: false, ...f });
-const q = (b: number) => b; // bucket index helper for readability
 
 describe('seasonOf', () => {
   it('reads the season from the game ID', () => {
@@ -53,30 +52,17 @@ describe('teamPattern', () => {
   const A = tp.players.find((p) => p.id === 1)!;
   const B = tp.players.find((p) => p.id === 2)!;
 
-  it('96 buckets of 30s over regulation; based on 2 games', () => {
-    expect(tp.buckets).toBe(96);
+  it('based on 2 games', () => {
     expect(tp.games).toBe(2);
   });
-  it('on-court share only over games the player played', () => {
+  it('counts only the games the player played', () => {
     expect(A.gamesPlayed).toBe(2);
-    expect(A.onCourt[q(0)]).toBe(1); // first half: both games
-    expect(A.onCourt[q(60)]).toBe(0.5); // second half: game 2 only
-    expect(A.onAtMid[60]).toBe(1);
-    expect(A.eligibleAtMid[60]).toBe(2);
     expect(B.gamesPlayed).toBe(1); // DNP in game 2 doesn't count against him
-    expect(B.onCourt[0]).toBe(0);
-    expect(B.onCourt[95]).toBe(1);
   });
   it('averages minutes over games played and sorts by them', () => {
     expect(A.avgMin).toBe((1440 + 2880) / 2);
     expect(B.avgMin).toBe(1440);
     expect(tp.players.map((p) => p.id)).toEqual([1, 2]);
-  });
-  it('partial bucket on-court time counts proportionally', () => {
-    const g = game('2025-11-05', 'AAA', 'CCC', [pl(3, 'AAA', [[0, 15, 0]])]);
-    const p = teamPattern(selectGames([g], '2025-26', 'AAA', F({}))).players[0]!;
-    expect(p.onCourt[0]).toBe(0.5);
-    expect(p.onAtMid[0]).toBe(0); // midpoint 15s: stint is [0, 15)
   });
 });
 
@@ -84,22 +70,17 @@ describe('blowout filter', () => {
   // Up 30 from Q4 10:00 (2280s). Blowout time = Q4 6:00–0:00 = [2520, 2880].
   // Starter S plays to 2520, bench guy G plays 2520–2880.
   const g = game('2025-11-01', 'AAA', 'BBB', [pl(1, 'AAA', [...FULL.slice(0, 3), [2160, 2520, 0]]), pl(2, 'AAA', [[2520, 2880, 0]])], { margin: [[0, 0], [2280, 30]] });
-  it('ON: blowout time is removed from numerator and denominator', () => {
+  it('ON: blowout time is left out of the minutes', () => {
     const tp = teamPattern(selectGames([g], '2025-26', 'AAA', F({ blowout: true })));
     const S = tp.players.find((p) => p.id === 1)!;
     const G = tp.players.find((p) => p.id === 2)!;
-    expect(S.onCourt[90]).toBeNull(); // Q4 3:00: fully excluded
-    expect(S.onCourt[83]).toBe(1); // Q4 6:30: not excluded
+    expect(S.avgMin).toBe(2520); // he sat from Q4 6:00: nothing to remove
     expect(G.avgMin).toBe(0); // garbage-time minutes removed
-    expect(G.onCourt[95]).toBeNull();
-    expect(tp.blowoutAtMid[90]).toBe(1);
-    expect(G.eligibleAtMid[90]).toBe(0);
   });
   it('OFF: all time counts', () => {
     const tp = teamPattern(selectGames([g], '2025-26', 'AAA', F({ blowout: false })));
     const G = tp.players.find((p) => p.id === 2)!;
     expect(G.avgMin).toBe(360);
-    expect(G.onCourt[95]).toBe(1);
   });
 });
 

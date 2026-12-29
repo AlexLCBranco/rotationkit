@@ -92,11 +92,9 @@ test('also in what opens: menus, lists, settings, the search', async ({ page }) 
   }
   await page.goto('/team/MIA?s=2026-27');
   await page.getByTestId('player-row').first().waitFor();
-  for (const view of ['Heat map', 'Game by game']) {
-    await page.getByRole('button', { name: view }).click();
-    await page.waitForTimeout(200);
-    expect((await broken(page)).bad, view).toEqual([]);
-  }
+  await page.getByRole('button', { name: 'Game by game' }).click();
+  await page.waitForTimeout(200);
+  expect((await broken(page)).bad, 'Game by game').toEqual([]);
 });
 
 test('a game date: the hint comes after a moment, beside the pointer, and goes', async ({ page }) => {

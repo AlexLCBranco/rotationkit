@@ -29,8 +29,6 @@ test('phone: Averages, one way to write a player in every chart and table (photo
   await take('Minutes & fouls', '[data-testid=avg-row]', '[data-testid=player-name] a');
   await take('Closers', '[data-testid=closers-row]', '[data-testid=player-name] a');
   await noSidewaysScroll(page, 'averages');
-  await page.getByRole('button', { name: 'Heat map', exact: true }).tap();
-  await take('Heat map', '[data-testid=team-grid] [data-testid=player-row]', '.tp-player a');
   await page.getByRole('button', { name: 'Game by game', exact: true }).tap();
   await take('Game by game', '[data-testid=game-by-game] [data-testid=player-row]', '.gc-name a');
   for (const [id, texts] of seen) expect([...texts], `player ${id}`).toHaveLength(1);

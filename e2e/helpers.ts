@@ -136,7 +136,6 @@ export const NO_CUT_ROUTES: [string, string, string?][] = [
   ['q4', '/q4/0022500020?t=IND&s=2025-26'],
   ['q4-atl', `/q4/${ATL_GAME}?t=ATL&s=2026-27`],
   ['averages', '/team/ORL?s=2025-26'],
-  ['averages-heat-map', '/team/ORL?s=2025-26', 'Heat map'],
   ['averages-game-by-game', '/team/ORL?s=2025-26', 'Game by game'],
   ['averages-matchup', '/team/ORL?s=2025-26&w=10&vs=BOS'],
   ['averages-atl', '/team/ATL?s=2026-27'],

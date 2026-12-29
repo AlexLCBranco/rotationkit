@@ -1,5 +1,5 @@
 // RK-37: pages start at the left; on a team page the "Games" squares never sit over the chart (Typical stints,
-// Heat map, Game by game) at 1,280, 1,536 and 1,920 px, and at 1,920 px each player's squares are one line.
+// Game by game) at 1,280, 1,536 and 1,920 px, and at 1,920 px each player's squares are one line.
 
 import { test, expect, type Page } from '@playwright/test';
 import { CURRENT, index } from './helpers.ts';
@@ -15,11 +15,11 @@ const minGap = (page: Page) =>
     let min = Infinity;
     let rows = 0;
     const block = document.querySelector('[data-testid="team-block"]')!;
-    for (const row of block.querySelectorAll('[data-testid="player-row"] > .gc-row, [data-testid="player-row"].gc-row, .tp-row[data-testid="player-row"], [data-testid="gbg-strip"]')) {
+    for (const row of block.querySelectorAll('[data-testid="player-row"] > .gc-row, [data-testid="player-row"].gc-row, [data-testid="gbg-strip"]')) {
       const right = row.querySelector('[data-testid="game-squares"], [data-testid="gbg-min"]');
       if (!right) continue;
       const r = right.getBoundingClientRect();
-      for (const bar of row.querySelectorAll('.gc-bar, .gc-label, svg.heat, .gbg-bar')) {
+      for (const bar of row.querySelectorAll('.gc-bar, .gc-label, .gbg-bar')) {
         const b = bar.getBoundingClientRect();
         if (b.width === 0 || b.bottom <= r.top || b.top >= r.bottom) continue; // not on the same line
         min = Math.min(min, r.left - b.right);
@@ -36,14 +36,14 @@ test(`${TEAM} (${GAMES} games): the squares never cover a bar; pages start at th
     await page.goto(`/team/${TEAM}?s=${CURRENT}&w=0`);
     const block = page.getByTestId('team-block').first();
     await expect(block.getByTestId('game-square').first()).toBeVisible();
-    for (const tab of ['Typical stints', 'Heat map', 'Game by game']) {
+    for (const tab of ['Typical stints', 'Game by game']) {
       await block.getByRole('button', { name: tab }).click();
       await expect(block.getByTestId('game-square').first()).toBeVisible();
       const { min, rows } = await minGap(page);
       expect(rows, `${width} px ${tab}: rows checked`).toBeGreaterThan(5);
       expect(min, `${width} px ${tab}: gap between the last bar and the squares`).toBeGreaterThanOrEqual(12);
       // The chart box never scrolls sideways at these widths (nothing hidden under the squares).
-      const scroll = await block.locator('.gc-box, .tp-grid').first().evaluate((e) => e.scrollWidth - e.clientWidth);
+      const scroll = await block.locator('.gc-box').first().evaluate((e) => e.scrollWidth - e.clientWidth);
       expect(scroll, `${width} px ${tab}`).toBeLessThanOrEqual(0);
     }
     if (width === 1920) {

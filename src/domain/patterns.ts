@@ -161,86 +161,38 @@ export interface PlayerPattern {
   avgMin: number;
   /** Average box-score minutes per game played (seconds), unfiltered. */
   avgBoxMin: number;
-  /** Per regulation bucket: share of eligible time on court, over games he played (0..1); null if no eligible time. */
-  onCourt: (number | null)[];
-  /** Per bucket: games (of those he played) where he was on court at the bucket midpoint. */
-  onAtMid: number[];
-  /** Per bucket: games he played where the bucket midpoint is not excluded (denominator for onAtMid). */
-  eligibleAtMid: number[];
 }
 
 export interface TeamPattern {
   selection: Selection;
-  bucketSeconds: number;
-  buckets: number;
   /** Games in the selection (= "based on N games"). */
   games: number;
-  /** Per bucket: selected games whose midpoint is excluded as blowout. */
-  blowoutAtMid: number[];
   players: PlayerPattern[];
 }
 
-export function teamPattern(sel: Selection, bucketSeconds: number = PATTERN_CONFIG.bucketSeconds, cfg: BlowoutConfig = PATTERN_CONFIG.blowout): TeamPattern {
-  const n = Math.ceil(REGULATION_LEN / bucketSeconds);
-  const bStart = (b: number) => b * bucketSeconds;
-  const bEnd = (b: number) => Math.min(REGULATION_LEN, (b + 1) * bucketSeconds);
-  const mid = (b: number) => (bStart(b) + bEnd(b)) / 2;
-
-  type Acc = { p: PlayerGame; games: number; minSum: number; boxSum: number; on: number[]; elig: number[]; onMid: number[]; eligMid: number[] };
-  const acc = new Map<number, Acc>();
-  const blowoutAtMid = new Array<number>(n).fill(0);
-
+export function teamPattern(sel: Selection, cfg: BlowoutConfig = PATTERN_CONFIG.blowout): TeamPattern {
+  const acc = new Map<number, { p: PlayerGame; games: number; minSum: number; boxSum: number }>();
   for (const g of sel.games) {
     const excl = sel.filters.blowout ? blowoutIntervals(g, cfg) : [];
-    const exclMid = Array.from({ length: n }, (_, b) => excl.some(([a, c]) => a <= mid(b) && mid(b) < c));
-    exclMid.forEach((x, b) => x && blowoutAtMid[b]!++);
-    const eligible = Array.from({ length: n }, (_, b) => bEnd(b) - bStart(b) - overlapAll(bStart(b), bEnd(b), excl));
     const full = gameLength(g.periods);
-
     for (const p of g.players) {
       if (p.team !== sel.team || !p.played || !p.stints.length) continue;
       let a = acc.get(p.id);
-      if (!a) {
-        a = { p, games: 0, minSum: 0, boxSum: 0, on: new Array(n).fill(0), elig: new Array(n).fill(0), onMid: new Array(n).fill(0), eligMid: new Array(n).fill(0) };
-        acc.set(p.id, a);
-      }
+      if (!a) acc.set(p.id, (a = { p, games: 0, minSum: 0, boxSum: 0 }));
       a.games++;
       a.boxSum += p.min;
       for (const [s, e] of p.stints) a.minSum += e - s - overlapAll(s, Math.min(e, full), excl);
-      // Each stint visits only the buckets it touches (RK-8: Averages must update in under 100 ms); same sums, same
-      // order of additions as walking every bucket × every stint.
-      const on = new Array<number>(n).fill(0);
-      const atMid = new Array<boolean>(n).fill(false);
-      for (const [s, e] of p.stints) {
-        const last = Math.min(n - 1, Math.ceil(Math.min(e, REGULATION_LEN) / bucketSeconds) - 1);
-        for (let b = Math.max(0, Math.floor(s / bucketSeconds)); b <= last; b++) {
-          on[b]! += overlap(s, e, bStart(b), bEnd(b)) - overlapAll(Math.max(s, bStart(b)), Math.min(e, bEnd(b)), excl);
-          if (s <= mid(b) && mid(b) < e) atMid[b] = true;
-        }
-      }
-      for (let b = 0; b < n; b++) {
-        a.elig[b]! += eligible[b]!;
-        a.on[b]! += Math.max(0, on[b]!);
-        if (!exclMid[b]) {
-          a.eligMid[b]!++;
-          if (atMid[b]) a.onMid[b]!++;
-        }
-      }
     }
   }
-
   const players: PlayerPattern[] = [...acc.values()].map((a) => ({
     id: a.p.id,
     name: a.p.name,
     gamesPlayed: a.games,
     avgMin: a.minSum / a.games,
     avgBoxMin: a.boxSum / a.games,
-    onCourt: a.on.map((x, b) => (a.elig[b]! > 0 ? x / a.elig[b]! : null)),
-    onAtMid: a.onMid,
-    eligibleAtMid: a.eligMid,
   }));
   players.sort((x, y) => y.avgMin - x.avgMin || x.name.localeCompare(y.name));
-  return { selection: sel, bucketSeconds, buckets: n, games: sel.games.length, blowoutAtMid, players };
+  return { selection: sel, games: sel.games.length, players };
 }
 
 /** Player drill-down: his games in the selection with his stints (oldest first). */

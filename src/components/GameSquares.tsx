@@ -93,7 +93,7 @@ export function GameSquares({ marks, team, season, filters, nav, perLine }: Prop
   );
 }
 
-export { SQ_PITCH, squaresPerLine, squaresWidth } from '../domain/chartLayout.ts';
+export { SQ_PITCH, squaresPerLine } from '../domain/chartLayout.ts';
 
 /** "out last 2" / "back 1 game" next to a player's name; nothing when he played them all. */
 export function MissedBadge({ tag }: { tag: MissedTag | null }) {

@@ -1,8 +1,6 @@
 // Tunable pattern-engine settings. Change values here only.
 
 export const PATTERN_CONFIG = {
-  /** Heat-strip bucket size in seconds (regulation 48:00 → 96 buckets). */
-  bucketSeconds: 30,
   blowout: {
     /** Absolute score margin at or above which time counts as blowout. */
     margin: 20,

@@ -9,7 +9,6 @@ export const TIDY_PAGES: [string, string, string, string?][] = [
   ['a game', `/game/${ATL_GAME}?t=ATL&s=${CURRENT}`, '[data-testid=gc-player-row]'],
   ['its 4th quarter', `/q4/${ATL_GAME}?t=ATL&s=${CURRENT}`, '[data-testid=q4-row]'],
   ['Averages', '/team/ORL?s=2025-26', '[data-testid=player-row]'],
-  ['Averages, heat map', '/team/ORL?s=2025-26', '[data-testid=player-row]', 'Heat map'],
   ['Averages, game by game', '/team/ORL?s=2025-26', '[data-testid=player-row]', 'Game by game'],
   ['Leaders, last night', '/leaders', '[data-testid=night-row]'],
   ['Leaders, last 10', '/leaders?s=2025-26&w=10', '[data-testid=leaders-row]'],

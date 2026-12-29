@@ -17,7 +17,7 @@ const cells = (page: Page, rows: string, link: string) =>
     link,
   );
 
-test('Averages (desktop): photo + full name in the three tabs and both tables', async ({ page }) => {
+test('Averages (desktop): photo + full name in both tabs and both tables', async ({ page }) => {
   await page.goto('/team/ATL?s=2026-27');
   await expect(page.getByTestId('pattern-chart')).toBeVisible();
   await page.waitForLoadState('networkidle');
@@ -30,8 +30,6 @@ test('Averages (desktop): photo + full name in the three tabs and both tables', 
   await take('Typical stints', '[data-testid=pattern-chart] [data-testid=player-row]', '.gc-name a');
   await take('Minutes & fouls', '[data-testid=avg-row]', '[data-testid=player-name] a');
   await take('Closers', '[data-testid=closers-row]', '[data-testid=player-name] a');
-  await page.getByRole('button', { name: 'Heat map', exact: true }).click();
-  await take('Heat map', '[data-testid=team-grid] [data-testid=player-row]', '.tp-player a');
   await page.getByRole('button', { name: 'Game by game', exact: true }).click();
   await take('Game by game', '[data-testid=game-by-game] [data-testid=player-row]', '.gc-name a');
   for (const c of all) {

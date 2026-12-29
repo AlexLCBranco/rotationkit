@@ -24,11 +24,9 @@ test('no legend between the page title and the chart; each legend is one line un
   expect(title.y + title.height).toBeLessThanOrEqual(chart.y);
   // one line each: no taller than one line of text (13 px font)
   for (const part of await legend.locator('.legend-part').all()) expect((await part.boundingBox())!.height).toBeLessThan(26);
-  for (const v of ['Heat map', 'Game by game']) {
-    await page.getByRole('group', { name: 'Pattern view' }).getByRole('button', { name: v }).click();
-    const box = (await page.locator('[data-testid=team-grid], [data-testid=game-by-game]').first().boundingBox())!;
-    expect((await legend.boundingBox())!.y).toBeGreaterThanOrEqual(box.y + box.height - 1);
-  }
+  await page.getByRole('group', { name: 'Pattern view' }).getByRole('button', { name: 'Game by game' }).click();
+  const box = (await page.getByTestId('game-by-game').boundingBox())!;
+  expect((await legend.boundingBox())!.y).toBeGreaterThanOrEqual(box.y + box.height - 1);
   await page.goto('/game/0022500020?t=IND&s=2025-26');
   await settle(page);
   const g = (await page.getByTestId('game-chart').boundingBox())!;

@@ -23,11 +23,9 @@ test('Averages last 5 and season, and the player page: no sideways scroll; scree
     await page.screenshot({ path: `screenshots/phone-${name}.png`, fullPage: true });
   }
   await page.goto(`/team/${some.team}?s=2026-27&w=5`);
-  for (const tab of ['Heat map', 'Game by game']) {
-    await page.getByTestId('team-block').first().getByRole('button', { name: tab }).click();
-    await expect(page.locator(`[data-testid="player-row"][data-player="${some.player}"]`).getByTestId('game-square')).toHaveCount(5);
-    await noSideways(page);
-  }
+  await page.getByTestId('team-block').first().getByRole('button', { name: 'Game by game' }).click();
+  await expect(page.locator(`[data-testid="player-row"][data-player="${some.player}"]`).getByTestId('game-square')).toHaveCount(5);
+  await noSideways(page);
 });
 
 test('tap a square: pop-up with the date; tap it again: the game opens', async ({ page }) => {

@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-29
+- RK-70 — The Heat map is removed (v0.47.0)
+  A team's Averages page has two views, "Typical stints" and "Game by game"; the Heat map is gone.
 - RK-69 — Compare: two players, or one player against himself (v0.46.0)
   On your own copy, "Compare" on a player's page puts a second set of bars under the first on the same clock: another player, the same player in other games, or one game against his usual, with a line between them that says what is different.
 

@@ -9,12 +9,12 @@ const TY = 1629660; // Ty Jerome (MEM): out since Dec 8, 2026
 const mem = teamSample('MEM');
 const some = missedCase();
 
-test('Averages last 5: a player who missed games has one square per game (newest first) on all three tabs, hover names the dates', async ({ page }) => {
+test('Averages last 5: a player who missed games has one square per game (newest first) on both tabs, hover names the dates', async ({ page }) => {
   const expected = some.marks(some.player);
   const tag = some.tag(some.player);
   await page.goto(`/team/${some.team}?s=${S}&w=5`);
   const block = page.getByTestId('team-block').first();
-  for (const tab of ['Typical stints', 'Heat map', 'Game by game']) {
+  for (const tab of ['Typical stints', 'Game by game']) {
     await block.getByRole('button', { name: tab }).click();
     const row = block.locator(`[data-testid="player-row"][data-player="${some.player}"]`);
     const squares = row.getByTestId('game-square');

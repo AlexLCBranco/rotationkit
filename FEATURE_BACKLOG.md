@@ -30,17 +30,6 @@ Blocked: the code is built and live (v0.45.0), but the NBA's feed refuses Vercel
 **Tests:** unit: stints from a half-played fixture play-by-play equal the first half of the finished one. e2e with a stubbed function: the LIVE line, a bar that grows between two answers, no request when the tab is hidden.
 **Estimate:** build ~150 min · suite ~6 min
 
-From the owner's batch of 2026-12-28 (Claude chat).
-
-### RK-70 — The Heat map is removed
-**In short:** A team's Averages page has two views, "Typical stints" and "Game by game"; the Heat map is gone.
-**Batch:** L
-**Sites:** both
-**Why (owner, 2026-12-28, picture of Miami's Heat map):** "is heat map useful for something that im not seeing", then "delete it then fuck heat maps".
-**What:** `src/components/TeamView.tsx`: the "Heat map" button and view go, with their code, styles and tests (`chartLayout.ts`'s `fit` only if nothing else uses it). An old address that asks for the heat map opens "Typical stints". `PROJECT.md` and `SITES.md` are brought in line.
-**Tests:** e2e (desktop and phone): two buttons; an old heat-map address lands on Typical stints.
-**Estimate:** build ~20 min · suite ~10 min
-
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 _(empty)_

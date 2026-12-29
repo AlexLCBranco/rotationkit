@@ -62,8 +62,8 @@ test(`1,920 px: ${TEAM}'s last game, a player's last 5 games; hover, pin, Esc`, 
   await b.click({ position: { x: 600, y: 8 } });
   await expect(five).toHaveAttribute('data-pinned', 'false');
 
-  // Nothing of the chart, its squares or its hover text lies under the column, in all three views.
-  for (const tab of ['Typical stints', 'Heat map', 'Game by game']) {
+  // Nothing of the chart, its squares or its hover text lies under the column, in both views.
+  for (const tab of ['Typical stints', 'Game by game']) {
     await page.getByTestId('team-block').first().getByRole('button', { name: tab }).click();
     await expect(col).toBeVisible();
     expect(await overlaps(page), tab).toBe(0);

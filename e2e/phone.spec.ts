@@ -12,7 +12,6 @@ const ROUTES: [string, string][] = [
   ['by-day', '/games?view=day&date=2025-11-10&s=2025-26'],
   ['q4', `/q4/${GAME}?t=IND&s=2025-26`],
   ['averages', '/team/ORL?s=2025-26'],
-  ['averages-heat-map', '/team/ORL?s=2025-26'],
   ['averages-game-by-game', '/team/ORL?s=2025-26'],
   ['averages-matchup', '/team/ORL?s=2025-26&w=10&vs=BOS'],
   ['leaders', '/leaders?s=2025-26'],
@@ -51,7 +50,6 @@ for (const [name, url] of ROUTES) {
       await page.getByTestId('list-expand').tap();
       await expect(page.getByTestId('game-list')).toBeVisible();
     }
-    if (name === 'averages-heat-map') await page.getByRole('button', { name: 'Heat map' }).tap();
     if (name === 'averages-game-by-game') await page.getByRole('button', { name: 'Game by game' }).tap();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     mkdirSync('screenshots/phone', { recursive: true });
@@ -61,6 +59,17 @@ for (const [name, url] of ROUTES) {
     expect(errors).toEqual([]);
   });
 }
+
+test('phone: Averages has two views, no Heat map; an old address that asks for it opens Typical stints (RK-70)', async ({ page }) => {
+  for (const url of ['/team/MIA?s=2026-27', '/team/MIA?s=2026-27&view=heat', '/#/team/MIA?s=2026-27&view=heat']) {
+    await page.goto(url);
+    await expect(page.getByTestId('pattern-chart')).toBeVisible();
+    const views = page.getByRole('group', { name: 'Pattern view' }).getByRole('button');
+    await expect(views).toHaveText(['Typical stints', 'Game by game']);
+    await expect(views.first()).toHaveAttribute('aria-pressed', 'true');
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+  }
+});
 
 test('phone: a direct game link shows the game header and the chart on the first screen', async ({ page }) => {
   for (const url of [`/?game=${GAME}`, `/game/${GAME}?t=IND&s=2025-26`]) {

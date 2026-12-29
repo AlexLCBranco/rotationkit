@@ -23,7 +23,7 @@ export const SIDE = {
 
 /**
  * Width of the right column (px), or null when it is not drawn. `blockW`: the width of the team's block; `left`: the
- * chart's columns left of the timeline (names, MIN; the widest of the page's views); `games`: squares per player (the
+ * chart's columns left of the timeline (names, MIN); `games`: squares per player (the
  * selection's games). The chart keeps the width RK-37 gives it (`chartLayout`, which can go past the old 1,168 px box
  * when long names meet the timeline's minimum) and the squares need one line after it.
  */

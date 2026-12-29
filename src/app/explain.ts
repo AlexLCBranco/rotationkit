@@ -36,7 +36,6 @@ export const typicalBars = (several: boolean, ot: boolean, phone: boolean) =>
   `${several ? `bars under ${formatMin(TEAM_PATTERN.minBarSeconds)} not drawn · ` : ''}${phone ? 'tap' : 'hover'} a bar for exact counts${ot ? ' · Overtime is not shown here.' : ''}`;
 export const NO_STRETCH = 'No regular stretch';
 export const NO_STRETCH_WHY = `${NO_STRETCH} — his minutes move around (hover for counts)`;
-export const heatHint = (phone: boolean) => `${phone ? 'Tap' : 'Hover or tap'} a strip for details.`;
 export const gameByGame = (n: number, ot: boolean, phone: boolean) =>
   `his actual stints in the last ${n} game${n === 1 ? '' : 's'} of this selection, newest on top · ${phone ? 'tap' : 'click'} a strip to open the game${ot ? ' · overtime is not shown (MIN includes it)' : ''}`;
 export const SQUARES = 'newest first · bars: games played only';
@@ -75,7 +74,7 @@ export const explained = (season: string): [string, string[]][] => [
   ['Home', [SITE_TAGLINE, cardFive(true), Q4_LEADERS]],
   ['A game', [FOUL_COLORS, chartHint(false), DATA_NOTE, LIVE_HOW]],
   ['4th quarter of a game', [q4Chart(true), Q4_STORY]],
-  ['Averages', [TYPICAL, typicalBars(true, true, false), NO_STRETCH_WHY, heatHint(false), gameByGame(5, true, false), SQUARES, GARBAGE_MINUTES, CLOSERS, CLOSE_GAMES, ESTIMATED, FLAGGED, MISSED_TITLE, lastGameNote(season, false), KEEP_ROW, LET_GO]],
+  ['Averages', [TYPICAL, typicalBars(true, true, false), NO_STRETCH_WHY, gameByGame(5, true, false), SQUARES, GARBAGE_MINUTES, CLOSERS, CLOSE_GAMES, ESTIMATED, FLAGGED, MISSED_TITLE, lastGameNote(season, false), KEEP_ROW, LET_GO]],
   ['Leaders', [PER_GAME, atLeast('3 of the last 5'), GARBAGE_OUT, ...nightNote(season, true), TAP_LINE]],
   ['Leaders: full 4th quarters', [fullQ4Note(true), FULLQ4_NO_BLOWOUTS]],
   ['Leaders: rest and return', [REST_RULE, MAIN_PLAYERS, REST_CLOCKS, REST_GAMES]],

@@ -54,21 +54,17 @@ describe('real absences (official inactive lists)', () => {
 
 describe('invariants on real data', () => {
   const teams = ['ORL', 'DEN', 'TOR', 'LAL'];
-  it.each(teams)('%s: exactly 5 players on court at every bucket midpoint (blowout ON and OFF)', (team) => {
-    for (const blowout of [false, true]) {
-      const tp = teamPattern(sel(team, { blowout }));
-      for (let b = 0; b < tp.buckets; b++) {
-        const on = tp.players.reduce((s, p) => s + p.onAtMid[b]!, 0);
-        expect(on).toBe(5 * (tp.games - tp.blowoutAtMid[b]!));
+  it.each(teams)('%s: exactly 5 players on court every 30 seconds of every game', (team) => {
+    for (const g of sel(team, {}).games)
+      for (let t = 15; t < 2880; t += 30) {
+        const on = g.players.filter((p) => p.team === team && p.stints.some(([s, e]) => s <= t && t < e)).length;
+        expect(on, `${g.id} at ${t} s`).toBe(5);
       }
-    }
   });
-  it.each(teams)('%s: on-court shares × games played sum to 5 per bucket (blowout OFF)', (team) => {
+  it.each(teams)('%s: average minutes × games played add up to 5 players for the whole games (blowout OFF)', (team) => {
     const tp = teamPattern(sel(team, { blowout: false }));
-    for (let b = 0; b < tp.buckets; b++) {
-      const sum = tp.players.reduce((s, p) => s + (p.onCourt[b] ?? 0) * p.gamesPlayed, 0);
-      expect(sum / tp.games).toBeCloseTo(5, 6);
-    }
+    const sum = tp.players.reduce((s, p) => s + p.avgMin * p.gamesPlayed, 0);
+    expect(sum).toBeCloseTo(5 * tp.selection.games.reduce((s, g) => s + 2880 + 300 * (g.periods - 4), 0), 3);
   });
   it('season window = 82 games; last 5 / 10 are the latest games', () => {
     expect(sel('ORL', {}).games).toHaveLength(82);
@@ -84,7 +80,6 @@ describe('invariants on real data', () => {
   it('blowout filter removes minutes in real blowouts (TOR 2025-26)', () => {
     const on = teamPattern(sel('TOR', { blowout: true }));
     const off = teamPattern(sel('TOR', { blowout: false }));
-    expect(on.blowoutAtMid.some((x) => x > 0)).toBe(true);
     const totalOn = on.players.reduce((s, p) => s + p.avgMin * p.gamesPlayed, 0);
     const totalOff = off.players.reduce((s, p) => s + p.avgMin * p.gamesPlayed, 0);
     expect(totalOn).toBeLessThan(totalOff);

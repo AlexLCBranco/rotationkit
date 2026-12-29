@@ -1,6 +1,5 @@
-import { ClickLine } from './Hints.tsx';
 import { HINTS } from '../app/hints.ts';
-import { CLOSE_GAMES, CLOSERS, GARBAGE_MINUTES, heatHint, TIDY } from '../app/explain.ts';
+import { CLOSE_GAMES, CLOSERS, GARBAGE_MINUTES, TIDY } from '../app/explain.ts';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { NAME_COL_MIN, nameColWidth } from '../app/nameWidth.ts';
 import { appearanceIndex, loadSchedule, loadTeamGames } from '../app/data.ts';
@@ -10,19 +9,17 @@ import { basedOn, formatMin, shortDate, USG_TITLE } from '../app/labels.ts';
 import { formatUsg } from '../domain/usage.ts';
 import { format, type Route } from '../app/route.ts';
 import { teamName } from '../app/teams.ts';
-import { isRarelyUsed, quarterAverages, selectGames, teamPattern, type Filters as F, type PlayerPattern, type QuarterAverages, type Selection } from '../domain/patterns.ts';
-import { formatClock, periodAt, periodEnd } from '../domain/time.ts';
+import { quarterAverages, selectGames, teamPattern, type Filters as F, type QuarterAverages, type Selection } from '../domain/patterns.ts';
 import { Filters, wwNames } from './Filters.tsx';
 import { BoxScoreButton } from './GameLinks.tsx';
-import { HeatDefs, HeatStrip } from './HeatStrip.tsx';
-import { Headshot, TeamLogo } from './Headshot.tsx';
-import { PatternChart, RareToggle, TypicalLegend } from './PatternChart.tsx';
+import { TeamLogo } from './Headshot.tsx';
+import { PatternChart, TypicalLegend } from './PatternChart.tsx';
 import { LegendLine, LegendQ } from './Legend.tsx';
 import { PageRows, Row, SeasonChips, SetChips } from './PageRows.tsx';
 import { TeamPicker } from './TeamPicker.tsx';
 import { SET_WORDS } from '../domain/gameSet.ts';
 import { withSet } from '../domain/patterns.ts';
-import { PlayerLink, TeamLink } from './Links.tsx';
+import { TeamLink } from './Links.tsx';
 import { PlayerName } from './PlayerName.tsx';
 import { GameByGame, GameByGameLegend } from './GameByGame.tsx';
 import { closersTable, type CloserRow } from '../domain/closers.ts';
@@ -38,7 +35,6 @@ import { GameSquares, MissedBadge, SquaresLegend } from './GameSquares.tsx';
 import { gameMarks, missedTag, type GameMark, type MissedTag } from '../domain/missedGames.ts';
 import { seasonOf } from '../domain/season.ts';
 import { inSet } from '../domain/gameSet.ts';
-import { chartLayout, squaresWidth } from '../domain/chartLayout.ts';
 import { usePhone, useWide } from '../app/phone.ts';
 import { sideColumnWidth } from '../domain/sideColumn.ts';
 import { missingGames } from '../app/notLoaded.ts';
@@ -53,14 +49,6 @@ interface Props {
   team: string;
   route: Extract<Route, { view: 'team' }>;
   nav: (r: Route) => void;
-}
-
-/** "Q2 6:00–5:30" for a bucket. */
-export function bucketLabel(b: number, size: number): string {
-  const s = b * size;
-  const p = periodAt(s + 0.05);
-  const end = periodEnd(p);
-  return `Q${p} ${formatClock(end - s)}–${formatClock(end - s - size)}`;
 }
 
 export function TeamView({ seasons, season, team, route, nav }: Props) {
@@ -81,8 +69,7 @@ export function TeamView({ seasons, season, team, route, nav }: Props) {
   const onNameW = useCallback((t: string, w: number) => setNameWs((m) => (m[t] === w ? m : { ...m, [t]: w })), []);
   const nameW = Math.max(NAME_COL_MIN, ...[team, vs].map((t) => (t && nameWs[t]) || 0));
   return (
-    <div className="page team-page" style={{ '--name-w': `${nameW}px` } as React.CSSProperties}>
-      <HeatDefs />
+    <div className="page team-page">
       <PageRows
         line={
           <>
@@ -166,8 +153,7 @@ function TeamBlock({
     const played = new Set(games.map((g) => g.id));
     return { games, idx, rest: restForTeam(schedule, team), schedule, played, missing: missingGames(schedule, played, team) };
   }, [season, team]);
-  const [hover, setHover] = useState<{ player: number; bucket: number; x: number; y: number } | null>(null);
-  const [view, setView] = useState<'typical' | 'heat' | 'games'>('typical');
+  const [view, setView] = useState<'typical' | 'games'>('typical');
   const [showRare, setShowRare] = useState(false);
   const phone = usePhone();
 
@@ -214,19 +200,10 @@ function TeamBlock({
   const squares = (id: number, perLine: number) =>
     avail && <GameSquares marks={avail(id).marks} team={team} season={season} filters={filters} nav={nav} perLine={perLine} />;
   const badge = (id: number) => avail && <MissedBadge tag={avail(id).tag} />;
-  // RK-37: Heat map columns on a computer: the strips keep the chart's width, the squares sit beside them after a gap.
-  const [heatRef, heatW] = useElementWidth<HTMLDivElement>();
-  const heatName = Math.max(230, nameW - 52);
-  const heat = chartLayout(heatW, heatName + 56 + 2 * 10, computed?.tp.games ?? 0, phone, true);
-  const heatStyle = (
-    phone
-      ? { '--gp-w': `${squaresWidth(computed?.tp.games ?? 0, true)}px` }
-      : { '--tp-cols': `${heatName}px 56px ${heat.W}px ${heat.gpWidth}px`, '--gp-gap': `${heat.gap - 10}px` }
-  ) as unknown as React.CSSProperties;
 
   // RK-42: the right column, when the block has room for it beside the chart and its squares (never on a phone).
   const [blockRef, blockW] = useElementWidth<HTMLElement>();
-  const sideW = side && computed ? sideColumnWidth(blockW, Math.max(nameW, heatName + 56 + 2 * 10), computed.tp.games, phone) : null;
+  const sideW = side && computed ? sideColumnWidth(blockW, nameW, computed.tp.games, phone) : null;
   // Pointed row and pinned row are kept apart: letting go (click again, Esc) shows the row under the pointer.
   const [pointed, setPointed] = useState<number | null>(null);
   const [pinned, setPinned] = useState<number | null>(null);
@@ -261,63 +238,16 @@ function TeamBlock({
   const picked = pinned ?? pointed;
   const pickedName = picked !== null ? (computed?.tp.players.find((p) => p.id === picked)?.name ?? null) : null;
 
-  const hp = hover && computed?.tp.players.find((p) => p.id === hover.player);
   // Team id (for the logo) from the team's own games.
   const g0 = data.status === 'ok' ? data.value.games[0] : undefined;
   const teamId = g0 ? (g0.home.tri === team ? g0.home.id : g0.away.id) : 0;
-
-  const rareHeat = computed ? computed.tp.players.filter((p) => isRarelyUsed(p.gamesPlayed, computed.tp.games)) : [];
-  const heatRow = (p: PlayerPattern, rare: boolean) => (
-    <div className={`tp-row${rare ? ' rare' : ''}`} key={p.id} data-testid="player-row" data-player={p.id} data-rare={rare} data-click={rowClick?.(p.id)}>
-      <span className="tp-player">
-        <Headshot id={p.id} name={p.name} />
-        <span className="gc-namebox">
-          <PlayerLink
-            id={p.id}
-            team={team}
-            season={season}
-            className={`tp-name${phone && Math.max(...(computed!.names.get(p.id) ?? p.name).split(/[\s-]+/).map((w) => w.length)) > 10 ? ' long' : ''}`}
-          >
-            {/* RK-29: full name on a computer, last name on a phone (as every chart and table of the page) */}
-            {phone ? (computed!.names.get(p.id) ?? p.name) : p.name}
-          </PlayerLink>
-          {badge(p.id)}
-        </span>
-      </span>
-      <span className="tp-min">{formatMin(p.avgMin)}</span>
-      <HeatStrip
-        shares={p.onCourt}
-        bucketSeconds={computed!.tp.bucketSeconds}
-        active={hover?.player === p.id ? hover.bucket : null}
-        onHover={(b, e) => {
-          const r = (e.currentTarget as Element).closest('.tp-grid')!.getBoundingClientRect();
-          setHover({ player: p.id, bucket: b, x: e.clientX - r.left, y: e.clientY - r.top });
-        }}
-      />
-      <span className="tp-gp" data-testid="gp" data-played={p.gamesPlayed}>
-        {squares(p.id, heat.perLine)}
-      </span>
-    </div>
-  );
 
   // RK-24: the current view's legend (desktop: one line under the chart; phone: behind the "?" by the view switch)
   const legend = (onPhone: boolean) =>
     !computed ? null : view === 'typical' ? (
       <TypicalLegend sel={computed.sel} tp={computed.tp} phone={onPhone} />
-    ) : view === 'games' ? (
-      <GameByGameLegend sel={computed.sel} phone={onPhone} />
     ) : (
-      <span className="legend-part heat-legend" data-testid="heat-legend" aria-label="Color scale">
-        <span>On court:</span>
-        <span className="chip">
-          <i className="ramp" /> 0% → 100% of games
-        </span>
-        <span className="chip">
-          <i className="excluded-swatch" />
-          only garbage time (excluded)
-        </span>
-        {TIDY && !onPhone ? <TipQ text={heatHint(false)} testId="view-note" /> : <span className="muted">{heatHint(onPhone)}</span>}
-      </span>
+      <GameByGameLegend sel={computed.sel} phone={onPhone} />
     );
   const legends = (onPhone: boolean) =>
     computed && (
@@ -360,9 +290,6 @@ function TeamBlock({
               <button aria-pressed={view === 'typical'} onClick={() => setView('typical')}>
                 Typical stints
               </button>
-              <button aria-pressed={view === 'heat'} onClick={() => setView('heat')}>
-                Heat map
-              </button>
               <button aria-pressed={view === 'games'} onClick={() => setView('games')}>
                 Game by game
               </button>
@@ -388,7 +315,7 @@ function TeamBlock({
               badge={badge}
               nameW={nameW}
             />
-          ) : view === 'typical' ? (
+          ) : (
             <PatternChart
               sel={computed.sel}
               tp={computed.tp}
@@ -400,36 +327,6 @@ function TeamBlock({
               badge={badge}
               nameW={nameW}
             />
-          ) : (
-            <>
-              <div className="tp-grid" data-testid="team-grid" ref={heatRef} style={heatStyle} onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(null)}>
-                <div className="tp-row tp-head">
-                  <span className="tp-player">Player</span>
-                  <span className="tp-min">MIN</span>
-                  <span className="tp-quarters">
-                    {['Q1', 'Q2', 'Q3', 'Q4'].map((q) => (
-                      <span key={q}>{q}</span>
-                    ))}
-                  </span>
-                  <span className="tp-gp" title="One square per game of this selection, newest first">
-                    Games
-                  </span>
-                </div>
-                {computed.tp.players.filter((p) => !isRarelyUsed(p.gamesPlayed, computed.tp.games)).map((p) => heatRow(p, false))}
-                {rareHeat.length > 0 && <RareToggle count={rareHeat.length} games={computed.tp.games} open={showRare} onToggle={() => setShowRare(!showRare)} />}
-                {showRare && rareHeat.map((p) => heatRow(p, true))}
-                {hp && hover && (
-                  <div className="gc-tip" data-testid="pattern-tip" style={{ left: hover.x, top: hover.y, transform: `translate(${hover.x > 500 ? 'calc(-100% - 12px)' : '12px'}, -120%)` }}>
-                    <strong>{computed.names.get(hp.id) ?? hp.name}</strong> · {bucketLabel(hover.bucket, computed.tp.bucketSeconds)} ·{' '}
-                    {hp.eligibleAtMid[hover.bucket]! > 0
-                      ? `on court in ${hp.onAtMid[hover.bucket]} of ${hp.eligibleAtMid[hover.bucket]} games${hp.onCourt[hover.bucket] != null ? ` (${Math.round(hp.onCourt[hover.bucket]! * 100)}% of the time)` : ''}`
-                      : 'only garbage time here (excluded)'}
-                    {computed.tp.blowoutAtMid[hover.bucket]! > 0 ? ` · ${computed.tp.blowoutAtMid[hover.bucket]} garbage-time game(s) excluded` : ''}
-                    {rowClick && <ClickLine does={rowClick(hp.id)} />}
-                  </div>
-                )}
-              </div>
-            </>
           )}
           {computed.tp.players.length > 0 && <LegendLine testId="view-legend">{legends(false)}</LegendLine>}
           {computed.qa.length > 0 && <AveragesTable qa={computed.qa} sel={computed.sel} names={computed.names} />}
