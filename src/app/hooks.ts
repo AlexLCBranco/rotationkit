@@ -22,7 +22,7 @@ export function useAsync<T>(load: () => Promise<T>, deps: unknown[]): Async<T> {
 }
 
 /** RK-68: put it in a load's `deps` and the page reads its files again after refreshData. */
-export const useDataVersion = () => useSyncExternalStore(dataVersion.subscribe, dataVersion.get);
+export const useDataVersion = () => useSyncExternalStore(dataVersion.subscribe, dataVersion.get, dataVersion.get);
 
 export function remember(key: string, value?: string): string | null {
   try {

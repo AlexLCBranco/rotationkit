@@ -70,7 +70,7 @@ export const ROSTER_MINUTES = 'Minutes per game this season';
 /** "How to read this": what every "?" says, page by page (the usual filters' words). */
 export const explained = (season: string): [string, string[]][] => [
   ['Home', [SITE_TAGLINE, cardFive(true), Q4_LEADERS]],
-  ['A game', [FOUL_COLORS, chartHint(false), DATA_NOTE, ...(TIDY ? [LIVE_HOW] : [])]],
+  ['A game', [FOUL_COLORS, chartHint(false), DATA_NOTE, LIVE_HOW]],
   ['4th quarter of a game', [q4Chart(true), Q4_STORY]],
   ['Averages', [TYPICAL, typicalBars(true, true, false), NO_STRETCH_WHY, heatHint(false), gameByGame(5, true, false), SQUARES, GARBAGE_MINUTES, CLOSERS, CLOSE_GAMES, ESTIMATED, FLAGGED, MISSED_TITLE, lastGameNote(season, false), KEEP_ROW, LET_GO]],
   ['Leaders', [PER_GAME, atLeast('3 of the last 5'), GARBAGE_OUT, ...nightNote(season, true), TAP_LINE]],
