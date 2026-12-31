@@ -45,9 +45,6 @@ import { TeamLink, useLinkContext } from './Links.tsx';
 import { ScheduleChips } from './ScheduleChips.tsx';
 import { FirstChangeLine, PlayerBand, PlayerSquares } from './PlayerBand.tsx';
 import { StintPop } from './StintPop.tsx';
-import { LiveLine } from './Live.tsx';
-import type { LiveState } from '../app/livePoll.ts';
-import { onCourtNow } from '../domain/liveWords.ts';
 import { rosterOf } from './SelectionSummary.tsx';
 import { describeStint, StintBars } from './Stints.tsx';
 
@@ -144,18 +141,8 @@ export function PlayerHead({ player, name, tag, team, season, teams }: { player:
   );
 }
 
-/** RK-68 (private site): his team's game being played, or just over and not in our data yet. */
-export interface LiveGame {
-  entry: ScheduleEntry;
-  state: LiveState;
-  game: Game;
-}
-
 /** The readout line, his averages (private site) and one row per game. `tools`: buttons beside the readout. */
-export function PlayerGames({ c: selected, player, data, team, season, filters, nav, barPoints, off, tools, show, pattern, summary, live }: { live?: LiveGame | undefined; c: PlayerSelection; player: number; data: PlayerData; team: string; season: string; filters: F; nav: (r: Route) => void; barPoints: boolean; /** RK-57: numbers switched off in a bar's pop-up. */ off?: NumberKey[] | undefined; tools?: ReactNode; /** RK-53 (private site): only this part of each game. */ show?: ShowPart | undefined; /** RK-55 (private site): only the games of this line of a First change box. */ pattern?: PickedPattern | undefined; /** RK-54 (private site): the sentence that says which games are listed; it stands in the heading band. */ summary?: ReactNode }) {
-  // RK-68: its row stands on top when he is with the team and the filters would hold the game; no average counts it.
-  const now = live && !pattern && [...live.game.players, ...(live.game.inactive ?? [])].some((p) => p.id === player && p.team === team) && missingFrom(selected.sel, [live.entry], data.rest).length ? live : null;
-  const c = now && now.game.periods > selected.periods ? { ...selected, periods: now.game.periods } : selected;
+export function PlayerGames({ c, player, data, team, season, filters, nav, barPoints, off, tools, show, pattern, summary }: { c: PlayerSelection; player: number; data: PlayerData; team: string; season: string; filters: F; nav: (r: Route) => void; barPoints: boolean; /** RK-57: numbers switched off in a bar's pop-up. */ off?: NumberKey[] | undefined; tools?: ReactNode; /** RK-53 (private site): only this part of each game. */ show?: ShowPart | undefined; /** RK-55 (private site): only the games of this line of a First change box. */ pattern?: PickedPattern | undefined; /** RK-54 (private site): the sentence that says which games are listed; it stands in the heading band. */ summary?: ReactNode }) {
   const phone = usePhone();
   const [hover, setHover] = useState<{ game: string; stint: Stint; pts: number | null; bar?: Element | undefined } | null>(null);
   useTapOutside(IS_PRIVATE && !!hover, () => [hover?.bar], () => setHover(null));
@@ -163,7 +150,7 @@ export function PlayerGames({ c: selected, player, data, team, season, filters, 
   // RK-53: a zoomed part is drawn over the whole width; its Min and average count that part only.
   const part = show ? PARTS[show] : null;
   const total = part ? part.to : periodEnd(c.periods);
-  const byId = new Map([...c.sel.games, ...(now ? [now.game] : [])].map((g) => [g.id, g]));
+  const byId = new Map(c.sel.games.map((g) => [g.id, g]));
   const boxOf = (id: string) => byId.get(id)?.players.find((p) => p.id === player && p.team === team);
   // RK-57: a bar's three lines
   const barLines = (h: { game: string; stint: Stint; pts: number | null }) => stintLines(h.stint, h.pts, stintLineOf(byId.get(h.game), boxOf(h.game), h.stint), off);
@@ -205,7 +192,7 @@ export function PlayerGames({ c: selected, player, data, team, season, filters, 
         {tools}
       </div>
       )}
-      {c.rows.length === 0 && c.outRows.size === 0 && c.noData.length === 0 && !now ? (
+      {c.rows.length === 0 && c.outRows.size === 0 && c.noData.length === 0 ? (
         <>
           {IS_PRIVATE && !phone && summary}
           <p className="muted">He has no games in this selection.</p>
@@ -230,35 +217,6 @@ export function PlayerGames({ c: selected, player, data, team, season, filters, 
           {/* RK-54: one dashed line at halftime, down all rows */}
           {IS_PRIVATE && !part && <div className="half-line" aria-hidden data-testid="half-line"><i style={{ left: `${(PARTS.h2.from / total) * 100}%` }} /></div>}
           {only && !rows.length && <p className="muted qp-empty">No game like this with these filters.</p>}
-          {now && (
-            <LiveRow
-              live={now}
-              player={player}
-              him={boxOf(now.game.id)}
-              team={team}
-              tags={data.tags.get(now.game.id)}
-              opp={opp}
-              open={() => nav({ view: 'game', game: now.game.id, team, season, filters })}
-              href={format({ view: 'game', game: now.game.id, team, season, filters })}
-              part={part}
-              bars={(p) => (
-                <StintBars
-                  stints={show ? partStints(p.stints, null, show).stints : p.stints}
-                  total={total}
-                  {...(part ? { from: part.from } : {})}
-                  periods={part ? REG_PERIODS : c.periods}
-                  labels
-                  opens
-                  big={!phone}
-                  pts={show ? partStints(p.stints, p.ptsS ?? p.stints.map(() => 0), show).pts : (p.ptsS ?? p.stints.map(() => 0))}
-                  barPoints={barPoints}
-                  active={hover?.game === now.game.id ? hover.stint : null}
-                  onHover={(s, pts, bar) => setHover(s ? { game: now.game.id, stint: s, pts, bar } : null)}
-                  onLeave={() => setHover(null)}
-                />
-              )}
-            />
-          )}
           {rows.map((r) => 'noData' in r ? (
             <NoDataRow key={r.noData.id} e={r.noData} tags={data.tags.get(r.noData.id)} team={team} opp={opp} />
           ) : 'out' in r ? (
@@ -339,46 +297,6 @@ export function PlayerGames({ c: selected, player, data, team, season, filters, 
     </>
   );
 }
-
-/** RK-68: the game being played: the LIVE line and the score over his row, his bars up to the current clock. */
-function LiveRow({ live, player, him, team, tags, opp, open, href, part, bars }: { live: LiveGame; player: number; him: Game['players'][number] | undefined; team: string; tags: ScheduleTags | undefined; opp: (tri: string) => ReactNode; open: () => void; href: string; part: (typeof PARTS)[ShowPart] | null; bars: (p: Game['players'][number]) => ReactNode }) {
-  const g = live.game;
-  const home = g.home.tri === team;
-  const out = g.inactive?.find((p) => p.id === player);
-  const on = him && onCourtNow(g, him);
-  const played = !!him?.stints.length;
-  const min = !him ? 0 : part ? secondsIn(him.stints, part.from, part.to) : totalOf(him.stints);
-  return (
-    <>
-      <div className="live-head" data-testid="live-head">
-        <strong data-testid="live-score">
-          {g.away.tri} {g.away.score} @ {g.home.tri} {g.home.score}
-        </strong>{' '}
-        <LiveLine live={live.state} />
-        {on !== null && on !== undefined && !live.state.failed && <span data-testid="live-where">{on ? 'on the court now' : 'on the bench now'}</span>}
-      </div>
-      <div className="row clickable live-row" data-testid="live-row" data-game={g.id} data-click={HINTS ? OPEN_CHART : undefined} onClick={open}>
-        <span className="name pv-game">
-          <span className="pv-when">
-            <a className="link" {...PAGE_LINK} href={href} onClick={(e) => e.stopPropagation()}>
-              {shortDate(g.date)} {home ? 'vs' : '@'}
-            </a>{' '}
-            {opp(home ? g.away.tri : g.home.tri)}
-          </span>
-          <RowMarks tags={tags} />
-        </span>
-        <div className="strip">{played ? bars(him) : him ? g.soFar === undefined ? <DnpTag label={dnpLabel(him.reason, him.reasonDetail)} /> : <span className="muted">He has not played yet.</span> : <DnpTag label={dnpLabel(out?.reason, out?.reasonDetail, true)} />}</div>
-        <div className="num" data-testid="live-min">{played ? formatMin(min) : '—'}</div>
-        <Halves of={played ? halves(him.stints) : null} />
-        <div className="num pv-stat">{played ? him.pts : '—'}</div>
-        <div className="num pv-stat">{played ? him.reb : '—'}</div>
-        <div className="num pv-stat">{played ? him.ast : '—'}</div>
-        {played && <div className="pv-statline muted">{`1st half ${formatMin(halves(him.stints)[0])} · 2nd half ${formatMin(halves(him.stints)[1])} · ${him.pts} pts · ${him.reb} reb · ${him.ast} ast`}</div>}
-      </div>
-    </>
-  );
-}
-const totalOf = (stints: readonly Stint[]) => stints.reduce((x, [s, e]) => x + e - s, 0);
 
 /** RK-54 (private site, a computer): his minutes in each half, small, after Min. */
 function Halves({ of }: { of: [number, number] | null }) {

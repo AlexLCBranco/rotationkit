@@ -3,7 +3,7 @@
 
 import { CHART, CHART_BOARD, CHART_COMPACT, FOUL_TROUBLE, GAME_TYPE, PATTERN_CONFIG } from './config.ts';
 import { blowoutIntervals } from './patterns.ts';
-import { formatClock, formatDuration, gameLength, periodAt, periodEnd, playedTo, REG_PERIODS } from './time.ts';
+import { formatClock, formatDuration, gameLength, periodAt, periodEnd, REG_PERIODS } from './time.ts';
 import type { Game, PlayerGame, Stint } from './types.ts';
 import { stintPoints } from './stints.ts';
 
@@ -129,8 +129,7 @@ export function stintAt(p: PlayerGame, t: number, periods: number): Stint | unde
 }
 
 export function onCourtAt(g: Game, team: string, t: number): PlayerGame[] {
-  const at = Math.min(t, playedTo(g) - 1e-6); // (RK-68: "now", in a game being played, is its last moment)
-  return g.players.filter((p) => p.team === team && stintAt(p, at, g.periods) !== undefined);
+  return g.players.filter((p) => p.team === team && stintAt(p, t, g.periods) !== undefined);
 }
 
 export interface LineupSegment {
@@ -144,7 +143,7 @@ export interface LineupSegment {
 
 /** The team's lineup boundaries: 0, game end and every non-empty stint start/end, sorted. */
 function lineupBoundaries(g: Game, team: string): number[] {
-  const end = playedTo(g);
+  const end = gameLength(g.periods);
   const pts = new Set<number>([0, end]);
   for (const p of g.players) if (p.team === team) for (const [s, e] of p.stints) if (e > s) (pts.add(s), pts.add(e));
   return [...pts].filter((x) => x >= 0 && x <= end).sort((a, b) => a - b);
@@ -198,7 +197,7 @@ export interface CursorInfo {
 }
 
 export function cursorInfo(g: Game, t: number, segments?: Record<string, LineupSegment[]>): CursorInfo {
-  const end = playedTo(g);
+  const end = gameLength(g.periods);
   const tt = Math.max(0, Math.min(t, end));
   return {
     t: tt,
@@ -240,7 +239,7 @@ export function hoverReadout(g: Game, playerId: number, t: number, segments?: Re
   const player = g.players.find((p) => p.id === playerId)!;
   const c = cursorInfo(g, t, segments);
   const order = player.team === g.home.tri ? [g.home.tri, g.away.tri] : [g.away.tri, g.home.tri];
-  const stint = stintAt(player, Math.min(c.t, playedTo(g) - 1e-6), g.periods) ?? null;
+  const stint = stintAt(player, c.t, g.periods) ?? null;
   return {
     t: c.t,
     clock: c.clock,

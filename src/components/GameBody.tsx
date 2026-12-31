@@ -23,8 +23,6 @@ import { HelpLink } from './HelpLink.tsx';
 import { LegendLine, LegendQ } from './Legend.tsx';
 import { PlayerLink, TeamLink } from './Links.tsx';
 import { ScheduleChips } from './ScheduleChips.tsx';
-import { LiveLine } from './Live.tsx';
-import type { LiveState } from '../app/livePoll.ts';
 
 /** Plain-words line for a data-quality note, using the game's own numbers (the player's name links to his page). */
 function qualityLine(g: Game, q: QualityNote): React.ReactNode {
@@ -50,7 +48,7 @@ function qualityLine(g: Game, q: QualityNote): React.ReactNode {
 }
 
 
-export function GameHeader({ g, team, entry, label, ours, theirs, live }: { g: Game; /** RK-68: being played, or just over and not in our data yet. */ live?: LiveState | undefined; team: string; label?: string | undefined; entry: GameIndexEntry | undefined; ours: ScheduleTags | undefined; theirs: ScheduleTags | undefined }) {
+export function GameHeader({ g, team, entry, label, ours, theirs }: { g: Game; team: string; label?: string | undefined; entry: GameIndexEntry | undefined; ours: ScheduleTags | undefined; theirs: ScheduleTags | undefined }) {
   const opp = g.home.tri === team ? g.away.tri : g.home.tri;
   // RK-27: when the date wraps under the score it starts its line, so its leading "·" hides.
   const title = useRef<HTMLHeadingElement>(null);
@@ -88,10 +86,9 @@ export function GameHeader({ g, team, entry, label, ours, theirs, live }: { g: G
           {/* RK-27: the "·" only between the score and the date on one line, never at the start of a line */}
           <span className="gt-sep">· </span>
           {longDate(g.date)}
-          {g.soFar !== undefined ? '' : g.periods > REG_PERIODS ? ` · Final/${g.periods === 5 ? 'OT' : `${g.periods - REG_PERIODS}OT`}` : ' · Final'}
+          {g.periods > REG_PERIODS ? ` · Final/${g.periods === 5 ? 'OT' : `${g.periods - REG_PERIODS}OT`}` : ' · Final'}
         </span>
-        {live && <LiveLine live={live} />}
-        {g.soFar === undefined && <GameBadge g={g} />}
+        <GameBadge g={g} />
         <BroadcastTags tv={entry?.tv} cup={entry?.cup} id={g.id} label={label} />
         <GameLinks g={g} />
       </h1>

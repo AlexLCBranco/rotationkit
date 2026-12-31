@@ -20,7 +20,6 @@ Public: not live yet
 - On a player's page, "+ note": short notes you type about him, each with its day, and a small dot by his name on the roster and in "My players" that shows the newest one
 - On a player's page, small buttons under his team, each opening a new tab: "StatMuse" (the StatMuse builder with his name filled in), "Box" (his team's last game on Hoops Junkie), "CAL" (his team's schedule on CalendarKit) and "Board" (the whiteboard's board of his next game; not there with no next game)
 - On the roster of a player's page, "StatMuse" and "Box" on the line the mouse is on
-- A game while it is played (not working on the live site yet: the NBA refuses our server, so the page says "The live data does not answer right now"): its page says "LIVE · Q3 4:12 · updated 20 s ago" beside the score and the bars grow about once a minute; the page of a player whose team is playing has that game as its top row; "LIVE" on Home and in the games lists opens it. The public site has no live data (its `/api/live` answers "not found")
 - The sentences that explain a page (Home, a game, Averages, Leaders, a player) stand behind a small "?" next to the thing they explain, and all together in a part of "How to read this"; the public site writes them on the page
 - Three live widgets for the gauntlet whiteboard (a player's rotation bars, one game's chart, first changes): the site offers their files, and lets only the gauntlet read them
 

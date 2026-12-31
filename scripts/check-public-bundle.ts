@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { isPrivateSite } from '../src/app/site.ts';
 
 /** Words that only the private site may contain (case and spaces ignored: "Hoops Junkie" too). */
-export const BLOCKED: RegExp[] = [/hoops\s*junkie/i, /\/api\/live/];
+export const BLOCKED: RegExp[] = [/hoops\s*junkie/i];
 
 const TEXT = new Set(['.js', '.mjs', '.css', '.html', '.json', '.xml', '.txt', '.svg', '.webmanifest', '.map']);
 

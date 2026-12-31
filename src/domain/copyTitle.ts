@@ -2,13 +2,10 @@
 
 import { longDate } from '../app/labels.ts';
 import { REG_PERIODS } from './time.ts';
-import { soFarClock } from './liveWords.ts';
 
 export interface TitleGame {
   date: string;
   periods: number;
-  /** RK-68: still being played: seconds so far. */
-  soFar?: number;
   away: { tri: string; score: number };
   home: { tri: string; score: number };
 }
@@ -18,7 +15,7 @@ const final = (periods: number) => (periods > REG_PERIODS ? `Final/${periods ===
 
 /** "MIL 103 @ MEM 136 · Dec 12, 2026 · Final"; `what` goes first ("Milwaukee Bucks rotation · MIL 103 @ …"). */
 export function gameCopyTitle(g: TitleGame, what?: string): string {
-  const line = `${g.away.tri} ${g.away.score} @ ${g.home.tri} ${g.home.score} · ${longDate(g.date)} · ${g.soFar === undefined ? final(g.periods) : `being played, ${soFarClock(g.soFar)}`}`;
+  const line = `${g.away.tri} ${g.away.score} @ ${g.home.tri} ${g.home.score} · ${longDate(g.date)} · ${final(g.periods)}`;
   return what ? `${what} · ${line}` : line;
 }
 

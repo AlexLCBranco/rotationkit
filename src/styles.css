@@ -1585,13 +1585,6 @@ a.qp-line[aria-current] { background: rgba(78, 161, 255, 0.25); }
 }
 @media (max-width: 767px) { .tool { height: 32px; line-height: 30px; padding: 0 10px; font-size: 13px; } }
 
-/* RK-68 (private site): a game being played */
-.live-line { font-size: 13px; font-weight: 600; color: #f0c674; font-variant-numeric: tabular-nums; }
-.live-line.on, .live-word { color: #ff6b63; }
-.live-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: 13px; padding-top: 4px; position: relative; z-index: 2; background: var(--bg); }
-.gl-table tbody tr.gl-upcoming.on { opacity: 1; cursor: pointer; }
-.gl-table tbody tr.gl-upcoming.on .gl-date-future { color: var(--text); }
-
 /* RK-69 (private site): Compare: two halves on one clock scale (fixed side columns, so the quarters line up exactly) */
 .cmp-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 14px; padding: 5px 0 9px; font-size: 13px; border-bottom: 1px solid var(--line); }
 .cmp-top .seg button { padding: 4px 9px; }

@@ -23,7 +23,7 @@ import {
   axisTicks, clockLabel, foulReadout, hoverReadout, layoutRow, periodName, scoreAt, timelineWidth, type HoverReadout, type LineupSegment, type RowLayout,
 } from '../domain/gameChart.ts';
 import { blowoutIntervals } from '../domain/patterns.ts';
-import { gameLength, periodEnd, periodStart, playedTo } from '../domain/time.ts';
+import { gameLength, periodEnd, periodStart } from '../domain/time.ts';
 import type { Game, PlayerGame, Stint, TeamInfo } from '../domain/types.ts';
 import { Headshot, TeamLogo } from './Headshot.tsx';
 import { PlayerLink, TeamLink } from './Links.tsx';
@@ -191,7 +191,7 @@ export function GameChart({ g, trouble, cursor, setCursor, names, segments, read
   const local = (clientX: number) => (clientX - contentRef.current!.getBoundingClientRect().left) / drawnScale(contentRef.current);
   const tAt = (x: number) => {
     const tx = x - cols.left;
-    return tx < 0 || tx > W ? null : Math.max(0, Math.min(playedTo(g), tx / k)); // (RK-68: not past "now")
+    return tx < 0 || tx > W ? null : Math.max(0, Math.min(total, tx / k));
   };
   const cursorText = (t: number) => {
     const [h, a] = scoreAt(g, t);
@@ -410,12 +410,8 @@ function TeamRows({
   const played = players.filter((p) => p.played && p.stints.length);
   const starters = played.filter((p) => p.starter).sort((a, b) => totalPlayed(b) - totalPlayed(a));
   const bench = played.filter((p) => !p.starter).sort((a, b) => totalPlayed(b) - totalPlayed(a));
-  // RK-68: while the game is played, a man on the bench can still come in: nobody "did not play" yet
-  const live = g.soFar !== undefined;
-  const notIn = live ? 'Not in the game yet' : 'Did not play';
-  const onHold = (l: ReturnType<typeof dnpLabel>) => (live && l.kind !== 'injury' && l.kind !== 'other' ? { kind: 'plain' as const, tag: 'on the bench' } : l);
   const dnp = [
-    ...players.filter((p) => !p.played || !p.stints.length).map((p) => ({ id: p.id, name: p.name, label: onHold(dnpLabel(p.reason, p.reasonDetail)) })),
+    ...players.filter((p) => !p.played || !p.stints.length).map((p) => ({ id: p.id, name: p.name, label: dnpLabel(p.reason, p.reasonDetail) })),
     ...inactive.map((p) => ({ id: p.id, name: p.name, label: dnpLabel(p.reason, p.reasonDetail, true) })),
   ];
   const band = (
@@ -503,7 +499,7 @@ function TeamRows({
       ))}
       {board && dnp.length > 0 && (
         <p className="gc-board-dnp" data-testid="board-dnp">
-          {notIn}:{' '}
+          Did not play:{' '}
           {dnp.map((p, i) => (
             <span key={p.id} title={`${p.name}: ${p.label.tag}${p.label.detail ? ` · ${p.label.detail}` : ''}`}>
               {i > 0 && ', '}
@@ -513,8 +509,8 @@ function TeamRows({
         </p>
       )}
       {compact && !board && dnp.length > 0 && (
-        <button type="button" className="gc-dnp-fold" aria-expanded={dnpOpen} data-click={HINTS ? `${dnpOpen ? 'hide' : 'show'} who ${live ? 'has not played yet' : 'did not play'}` : undefined} onClick={(e) => (e.stopPropagation(), setDnpOpen(!dnpOpen))} data-testid="dnp-fold">
-          {dnpOpen ? '▾' : '▸'} {notIn}: {dnp.length} <HelpLink section="dnp" />{' '}
+        <button type="button" className="gc-dnp-fold" aria-expanded={dnpOpen} data-click={HINTS ? `${dnpOpen ? 'hide' : 'show'} who did not play` : undefined} onClick={(e) => (e.stopPropagation(), setDnpOpen(!dnpOpen))} data-testid="dnp-fold">
+          {dnpOpen ? '▾' : '▸'} Did not play: {dnp.length} <HelpLink section="dnp" />{' '}
           {!dnpOpen &&
             dnp.map((p) => (
               <span key={p.id} className="gc-fold-p">
@@ -525,7 +521,7 @@ function TeamRows({
       )}
       {!compact && !board && dnp.length > 0 && (
         <div className="gc-dnp-head muted">
-          {notIn} <HelpLink section="dnp" />
+          Did not play <HelpLink section="dnp" />
         </div>
       )}
       {!board && (!compact || dnpOpen) && dnp.map((p) => (

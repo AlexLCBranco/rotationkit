@@ -14,9 +14,6 @@ export const periodEnd = (p: number) => periodStart(p) + periodLength(p);
 
 export const gameLength = (periods: number) => periodEnd(periods);
 
-/** Where the played part of a game ends: its length, or the clock of a game still being played (RK-68). */
-export const playedTo = (g: { periods: number; soFar?: number }) => g.soFar ?? gameLength(g.periods);
-
 /** Period containing elapsed time t; a time exactly on a boundary belongs to the earlier period. */
 export function periodAt(t: number): number {
   if (t <= REGULATION_LEN) return Math.max(1, Math.ceil(t / REG_PERIOD_LEN));

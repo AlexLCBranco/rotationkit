@@ -9,7 +9,6 @@ import { hostHeaders } from './scripts/lib/hostHeaders.ts';
 import { withHead } from './scripts/lib/head.ts';
 import { allPages, pageFiles } from './scripts/lib/pages.ts';
 import { isPrivateSite } from './src/app/site.ts';
-import { liveResponse } from './scripts/lib/liveFeed.ts';
 
 // Committed data/ is served at /data in dev and copied to dist/data at build time (preview serves dist/).
 // Generated files (scripts/lib/generated.ts, e.g. <season>/players.json) are built from the game files: written to
@@ -74,23 +73,6 @@ function dataDir(isPrivate: boolean): Plugin {
   };
 }
 
-// RK-68: /api/live on this computer. Vercel runs api/live.ts; here the same code answers, and asks the NBA only with
-// RK_LIVE=1. Without it every game is "about to start", so a test never depends on tonight's games.
-function liveApi(site: string): Plugin {
-  const serve = async (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse, next: () => void) => {
-    if (!/^\/api\/live(\?|$)/.test(req.url ?? '')) return next();
-    const quiet = isPrivateSite(site) && process.env.RK_LIVE !== '1';
-    const r = quiet ? Response.json({ state: 'soon' }) : await liveResponse(new Request(new URL(req.url!, 'http://localhost')), site);
-    res.writeHead(r.status, Object.fromEntries(r.headers));
-    res.end(await r.text());
-  };
-  return {
-    name: 'rotationkit-live',
-    configureServer: (s) => void s.middlewares.use((req, res, next) => void serve(req, res, next)),
-    configurePreviewServer: (s) => void s.middlewares.use((req, res, next) => void serve(req, res, next)),
-  };
-}
-
 // RK-9 / RK-16: index.html gets its title, description and link-preview tags at build time, from src/app/site.ts.
 const siteHead = (): Plugin => ({ name: 'rotationkit-head', transformIndexHtml: (html) => withHead(html, {}) });
 
@@ -99,7 +81,7 @@ export default defineConfig(({ mode }) => {
   return {
   // RK-40: the site setting as fixed text ("" when unset), so src/app/site.ts's IS_PRIVATE is decided at build time.
   define: { __VITE_SITE__: JSON.stringify(site), __ROTAKIT__: 'false' },
-  plugins: [react(), dataDir(isPrivateSite(site)), liveApi(site), siteHead()],
+  plugins: [react(), dataDir(isPrivateSite(site)), siteHead()],
   // who may read the files: the host's headers above only (Vite would add its own for localhost pages)
   preview: { cors: false },
   test: { include: ['tests/**/*.test.ts', 'src/**/*.test.ts'] },

@@ -550,3 +550,7 @@ Scripts route through `HTTPS_PROXY` automatically when it is set (cloud session)
 ## 2026-12-28 — RK-68: the NBA refuses Vercel's servers
 
 `/api/live` on production: cdn.nba.com answers HTTP 403 (function in iad1, two tries, 2026-12-29 01:52 and 01:54 UTC); the same addresses and headers from the owner's PC at 01:53 UTC: 200. A browser can't read the feed itself: `access-control-allow-origin` is https://www.nba.com only. No way around the refusal was tried; the owner decides (FEATURE_BACKLOG.md, RK-68).
+
+## 2026-12-31 — RK-68: the live game is taken out
+
+The owner's answer (2026-12-30): test if the browser can read the NBA's files itself; if not, remove the live game. Tested in a real Chromium on https://rotationkit.vercel.app (box score and play-by-play of 0022600470, with and without a referrer): all four blocked by CORS, no `access-control-allow-origin` for this site. The code (v0.45.0, commits 81a0f9e and 9457b6f) was removed with `git revert`; that is where it is if the NBA ever opens its feed.

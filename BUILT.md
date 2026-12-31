@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-31
+- RK-68 — Tonight's game while it is played: taken out again (v0.48.0)
+  The NBA lets neither our server nor your browser read a game while it is played, so the "LIVE" marks and the live page are gone from your own copy; a game shows up after it ends, usually within an hour.
+
 ## 2026-12-29
 - RK-70 — The Heat map is removed (v0.47.0)
   A team's Averages page has two views, "Typical stints" and "Game by game"; the Heat map is gone.

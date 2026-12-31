@@ -5,7 +5,6 @@ import { loadIndex, loadSchedule } from '../app/data.ts';
 import { useAsync } from '../app/hooks.ts';
 import { longDate } from '../app/labels.ts';
 import { missingGames } from '../app/notLoaded.ts';
-import { isOn } from '../app/live.ts';
 import { NOT_LOADED } from '../domain/notLoaded.ts';
 import type { Nav } from '../app/route.ts';
 import { teamName } from '../app/teams.ts';
@@ -23,7 +22,6 @@ async function resolve(id: string, seasons: string[]): Promise<Resolution> {
   const index = await loadIndex(season);
   if (index.some((e) => e.id === id)) return { found: true, season };
   const entry = (await loadSchedule(season).catch(() => [])).find((e) => e.id === id);
-  if (isOn(entry, new Set())) return { found: true, season }; // RK-68: its page shows it as it is played
   return entry ? { found: false, entry } : { found: false };
 }
 

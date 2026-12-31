@@ -4,7 +4,7 @@
 
 import { cursorInfo, foulsAt, onCourtAt, scoreAt, troubleLevel } from './gameChart.ts';
 import { Q4_START } from './q4.ts';
-import { periodAt, periodStart, playedTo, REG_PERIODS } from './time.ts';
+import { gameLength, periodAt, periodStart, REG_PERIODS } from './time.ts';
 import type { Game, PlayerGame } from './types.ts';
 
 export interface StorySentence {
@@ -41,7 +41,7 @@ export function q4Story(g: Game, names: Map<number, string>): StorySentence[] {
   const name = (id: number) => names.get(id) ?? g.players.find((p) => p.id === id)?.name ?? String(id);
   const byId = new Map(g.players.map((p) => [p.id, p]));
   const teams = [g.away.tri, g.home.tri];
-  const end = playedTo(g);
+  const end = gameLength(g.periods);
   const out: StorySentence[] = [];
   const lineupText = (team: string, t: number) => list(cursorInfo(g, t).teams.find((x) => x.team === team)!.players.map((x) => name(x.p.id)));
 
@@ -123,7 +123,6 @@ export function q4Story(g: Game, names: Map<number, string>): StorySentence[] {
 
   // Closers.
   const [h, a] = scoreAt(g, end);
-  if (g.soFar !== undefined) return out; // RK-68: still being played
   const winner = h > a ? `${g.home.tri} won ${h}–${a}` : `${g.away.tri} won ${a}–${h}`;
   out.push({
     t: end,

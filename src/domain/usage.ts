@@ -4,7 +4,7 @@
 // `turnovers`, per player and per team) and sit on game files that have `Game.usg`. Team MIN = the game's length
 // (48:00 + 5:00 per OT) × 5. Box-score counts are whole-game: no per-quarter or garbage-time split exists.
 
-import { gameLength, playedTo } from './time.ts';
+import { gameLength } from './time.ts';
 import type { Game, PlayerGame, TeamInfo } from './types.ts';
 
 /** The three box-score counts. */
@@ -42,12 +42,12 @@ export interface UsagePart {
   teamPlaysOnCourt: number;
 }
 
-export function usagePart(g: Pick<Game, 'usg' | 'periods' | 'soFar' | 'home' | 'away'>, p: Pick<PlayerGame, 'team' | 'played' | 'min' | 'fga' | 'fta' | 'tov'>): UsagePart | null {
+export function usagePart(g: Pick<Game, 'usg' | 'periods' | 'home' | 'away'>, p: Pick<PlayerGame, 'team' | 'played' | 'min' | 'fga' | 'fta' | 'tov'>): UsagePart | null {
   if (!g.usg || !p.played || !(p.min > 0)) return null;
   const team: TeamInfo = p.team === g.home.tri ? g.home : g.away;
   const tp = playsOf(team);
   if (!(tp > 0)) return null;
-  return { plays: playsOf(p), teamPlaysOnCourt: (tp * p.min) / playedTo(g) };
+  return { plays: playsOf(p), teamPlaysOnCourt: (tp * p.min) / gameSeconds(g.periods) };
 }
 
 /** USG% over one or more games (each game weighted by his minutes in it); null with no data. */
