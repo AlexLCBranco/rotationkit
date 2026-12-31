@@ -17,7 +17,8 @@ A batch from the owner (2026-12-31, Claude chat, 24 numbered notes with pictures
 **Batch:** A
 **Why (owner, 2026-12-31, notes 21 and 22, "we gotta fix the view of all our websites on smaller screens and split screens man its fucking terrible", "focus on calendarkit for those"):** CalendarKit goes first (CK-201) and writes the rules down; this item is the same pass here.
 **What:**
-1. Blocked until CalendarKit's CK-201 is built: read its `docs/NARROW.md` on that repo's `main` and follow the same rules and widths (1280, 960, 720 px).
+1. Blocked until CalendarKit's CK-201 is built: read its `docs/NARROW.md` on that repo's `main` and follow the same rules and sizes for the private site.
+   Owner's standing rule (2026-12-31): "a public version of any of his sites must work on every screen size, because it is public; a private site only has to fit the screens he uses". So the public side of Hoop Rotations (see `SITES.md`) is walked from 360 px to 2560 px wide, the sizes of CalendarKit's CK-202; the private side at CK-201's sizes.
 2. Every page: no sideways scroll of the page (the rotation chart may scroll inside its own box), no text over other text, every control reachable.
 3. A Playwright walk at those widths fails on sideways overflow or overlapping boxes, in the full check.
 4. The report lists what each page drops at each width.
