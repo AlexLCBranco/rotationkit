@@ -4,6 +4,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { settle, trackErrors } from './helpers.ts';
+import { nothingMissing } from './notLoadedData.ts';
 
 const URL = '/player/WAS/1629027?s=2026-27'; // Trae Young, the owner's picture
 /** The old page at 1900 px (public build, same player): bars 22 px tall; side column 420 px + 24 px gap. */
@@ -41,6 +42,7 @@ test('1900 x 870: the bars take the whole width, twice as tall, 14 px, nothing c
   const errors = trackErrors(page);
   mkdirSync('screenshots', { recursive: true });
   await page.setViewportSize({ width: 1900, height: 870 });
+  await nothingMissing(page); // (else a game of last night adds "1 played game not in these numbers yet" to the line)
   await page.goto(URL);
   await settle(page);
   const rows = page.getByTestId('game-row');

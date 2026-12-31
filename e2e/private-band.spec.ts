@@ -23,7 +23,8 @@ const open = async (page: Page, width: number, height: number, more = '') => {
 test('1920 x 950: the first row starts by 300 px, each box is over its quarter, band and bar stay', async ({ page }) => {
   const errors = trackErrors(page);
   await open(page, 1920, 950); // a 1080 screen with the browser's own bars, favourites on
-  expect((await page.getByTestId('game-row').first().locator('.track').boundingBox())!.y).toBeLessThanOrEqual(300);
+  // (the row's cell, not the bar in it: a short bar's time stands over it and moves the bar down 11 px)
+  expect((await page.getByTestId('game-row').first().locator('.strip').boundingBox())!.y).toBeLessThanOrEqual(300);
 
   const track = (await page.getByTestId('game-row').first().locator('.track').boundingBox())!;
   const total = 2880 + 300; // his season has an overtime game: every row is that wide
