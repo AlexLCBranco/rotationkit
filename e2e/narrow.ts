@@ -35,11 +35,13 @@ export const SHARED: NarrowPage[] = [
 export const WITH_SCROLL_BAR = { ignoreDefaultArgs: ['--hide-scrollbars'] };
 
 export async function walk(page: Page, [name, address, ready, press]: NarrowPage, sizes: Size[]) {
-  await page.addInitScript(() => {
+  await page.addInitScript((letters) => {
     const css = document.createElement('style');
     css.textContent = '@media (max-width: 599px) { ::-webkit-scrollbar { display: none; } }';
+    // RK_LETTERS=0.04em: letters as wide as on GitHub's machine (its font is wider than Windows' own)
+    css.textContent += letters ? `#root, #root * { letter-spacing: ${letters} !important; }` : '';
     document.addEventListener('DOMContentLoaded', () => document.head.append(css));
-  });
+  }, process.env.RK_LETTERS ?? '');
   await page.setViewportSize({ width: sizes[0]![0], height: sizes[0]![1] });
   await page.goto(address);
   await expect(page.locator(ready).first(), name).toBeVisible();

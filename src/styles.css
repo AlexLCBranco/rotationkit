@@ -1239,7 +1239,7 @@ h1.home-search-label { margin: 0; font-weight: 400; }
 @media (max-width: 767px) {
   .rr-table td.num, .rr-table th.num { min-width: 0; padding-left: 6px; padding-right: 6px; }
   .rr-table .ld-player { align-items: flex-start; gap: 6px; }
-  .rr-table .ld-name { white-space: normal; overflow-wrap: anywhere; }
+  .rr-table .ld-name { white-space: normal; overflow-wrap: break-word; }
 }
 
 /* RK-36: copy-as-picture buttons (CopyButton.tsx): the same small icon, top right of what it copies; never in a picture */
@@ -1659,11 +1659,19 @@ a.qp-line[aria-current] { background: rgba(78, 161, 255, 0.25); }
   .big-bars .pv-tags { grid-row: 3; }
 }
 @media (min-width: 600px) and (max-width: 899px) {
+  .tbl th, .tbl td { padding-left: 4px; padding-right: 4px; }
   .first-change.qp-table { width: 100%; }
   .first-change .qp-cell { min-width: 0; }
   .first-change .qp-n { white-space: normal; }
 }
 /* a small monitor: the table under a game's chart fits beside the games list */
-@media (min-width: 1200px) and (max-width: 1499px) { .quarter-table th, .quarter-table td { padding-left: 5px; padding-right: 5px; } }
+@media (min-width: 1200px) and (max-width: 1499px) { .quarter-table th, .quarter-table td, .game-log th, .game-log td { padding-left: 5px; padding-right: 5px; } }
 /* the smallest phones: "@" between the two teams already says who is at home */
-@media (max-width: 379px) { .dv-team-head .ha-tag { display: none; } }
+@media (max-width: 379px) {
+  .dv-team-head .ha-tag { display: none; }
+  .dv-side { padding: 4px 2px; }
+  .dv-side .fq-player { gap: 4px; font-size: 12px; }
+  .dv-side .fq-player .headshot { width: 18px; height: 18px; }
+}
+/* a phone's bars are too short for "OT" and "2OT" side by side: the first overtime is named, the next ones follow it */
+@media (max-width: 767px) { .axis-labels span:nth-child(n + 6) { display: none; } }

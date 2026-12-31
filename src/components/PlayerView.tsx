@@ -5,7 +5,7 @@ import { rememberPlayer } from '../app/recent.ts';
 import { teamsOf } from '../domain/players.ts';
 import { TeamLink } from './Links.tsx';
 import { useAsync, useElementWidth } from '../app/hooks.ts';
-import { useHalf, usePhone } from '../app/phone.ts';
+import { useHalf, usePhone, useSlim } from '../app/phone.ts';
 import { playerSideWidth } from '../domain/sideColumn.ts';
 import { NextGameBox, PlayerGameTable } from './SideColumn.tsx';
 import { formatMin, shortDate, USG_TITLE } from '../app/labels.ts';
@@ -276,6 +276,7 @@ function GameLog({ sel, player, team, opp, onOpen }: { sel: Selection; player: n
     });
   // RK-71: half of a screen: no "Starter", no fouls per quarter (the total stays), home / away in front of the opponent
   const half = useHalf();
+  const slim = useSlim(); // half of a small screen: nor the kind of game (his rows above say it)
   const ot = rows.some((r) => r.g.periods > 4);
   const qi = ot ? [0, 1, 2, 3, 4] : [0, 1, 2, 3];
   const qn = ['Q1', 'Q2', 'Q3', 'Q4', 'OT'];
@@ -290,7 +291,7 @@ function GameLog({ sel, player, team, opp, onOpen }: { sel: Selection; player: n
             <th>Date</th>
             <th>Opp</th>
             {!half && <th>H/A</th>}
-            <th>Game</th>
+            {!slim && <th>Game</th>}
             {!half && <th>Starter</th>}
             <th className="num">MIN</th>
             <th className="num" title={USG_TITLE}>
@@ -311,7 +312,7 @@ function GameLog({ sel, player, team, opp, onOpen }: { sel: Selection; player: n
         </thead>
         <tbody>
           <tr className="avg" data-testid="game-log-avg">
-            <td colSpan={half ? 3 : 4}>Average · {n} game{n === 1 ? '' : 's'}</td>
+            <td colSpan={slim ? 2 : half ? 3 : 4}>Average · {n} game{n === 1 ? '' : 's'}</td>
             {!half && <td className="num">{Math.round(avg((r) => (r.p.starter ? 1 : 0)) * n)}/{n}</td>}
             <td className="num">{formatMin(avg((r) => r.min))}</td>
             <td className="num" data-testid="game-log-usg">
@@ -336,9 +337,11 @@ function GameLog({ sel, player, team, opp, onOpen }: { sel: Selection; player: n
                 <td>{shortDate(r.g.date)}</td>
                 <td>{half && (home ? 'vs ' : '@ ')}{opp(home ? r.g.away.tri : r.g.home.tri)}</td>
                 {!half && <td>{home ? 'H' : 'A'}</td>}
-                <td>
-                  <GameBadge g={r.g} compact />
-                </td>
+                {!slim && (
+                  <td>
+                    <GameBadge g={r.g} compact />
+                  </td>
+                )}
                 {!half && <td>{r.p.starter ? 'Yes' : 'No'}</td>}
                 <td className="num strong">{formatMin(r.min)}</td>
                 <td className="num" data-testid="game-log-usg">

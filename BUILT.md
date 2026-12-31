@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2026-12-31
+- Narrow windows: also with wider letters (v0.49.1)
+  On a computer or phone whose own letters are wider, the tables on a player's page and the names on Home fit too.
 - RK-71 — Narrow windows and split screen (v0.49.0)
   Every page fits half a screen and your smaller monitor: the games list folds behind "☰ Games", the bars get the width, and no page or table goes sideways from half a small screen up; the public site fits every width from a small phone to a very wide monitor.
 - RK-68 — Tonight's game while it is played: taken out again (v0.48.0)

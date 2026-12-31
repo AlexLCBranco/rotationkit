@@ -34,17 +34,18 @@ side by side goes one under the other. **Never:** a name, the minutes, the score
 | Home | nothing | nothing | the day's Q4 leaders go under the games |
 | A game | the list's tag columns from the right (rest days, TV / Cup, busy stretch; the back-to-back stays) | the list folds behind "☰ Games" and opens over the game | also "Starter" and the running count of fouls in the table |
 | Its 4th quarter | "Every change" goes under the chart | also the list | the same |
-| A player | nothing | the left column goes over his games, the roster behind a button; a game's marks under its date; in the game log "Starter" and the fouls of each quarter | also the minutes per half as columns (a line under the row) |
+| A player | nothing | the left column goes over his games, the roster behind a button; a game's marks under its date; in the game log "Starter" and the fouls of each quarter | also the kind of game in the log, and the minutes per half as columns (a line under the row) |
 | A comparison | nothing | the left column goes over it | the filters fold |
 | A team | nothing | "First change" is a table of its own; the close games beside Closers | also the fouls of each quarter |
 | Leaders, Full Q4, rest and return | nothing | one column, not two; public: the dots over the table | the same |
 | How to read this | nothing | nothing | nothing |
 
 On a phone (public site): the 4th quarter drops its two foul columns (the marks on the bars stay); under 380 px Home's cards
-drop HOME / AWAY (the "@" says it).
+drop HOME / AWAY (the "@" says it). Over a player's bars only the first overtime has its name.
 
 ## The check
 
 `e2e/narrow.spec.ts` (public) and `e2e/private-narrow.spec.ts` open every page, make the window every size above and list what
-does not fit (`e2e/fit.ts`); also the open panels, and that names, minutes, scores and readable bars stay. A new page goes on the
+does not fit (`e2e/fit.ts`); also the open panels, and that names, minutes, scores and readable bars stay. `RK_LETTERS=0.04em` runs them with
+letters as wide as on GitHub's machine, whose font is wider: a table that only just fits here does not fit there. A new page goes on the
 list in `e2e/narrow.ts`.
