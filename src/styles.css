@@ -1215,7 +1215,7 @@ h1.home-search-label { margin: 0; font-weight: 400; }
 .pn-name { font-weight: 600; white-space: nowrap; color: #4ea1ff; }
 @media (max-width: 767px) {
   .pn { gap: 5px; }
-  .pn-name { white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }
+  .pn-name { white-space: normal; overflow-wrap: break-word; line-height: 1.15; } /* (RK-71: "anywhere" let a table squeeze a name to one letter a line) */
 }
 /* RK-29: Home's date box, "Sat · Dec 12, 2026"; the browser's date field sits under it (opens the calendar) */
 .db-day { position: relative; display: inline-flex; }
@@ -1614,3 +1614,56 @@ a.qp-line[aria-current] { background: rgba(78, 161, 255, 0.25); }
   .cmp-diff { flex-direction: column; gap: 4px; }
   .cmp-search .home-search-input { height: 44px; font-size: 16px; }
 }
+
+/* RK-71 (docs/NARROW.md): windows between a phone and a big one. half = up to 1199 px, slim = up to 899 px. */
+.q4-wrap.stacked { grid-template-columns: minmax(0, 1fr); }
+.q4-box.small .q4-left { width: 146px; gap: 4px; padding-right: 6px; font-size: 12px; }
+.q4-box.small .q4-left .q4-pf { display: none; }
+.q4-box.small .q4-num { width: 38px; }
+.q4-margin-row .margin-label { padding-right: 34px; } /* the copy button stands there on a narrow chart */
+@media (min-width: 600px) and (max-width: 1199px) {
+  .gv-layout.over { display: block; }
+  .gv-layout.over .gl:not(.gl-phone) { position: relative; top: 0; height: 60vh; margin-bottom: 12px; }
+  .ld-layout { grid-template-columns: minmax(0, 1fr); }
+  .ld-scatter { position: static; }
+  .first-change { margin-top: 14px; }
+  .tbl th, .tbl td { padding-left: 5px; padding-right: 5px; }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .dv-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 768px) and (max-width: 1199px) { .axis-clock span:nth-child(2n) { display: none; } }
+/* the player page in half of a big screen: the player and the roster's button over his games, so the bars get the whole width; a
+   row's marks and badges stand under its date */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .pl-layout, .pc-layout { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .pl-roster { position: static; max-height: none; }
+  .pl-roster-list { columns: 4; column-gap: 12px; }
+  .pl-roster-list li { break-inside: avoid; }
+  .pc-side { position: static; display: block; max-height: none; overflow: visible; padding-top: 6px; }
+  .pc-player { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
+  .pc-side .pl-head { flex-direction: row; align-items: center; }
+  .pc-side .pl-head > .headshot { width: 50px; height: 50px; }
+  .pc-player > .tools { position: static; margin: 0; }
+  .pc-side .rk-prow-label { flex-basis: auto; }
+  .pc-side .pc-lines { flex: 1 1 100%; margin: 0; }
+  .pc-side .pl-roster { margin-top: 6px; min-height: 0; }
+  .player-grid:not(.big-bars) .pv-when { display: block; white-space: nowrap; }
+  .player-grid:not(.big-bars) .pv-tags { display: flex; flex-wrap: wrap; gap: 3px; }
+  .player-grid:not(.big-bars) .pv-tags .badges { margin-left: 0; }
+  .player-grid.big-bars, .player-grid.big-bars.zoomed { grid-template-columns: max-content 0 0 minmax(0, 1fr) minmax(42px, min-content) 38px 38px repeat(3, 28px); }
+  .big-bars .row .pv-when, .big-bars .pv-marks, .big-bars .pv-tags { grid-column: 1; }
+  .big-bars .row .pv-when { grid-row: 1; }
+  .big-bars .pv-marks { grid-row: 2; min-height: 0; }
+  .big-bars .pv-marks:empty { display: none; }
+  .big-bars .pv-tags { grid-row: 3; }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .first-change.qp-table { width: 100%; }
+  .first-change .qp-cell { min-width: 0; }
+  .first-change .qp-n { white-space: normal; }
+}
+/* a small monitor: the table under a game's chart fits beside the games list */
+@media (min-width: 1200px) and (max-width: 1499px) { .quarter-table th, .quarter-table td { padding-left: 5px; padding-right: 5px; } }
+/* the smallest phones: "@" between the two teams already says who is at home */
+@media (max-width: 379px) { .dv-team-head .ha-tag { display: none; } }

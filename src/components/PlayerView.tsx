@@ -5,7 +5,7 @@ import { rememberPlayer } from '../app/recent.ts';
 import { teamsOf } from '../domain/players.ts';
 import { TeamLink } from './Links.tsx';
 import { useAsync, useElementWidth } from '../app/hooks.ts';
-import { usePhone } from '../app/phone.ts';
+import { useHalf, usePhone } from '../app/phone.ts';
 import { playerSideWidth } from '../domain/sideColumn.ts';
 import { NextGameBox, PlayerGameTable } from './SideColumn.tsx';
 import { formatMin, shortDate, USG_TITLE } from '../app/labels.ts';
@@ -274,6 +274,8 @@ function GameLog({ sel, player, team, opp, onOpen }: { sel: Selection; player: n
       const fold = (f: (r: (typeof q)[number]) => number) => [0, 1, 2, 3].map((i) => f(q[i]!)).concat([q.slice(4).reduce((x, r) => x + f(r), 0)]);
       return [{ g, p, min: p.stints.reduce((x, [s, e]) => x + e - s, 0), minQ: fold((r) => r.min), pfQ: fold((r) => r.pf), usage: usagePart(g, p) }];
     });
+  // RK-71: half of a screen: no "Starter", no fouls per quarter (the total stays), home / away in front of the opponent
+  const half = useHalf();
   const ot = rows.some((r) => r.g.periods > 4);
   const qi = ot ? [0, 1, 2, 3, 4] : [0, 1, 2, 3];
   const qn = ['Q1', 'Q2', 'Q3', 'Q4', 'OT'];
@@ -287,19 +289,19 @@ function GameLog({ sel, player, team, opp, onOpen }: { sel: Selection; player: n
           <tr>
             <th>Date</th>
             <th>Opp</th>
-            <th>H/A</th>
+            {!half && <th>H/A</th>}
             <th>Game</th>
-            <th>Starter</th>
+            {!half && <th>Starter</th>}
             <th className="num">MIN</th>
             <th className="num" title={USG_TITLE}>
               USG% <HelpLink section="usg" />
             </th>
             {qi.map((i) => (
               <th key={`m${i}`} className={`num${i === 0 ? ' qgroup-start' : ''}`}>
-                {qn[i]} MIN
+                {qn[i]}{half ? '' : ' MIN'}
               </th>
             ))}
-            {qi.map((i) => (
+            {!half && qi.map((i) => (
               <th key={`f${i}`} className={`num${i === 0 ? ' qgroup-start' : ''}`}>
                 {qn[i]} PF
               </th>
@@ -309,8 +311,8 @@ function GameLog({ sel, player, team, opp, onOpen }: { sel: Selection; player: n
         </thead>
         <tbody>
           <tr className="avg" data-testid="game-log-avg">
-            <td colSpan={4}>Average · {n} game{n === 1 ? '' : 's'}</td>
-            <td className="num">{Math.round(avg((r) => (r.p.starter ? 1 : 0)) * n)}/{n}</td>
+            <td colSpan={half ? 3 : 4}>Average · {n} game{n === 1 ? '' : 's'}</td>
+            {!half && <td className="num">{Math.round(avg((r) => (r.p.starter ? 1 : 0)) * n)}/{n}</td>}
             <td className="num">{formatMin(avg((r) => r.min))}</td>
             <td className="num" data-testid="game-log-usg">
               {formatUsg(usageRate(rows.map((r) => r.usage)))}
@@ -320,7 +322,7 @@ function GameLog({ sel, player, team, opp, onOpen }: { sel: Selection; player: n
                 {formatMin(avg((r) => r.minQ[i]!))}
               </td>
             ))}
-            {qi.map((i) => (
+            {!half && qi.map((i) => (
               <td key={`f${i}`} className={`num${i === 0 ? ' qgroup-start' : ''}`}>
                 {avg((r) => r.pfQ[i]!).toFixed(1)}
               </td>
@@ -332,12 +334,12 @@ function GameLog({ sel, player, team, opp, onOpen }: { sel: Selection; player: n
             return (
               <tr key={r.g.id} className="clickable" data-click={HINTS ? OPEN_CHART : undefined} onClick={() => onOpen(r.g.id)} data-testid="game-log-row">
                 <td>{shortDate(r.g.date)}</td>
-                <td>{opp(home ? r.g.away.tri : r.g.home.tri)}</td>
-                <td>{home ? 'H' : 'A'}</td>
+                <td>{half && (home ? 'vs ' : '@ ')}{opp(home ? r.g.away.tri : r.g.home.tri)}</td>
+                {!half && <td>{home ? 'H' : 'A'}</td>}
                 <td>
                   <GameBadge g={r.g} compact />
                 </td>
-                <td>{r.p.starter ? 'Yes' : 'No'}</td>
+                {!half && <td>{r.p.starter ? 'Yes' : 'No'}</td>}
                 <td className="num strong">{formatMin(r.min)}</td>
                 <td className="num" data-testid="game-log-usg">
                   {formatUsg(usageRate([r.usage]))}
@@ -347,7 +349,7 @@ function GameLog({ sel, player, team, opp, onOpen }: { sel: Selection; player: n
                     {r.minQ[i]! > 0 ? formatMin(r.minQ[i]!) : '—'}
                   </td>
                 ))}
-                {qi.map((i) => (
+                {!half && qi.map((i) => (
                   <td key={`f${i}`} className={`num${i === 0 ? ' qgroup-start' : ''}`}>
                     {r.pfQ[i] || ''}
                   </td>

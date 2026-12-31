@@ -14,6 +14,7 @@ import { PlayerLink, TeamLink } from './Links.tsx';
 import { PlayerName } from './PlayerName.tsx';
 import { seasonOf } from '../domain/season.ts';
 import { HelpLink } from './HelpLink.tsx';
+import { useSlim } from '../app/phone.ts';
 
 export function useGameNames(g: Game) {
   return useMemo(() => {
@@ -127,6 +128,7 @@ export function LineupList({ g, team, segs, names, onPick }: { g: Game; team: st
 type SortKey = string;
 
 export function QuarterTable({ g, team }: { g: Game; team: string }) {
+  const slim = useSlim(); // RK-71: half of a small screen: no "Starter", no running count of fouls
   const names = useGameNames(g); // RK-29: the chart's way of writing a player (full on a computer, last name on a phone)
   const rows = useMemo(
     () =>
@@ -163,9 +165,9 @@ export function QuarterTable({ g, team }: { g: Game; team: string }) {
       <table className="tbl quarter-table" data-testid="quarter-table" data-team={team}>
         <thead>
           <tr>
-            <th colSpan={4} />
+            <th colSpan={slim ? 3 : 4} />
             {periods.map((q) => (
-              <th key={q} colSpan={3} className="qgroup">
+              <th key={q} colSpan={slim ? 2 : 3} className="qgroup">
                 {periodName(q)}
               </th>
             ))}
@@ -173,7 +175,7 @@ export function QuarterTable({ g, team }: { g: Game; team: string }) {
           </tr>
           <tr>
             {th('name', 'Player', '')}
-            {th('starter', 'Starter')}
+            {!slim && th('starter', 'Starter')}
             {th('min', 'MIN')}
             {th('usg', 'USG%', 'num', USG_TITLE)}
             {periods.flatMap((q) => [
@@ -183,7 +185,7 @@ export function QuarterTable({ g, team }: { g: Game; team: string }) {
               <th key={`f${q}`} className="num sortable" aria-sort={sort.key === `qpf:${q}` ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
                 <button onClick={() => setSort({ key: `qpf:${q}`, dir: sort.key === `qpf:${q}` ? ((-sort.dir) as 1 | -1) : -1 })} data-click={HINTS ? sortWords(`qpf:${q}`, `sort by fouls in ${periodName(q)}`) : undefined}>PF</button>
               </th>,
-              <th key={`c${q}`} className="num sortable" title="Cumulative fouls" aria-sort={sort.key === `qcum:${q}` ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
+              !slim && <th key={`c${q}`} className="num sortable" title="Cumulative fouls" aria-sort={sort.key === `qcum:${q}` ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
                 <button onClick={() => setSort({ key: `qcum:${q}`, dir: sort.key === `qcum:${q}` ? ((-sort.dir) as 1 | -1) : -1 })} data-click={HINTS ? sortWords(`qcum:${q}`, `sort by fouls up to the end of ${periodName(q)}`) : undefined}>Σ</button>
               </th>,
             ])}
@@ -196,7 +198,7 @@ export function QuarterTable({ g, team }: { g: Game; team: string }) {
               <td className="name-cell">
                 <PlayerName id={r.p.id} name={r.p.name} short={names.get(r.p.id) ?? r.p.name} team={team} season={seasonOf(g.id)} />
               </td>
-              <td className="num">{r.p.starter ? '✓' : ''}</td>
+              {!slim && <td className="num">{r.p.starter ? '✓' : ''}</td>}
               <td className="num strong">{formatMin(r.min)}</td>
               <td className="num" data-testid="q-usg">
                 {formatUsg(r.usg)}
@@ -208,7 +210,7 @@ export function QuarterTable({ g, team }: { g: Game; team: string }) {
                 <td key={`f${q.period}`} className="num" data-testid="q-pf">
                   {q.pf || ''}
                 </td>,
-                <td key={`c${q.period}`} className="num muted">
+                !slim && <td key={`c${q.period}`} className="num muted">
                   {q.cum}
                 </td>,
               ])}

@@ -35,7 +35,7 @@ import { GameSquares, MissedBadge, SquaresLegend } from './GameSquares.tsx';
 import { gameMarks, missedTag, type GameMark, type MissedTag } from '../domain/missedGames.ts';
 import { seasonOf } from '../domain/season.ts';
 import { inSet } from '../domain/gameSet.ts';
-import { usePhone, useWide } from '../app/phone.ts';
+import { useHalf, usePhone, useSlim, useWide } from '../app/phone.ts';
 import { sideColumnWidth } from '../domain/sideColumn.ts';
 import { missingGames } from '../app/notLoaded.ts';
 import { missingFrom } from '../domain/notLoaded.ts';
@@ -347,6 +347,10 @@ function AveragesTable({ qa, sel, names }: { qa: QuarterAverages[]; sel: Selecti
   // RK-55: the private site says what he does in each quarter, the public one RK-31's two clocks
   const sit = useMemo(() => (IS_PRIVATE ? null : sitOf(sel, qa)), [qa, sel]);
   const mine = usePatternNames();
+  // RK-71: half of a screen: "First change" is a table of its own under the numbers
+  const apart = useHalf();
+  // (half of a small screen: and no fouls per quarter, the total stays)
+  const slim = useSlim();
   const boxes = useMemo(() => (IS_PRIVATE ? boxesOf(sel, qa, mine) : null), [qa, sel, mine]);
   const th = (key: typeof sort, label: string, title?: string) => (
     <th className={`num sortable${sort === key ? ' sorted' : ''}`} aria-sort={sort === key ? 'descending' : 'none'} title={title}>
@@ -354,6 +358,14 @@ function AveragesTable({ qa, sel, names }: { qa: QuarterAverages[]; sel: Selecti
       {key === 'usg' && <HelpLink section="usg" />}
     </th>
   );
+  const firstChange = boxes ? <>First change <TipQ text={boxesHelp(rows.flatMap((p) => boxes.get(p.id) ?? []), sel.filters.blowout, ['A box shows what he does most often. Point at it (or tap it) for the rest.'])} testId="sit-key" /></> : 'First change (usual clock)';
+  const firstChangeTitle = boxes ? 'What he does most often in each quarter, and in how many games. Hover or tap a box for the rest.' : 'The usual game clock of his first change in each quarter. Hover or tap a box for the full sentence.';
+  const nameCell = (p: QuarterAverages) => (
+    <td className="name-cell">
+      <PlayerName id={p.id} name={p.name} short={names.get(p.id) ?? p.name} team={sel.team} season={sel.season} />
+    </td>
+  );
+  const changes = (p: QuarterAverages) => (boxes ? <PatternTds boxes={boxes.get(p.id)!} /> : <SitTds cells={sit!.get(p.id)!} />);
   return (
     <details className={`avg-table${boxes ? ' qp-wide' : ''}`} open>
       <summary>
@@ -366,10 +378,12 @@ function AveragesTable({ qa, sel, names }: { qa: QuarterAverages[]; sel: Selecti
             <tr>
               <th colSpan={4} />
               <th colSpan={qs.length} className="qgroup qgroup-start">MIN per quarter</th>
-              <th colSpan={qs.length + 1} className="qgroup qgroup-start">PF per quarter</th>
-              <th colSpan={4} className="qgroup qgroup-start" title={boxes ? 'What he does most often in each quarter, and in how many games. Hover or tap a box for the rest.' : 'The usual game clock of his first change in each quarter. Hover or tap a box for the full sentence.'}>
-                {boxes ? <>First change <TipQ text={boxesHelp(rows.flatMap((p) => boxes.get(p.id) ?? []), sel.filters.blowout, ['A box shows what he does most often. Point at it (or tap it) for the rest.'])} testId="sit-key" /></> : 'First change (usual clock)'}
-              </th>
+              {slim ? <th /> : <th colSpan={qs.length + 1} className="qgroup qgroup-start">PF per quarter</th>}
+              {!apart && (
+                <th colSpan={4} className="qgroup qgroup-start" title={firstChangeTitle}>
+                  {firstChange}
+                </th>
+              )}
             </tr>
             <tr>
               <th className="name-col">Player</th>
@@ -381,21 +395,19 @@ function AveragesTable({ qa, sel, names }: { qa: QuarterAverages[]; sel: Selecti
                   {q}
                 </th>
               ))}
-              {qs.map((q, i) => (
+              {!slim && qs.map((q, i) => (
                 <th key={`f${q}`} className={`num${i === 0 ? ' qgroup-start' : ''}`}>
                   {q}
                 </th>
               ))}
               {th('pf', 'PF')}
-              <SitHeads />
+              {!apart && <SitHeads />}
             </tr>
           </thead>
           <tbody>
             {rows.map((p) => (
               <tr key={p.id} data-testid="avg-row" data-player={p.id}>
-                <td className="name-cell">
-                  <PlayerName id={p.id} name={p.name} short={names.get(p.id) ?? p.name} team={sel.team} season={sel.season} />
-                </td>
+                {nameCell(p)}
                 <td className="num">{p.gamesPlayed}</td>
                 <td className="num strong">{formatMin(p.min)}</td>
                 <td className="num" data-testid="avg-usg">
@@ -406,18 +418,36 @@ function AveragesTable({ qa, sel, names }: { qa: QuarterAverages[]; sel: Selecti
                     {formatMin(p.minQ[i]!)}
                   </td>
                 ))}
-                {qs.map((_, i) => (
+                {!slim && qs.map((_, i) => (
                   <td key={`f${i}`} className={`num${i === 0 ? ' qgroup-start' : ''}`}>
                     {f1(p.pfQ[i]!)}
                   </td>
                 ))}
                 <td className="num strong">{f1(p.pf)}</td>
-                {boxes ? <PatternTds boxes={boxes.get(p.id)!} /> : <SitTds cells={sit!.get(p.id)!} />}
+                {!apart && changes(p)}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      {apart && (
+        <table className={`tbl first-change${boxes ? ' qp-table' : ''}`} data-testid="first-change-table">
+          <thead>
+            <tr>
+              <th title={firstChangeTitle}>{firstChange}</th>
+              <SitHeads />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((p) => (
+              <tr key={p.id} data-player={p.id}>
+                {nameCell(p)}
+                {changes(p)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       {sit && <SitKey cells={rows.flatMap((p) => sit.get(p.id) ?? [])} />}
     </details>
   );

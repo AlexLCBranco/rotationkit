@@ -19,6 +19,7 @@ import { navigate } from '../app/route.ts';
 import { shortDate } from '../app/labels.ts';
 import { gameKind, KIND_TAG } from '../domain/gameSet.ts';
 import { newestFirst } from '../app/listOrder.ts';
+import { useWindowWidth } from '../app/phone.ts';
 import { NOT_LOADED } from '../domain/notLoaded.ts';
 
 export interface ListGame {
@@ -69,6 +70,11 @@ export interface UpcomingGame {
  * opponent | W/L need.
  */
 export const LIST_MAX_WIDTH = 600;
+/** RK-71: what the game beside the list keeps (its widest table fits in it); the list gives way first, tag
+ * column by tag column. Small enough that the back-to-back marks stay at 1280 px (docs/NARROW.md: they never go). */
+export const GAME_MIN_WIDTH = 780;
+/** The page's sides and the gap between the list and the game. */
+const AROUND = 48;
 /** Used until the columns are measured. */
 const FALLBACK = { min: 300, full: 500 };
 /** Cell padding (4 + 4) + 1 px for rounding. */
@@ -123,11 +129,13 @@ interface Props {
   matchupHref?: (opp: string) => string;
   /** Phone (RK-4): full width in the page, no drag-to-resize, no scroll box of its own; RK-25: tags on a second line. */
   phone?: boolean;
+  /** RK-71: the list stands over the game, not beside it (half of a screen): it need not leave room. */
+  over?: boolean;
 }
 
 const NONE: UpcomingGame[] = [];
 
-export function GameList({ games, upcoming = [], missing = NONE, selected, onSelect, season, onCollapse, matchupHref, phone = false }: Props) {
+export function GameList({ games, upcoming = [], missing = NONE, selected, onSelect, season, onCollapse, matchupHref, phone = false, over = false }: Props) {
   const [q, setQ] = useState('');
   const scroller = useRef<HTMLDivElement>(null);
   // Drag the right border to resize (narrower only); remembered; double-click or ↺ restores the default width.
@@ -155,7 +163,8 @@ export function GameList({ games, upcoming = [], missing = NONE, selected, onSel
   }, [games, upcoming]);
   const allCols: Col[] = [...MAIN_COLS, ...cols];
   const min = fit?.base ?? FALLBACK.min;
-  const max = Math.max(min, Math.min(LIST_MAX_WIDTH, fit?.full ?? FALLBACK.full));
+  const room = useWindowWidth() - AROUND - (over ? 0 : GAME_MIN_WIDTH);
+  const max = Math.max(min, Math.min(LIST_MAX_WIDTH, fit?.full ?? FALLBACK.full, room));
   const [chosen, setWidth] = useState(savedWidth);
   const width = clampWidth(chosen, min, max);
   // How many tag columns fit, from the left (phone: all, on their own line).
@@ -195,10 +204,11 @@ export function GameList({ games, upcoming = [], missing = NONE, selected, onSel
     const nextFit: Fit = { w: byCol, base, full: base + cols.reduce((a, c) => a + byCol[c], 0) };
     setFit((f) => (f && f.base === nextFit.base && f.full === nextFit.full && allCols.every((c) => f.w[c] === byCol[c]) ? f : nextFit));
   });
+  // As wide as it may be here = no choice of his own: a bigger window then gives it more (RK-71).
   const setSaved = (w: number) => {
     const c = clampWidth(w, min, max);
-    setWidth(c);
-    remember(WIDTH_KEY, String(c));
+    setWidth(c < max ? c : Infinity);
+    remember(WIDTH_KEY, c < max ? String(c) : '');
   };
   const startDrag = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;

@@ -22,6 +22,45 @@ export function usePhone(): boolean {
   return phone;
 }
 
+/**
+ * RK-71 (docs/NARROW.md): the steps between a phone and a big window. `half` = half of a big screen and smaller,
+ * `slim` = half of a small screen. A phone under 600 px has its own layout, so both end there. A widget on the
+ * whiteboard never asks the window (RK-48).
+ */
+export const HALF_MAX_PX = 1199;
+export const SLIM_MAX_PX = 899;
+const NARROW_MIN_PX = 600;
+
+/** The window's width without its scroll bar; follows resizes. */
+export function useWindowWidth(): number {
+  const get = () => (typeof document === 'undefined' ? 1920 : document.documentElement.clientWidth);
+  const [w, setW] = useState(get);
+  useEffect(() => {
+    const on = () => setW(get());
+    on();
+    addEventListener('resize', on);
+    return () => removeEventListener('resize', on);
+  }, []);
+  return w;
+}
+
+function useUpTo(max: number): boolean {
+  const query = `(min-width: ${NARROW_MIN_PX}px) and (max-width: ${max}px)`;
+  const get = () => !IN_KIT && typeof matchMedia === 'function' && matchMedia(query).matches;
+  const [on, setOn] = useState(get);
+  useEffect(() => {
+    const m = matchMedia(query);
+    const change = () => setOn(get());
+    change();
+    m.addEventListener('change', change);
+    return () => m.removeEventListener('change', change);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query]);
+  return on;
+}
+export const useHalf = () => useUpTo(HALF_MAX_PX);
+export const useSlim = () => useUpTo(SLIM_MAX_PX);
+
 /** RK-32: a computer window at least this wide gets the extra columns (Full Q4 in two columns, Closers' game list). */
 export const WIDE_MIN_PX = 1280;
 export const WIDE_QUERY = `(min-width: ${WIDE_MIN_PX}px)`;

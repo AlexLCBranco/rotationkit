@@ -28,6 +28,13 @@ import { setFooterSlot } from './Footer.tsx';
 
 /** Left columns: player | Q4 MIN | fouls entering Q4 | fouls in Q4/OT. */
 const LEFT = 292;
+/** RK-71: a chart narrower than this keeps only player | MIN (the foul marks on the bars say the rest). */
+const LEFT_SMALL = 146;
+const SMALL_BELOW = 560;
+/** RK-71: "Every change" stands beside the chart only when both have room; else under it. */
+const STORY_BESIDE = 1000;
+/** Its width and the gap before it (`.q4-wrap` in styles.css). */
+const STORY_PX = 330 + 14;
 const RIGHT_PAD = 6;
 const AXIS_PX = 26;
 const TEAM_HEAD_PX = 24;
@@ -65,10 +72,16 @@ interface Cursor {
 
 export function Q4View({ g, trouble, setTrouble, first = null }: { g: Game; trouble: boolean; setTrouble: (b: boolean) => void; first?: string | null }) {
   const [boxRef, box] = useBox<HTMLDivElement>();
+  const [wrapRef, wrap] = useBox<HTMLDivElement>();
+  const stacked = wrap.w > 0 && wrap.w < STORY_BESIDE;
+  // (the chart's width from the same measure, so it is drawn once, never first beside and then over the text)
+  const chartW = Math.max(0, stacked ? wrap.w : wrap.w - STORY_PX);
+  const small = chartW > 0 && chartW < SMALL_BELOW;
+  const left = small ? LEFT_SMALL : LEFT;
   const names = useGameNames(g);
   const end = gameLength(g.periods);
   const total = end - Q4_START;
-  const W = Math.max(0, box.w - LEFT - RIGHT_PAD);
+  const W = Math.max(0, chartW - left - RIGHT_PAD);
   const k = W / total;
   // Selected team first (as on the Games chart); else away first.
   const teams = first === g.home.tri ? [g.home, g.away] : [g.away, g.home];
@@ -96,7 +109,7 @@ export function Q4View({ g, trouble, setTrouble, first = null }: { g: Game; trou
   const contentRef = useRef<HTMLDivElement>(null);
   const tAt = (clientX: number) => {
     const r = contentRef.current!.getBoundingClientRect();
-    const px = clientX - r.left - LEFT;
+    const px = clientX - r.left - left;
     return px < 0 || px > W ? null : Q4_START + Math.max(0, Math.min(total, px / k));
   };
 
@@ -110,9 +123,9 @@ export function Q4View({ g, trouble, setTrouble, first = null }: { g: Game; trou
         </label>
         {!TIDY && <span className="muted">{q4Chart(g.periods > 4)}</span>}
       </div>
-      <div className="q4-wrap">
+      <div className={`q4-wrap${stacked ? ' stacked' : ''}`} ref={wrapRef}>
       <div
-        className="q4-box"
+        className={`q4-box${small ? ' small' : ''}`}
         ref={boxRef}
         data-testid="q4-chart"
         data-row-px={fit.rowPx}
@@ -152,10 +165,10 @@ export function Q4View({ g, trouble, setTrouble, first = null }: { g: Game; trou
               <span className="q4-num" title="Minutes in Q4 + OT">
                 MIN
               </span>
-              <span className="q4-num" title="Fouls entering Q4">
+              <span className="q4-num q4-pf" title="Fouls entering Q4">
                 PF in
               </span>
-              <span className="q4-num" title="Fouls in Q4 / OT">
+              <span className="q4-num q4-pf" title="Fouls in Q4 / OT">
                 Q4 PF
               </span>
             </div>
@@ -191,14 +204,14 @@ export function Q4View({ g, trouble, setTrouble, first = null }: { g: Game; trou
             </section>
           ))}
           {cursor && (
-            <div className="q4-cursor" style={{ left: LEFT + x(cursor.t), top: 0 }} data-testid="q4-cursor-line" data-t={cursor.t} data-capture-exclude="true">
+            <div className="q4-cursor" style={{ left: left + x(cursor.t), top: 0 }} data-testid="q4-cursor-line" data-t={cursor.t} data-capture-exclude="true">
               <span className="gc-cursor-handle">{clockLabel(cursor.t, cursor.t < end)}</span>
             </div>
           )}
         </div>
-        {cursor && <LineupCard g={g} t={cursor.t} pinned={cursor.pinned} lineX={LEFT + x(cursor.t)} y={cursor.y} names={names} onClose={() => setCursor(null)} />}
+        {cursor && <LineupCard g={g} t={cursor.t} pinned={cursor.pinned} lineX={left + x(cursor.t)} y={cursor.y} names={names} onClose={() => setCursor(null)} />}
       </div>
-      <aside className="q4-story" data-testid="q4-story" aria-label="Every lineup change, in words" style={{ maxHeight: Math.max(240, box.vh - box.top - BOTTOM_MARGIN) }}>
+      <aside className="q4-story" data-testid="q4-story" aria-label="Every lineup change, in words" style={stacked ? undefined : { maxHeight: Math.max(240, box.vh - box.top - BOTTOM_MARGIN) }}>
         <h3>
           Every change{TIDY && <TipQ text={Q4_STORY} testId="q4-story-note" />}
         </h3>

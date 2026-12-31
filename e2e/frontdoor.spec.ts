@@ -119,12 +119,21 @@ test.describe('RK-10: footer', () => {
       await expect(page.getByTestId('footer-notice'), name).toHaveText(FOOTER_NOTICE);
       await expect(page.getByTestId('footer-help'), name).toHaveAttribute('href', '/help');
       if (name === 'q4') {
-        // built to fit the window: no page scroll; the footer is at the end of the side panel's own scroll
         await expect(page.getByTestId('q4-story').getByTestId('footer')).toHaveCount(1);
+        // RK-71: at 1280 px the chart alone fits the window; "Every change", with the footer at its end, is under it
+        const chart = (await page.getByTestId('q4-chart').boundingBox())!;
+        expect(chart.y + chart.height, 'the whole q4 chart is in the window').toBeLessThanOrEqual(900);
+        await page.getByTestId('footer').scrollIntoViewIfNeeded();
+        await expect(page.getByTestId('footer-help')).toBeInViewport();
+        // a big window: no page scroll; the footer is at the end of the side panel's own scroll
+        await page.setViewportSize({ width: 1920, height: 1080 });
+        await page.goto(url);
+        await settle(page);
         const [sh, vh] = await page.evaluate(() => [document.documentElement.scrollHeight, innerHeight]);
         expect(sh, 'q4 has no page scroll').toBeLessThanOrEqual(vh);
         await page.getByTestId('footer').scrollIntoViewIfNeeded();
         await expect(page.getByTestId('footer-help')).toBeInViewport();
+        await page.setViewportSize({ width: 1280, height: 900 });
         continue;
       }
       // after the page's content, never on top of it

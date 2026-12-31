@@ -8,7 +8,7 @@ import { useState } from "react";
 import { loadSchedule, loadSeasonAppearances, loadTeamGames } from "../app/data.ts";
 import { useAsync } from "../app/hooks.ts";
 import { formatMin } from "../app/labels.ts";
-import { usePhone } from "../app/phone.ts";
+import { useHalf, usePhone } from "../app/phone.ts";
 import { teamName } from "../app/teams.ts";
 import { TEAM_BY_TRI } from "../data/teams.ts";
 import { rosterTeams, teamRoster } from "../domain/roster.ts";
@@ -35,7 +35,8 @@ export function RosterPanel({
   /** RK-52: it stands right under his team's name: that name is not written again (a computer). */
   underPlayer?: boolean;
 }) {
-  const phone = usePhone();
+  const half = useHalf();
+  const phone = usePhone() || half; // RK-71: half of a screen: the bars get the room, the roster opens on a click
   const [open, setOpen] = useState(false);
   const data = useAsync(async () => {
     const idx = await loadSeasonAppearances(season);

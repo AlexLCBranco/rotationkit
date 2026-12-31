@@ -434,7 +434,7 @@ function TeamRows({
   const nameOf = ({ id, name }: { id: number; name: string }) => {
     const short = names.get(id) ?? name;
     // Very long single words (Wembanyama, Antetokounmpo) get a smaller font on phone instead of a mid-word break.
-    const longWord = Math.max(...short.split(/[\s-]+/).map((w) => w.length)) > 10;
+    const longWord = Math.max(...short.split(/[\s-]+/).map((w) => w.length)) >= 10;
     return (
       <span className="gc-name" title={name}>
         <PlayerLink id={id} team={team.tri} season={seasonOf(g.id)}>

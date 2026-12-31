@@ -19,7 +19,7 @@ import { seasonOf } from '../domain/season.ts';
 import type { Game, ScheduleEntry } from '../domain/types.ts';
 import { type Cursor } from './GameChart.tsx';
 import { remember } from '../app/hooks.ts';
-import { usePhone } from '../app/phone.ts';
+import { useHalf, usePhone } from '../app/phone.ts';
 import { missingGames } from '../app/notLoaded.ts';
 import { dayNeighbours, finishedOfDay } from '../domain/slate.ts';
 import { HelpLink } from './HelpLink.tsx';
@@ -141,8 +141,11 @@ export function GameView({ seasons, season, route, nav, rememberedTeam }: Props)
   // Phone (RK-4): the game comes first; the list stays folded behind "☰ Games" until tapped, and folds again once a
   // game is picked. It then lies in the page (no scroll box of its own). Desktop keeps its remembered state.
   const phone = usePhone();
+  // RK-71: so does half of a screen, where the list beside the game left it no room.
+  const half = useHalf();
+  const folds = phone || half;
   const [phoneList, setPhoneList] = useState(false);
-  const listShown = phone ? phoneList : !collapsed;
+  const listShown = folds ? phoneList : !collapsed;
   // RK-24: the chart's switches live in ⚙ Settings on the nav line (remembered per browser, as before).
   const [compact, setCompact] = useState(() => remember('rk.compact') === '1');
   useEffect(() => void remember('rk.compact', compact ? '1' : '0'), [compact]);
@@ -150,7 +153,7 @@ export function GameView({ seasons, season, route, nav, rememberedTeam }: Props)
   useEffect(() => void remember('rk.usual', showUsual ? '1' : '0'), [showUsual]);
   const [readout, setReadout] = useState(loadReadout);
   const settings: ChartSettings = { trouble, compact, showUsual, readout };
-  const setListShown = (on: boolean) => (phone ? setPhoneList(on) : setCollapsed(!on));
+  const setListShown = (on: boolean) => (folds ? setPhoneList(on) : setCollapsed(!on));
 
   return (
     <div className={`page main-screen${tab === 'q4' ? ' q4-page' : ''}`}>
@@ -167,7 +170,7 @@ export function GameView({ seasons, season, route, nav, rememberedTeam }: Props)
                 {!listShown && (
                   <>
                     <button className="gl-expand" onClick={() => setListShown(true)} title={phone ? undefined : 'Show the game list'} data-testid="list-expand">
-                      ☰ Games{phone && picker ? ` (${picker.games.length})` : ''}
+                      ☰ Games{folds && picker ? ` (${picker.games.length})` : ''}
                     </button>
                   </>
                 )}
@@ -233,7 +236,7 @@ export function GameView({ seasons, season, route, nav, rememberedTeam }: Props)
           </>
         }
       />
-      <div className={`gv-layout${listShown ? '' : ' collapsed'}`}>
+      <div className={`gv-layout${listShown ? '' : ' collapsed'}${half ? ' over' : ''}`}>
         {/* the list's place is kept while it loads (no layout shift) */}
         {listShown && (
           <GameList
@@ -245,6 +248,7 @@ export function GameView({ seasons, season, route, nav, rememberedTeam }: Props)
             season={gameSeason}
             onCollapse={() => setListShown(false)}
             phone={phone}
+            over={half}
             matchupHref={(opp) => format({ view: 'team', team, season: gameSeason, filters: { ...route.filters, window: 10 }, vs: opp })}
           />
         )}

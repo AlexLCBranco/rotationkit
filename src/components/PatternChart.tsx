@@ -128,7 +128,7 @@ export function PatternChart({ sel, tp, names, showRare, onToggleRare, rowClick,
 
   const renderRow = ({ p, typical, rarelyUsed, layout }: (typeof rows)[number]) => {
           const name = names.get(p.id) ?? p.name;
-          const longWord = Math.max(...name.split(/[\s-]+/).map((w) => w.length)) > 10;
+          const longWord = Math.max(...name.split(/[\s-]+/).map((w) => w.length)) >= 10;
           return (
             <div className={`gc-row${rarelyUsed ? ' rare' : ''}`} key={p.id} data-testid="player-row" data-player={p.id} data-rare={rarelyUsed} data-click={rowClick?.(p.id)}>
               <div className="gc-left gc-sticky">

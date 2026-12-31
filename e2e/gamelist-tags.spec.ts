@@ -2,6 +2,9 @@
 
 import { test, expect, type Page } from '@playwright/test';
 
+// every tag column has room (RK-71: at 1280 px the list gives the last ones up for the game)
+test.use({ viewport: { width: 1600, height: 900 } });
+
 const open = async (page: Page, w?: number) => {
   await page.goto('/game/latest?t=ATL&s=2026-27');
   await page.evaluate((w) => (w ? localStorage.setItem('rk.listWidth', String(w)) : localStorage.removeItem('rk.listWidth')), w);

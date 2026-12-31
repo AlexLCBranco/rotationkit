@@ -4,6 +4,9 @@
 
 import { test, expect, type Page } from '@playwright/test';
 
+// a window with room for the whole list beside the game (RK-71: a smaller one gives the list less, last test)
+test.use({ viewport: { width: 1600, height: 900 } });
+
 const CAP = 600;
 const attr = (page: Page, a: string) => page.getByTestId('game-list').getAttribute(a).then(Number);
 /** The minimum: what date | team | @/vs | opponent | W/L need, measured in the page's font. */
@@ -158,4 +161,18 @@ test('narrowest: only date, game and W/L; the tag columns come back from the lef
   if ((await attr(page, 'data-full')) <= CAP) expect(shown).toBe(4);
   else expect(shown).toBeGreaterThanOrEqual(1);
   for (const [i, td] of tds.entries()) await (i < shown ? expect(td).toBeVisible() : expect(td).toBeHidden());
+});
+
+test('RK-71: in a smaller window the list gives way, never the game; a bigger window gives it its width back', async ({ page }) => {
+  const MAX = await maxW(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect.poll(() => mainWidth(page)).toBeGreaterThanOrEqual(780);
+  expect(await width(page)).toBeLessThan(MAX);
+  await expectFits(page);
+  // as wide as it may be here is no choice of his own: it does not stay narrow on the big screen
+  await drag(page, -20);
+  await drag(page, 300);
+  await expect(page.getByTestId('list-reset')).toHaveCount(0);
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await expect.poll(() => width(page)).toBe(MAX);
 });

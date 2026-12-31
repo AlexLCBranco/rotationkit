@@ -66,7 +66,7 @@ test('Home\'s game cards, the closers and rest-and-return lists, and the schedul
 
   await page.goto(GAME);
   await settle(page);
-  const chip = page.locator('[data-stretch]').first();
+  const chip = page.locator('[data-stretch]:visible').first(); // (at 1280 px the games list hides this column, RK-71)
   if (await chip.count()) {
     await chip.hover();
     const pop = page.getByTestId('tif-pop');
