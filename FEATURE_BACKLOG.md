@@ -23,6 +23,20 @@ A batch from the owner (2027-01-01, Claude chat, 22 numbered notes with pictures
 **Tests:** unit: the three addresses. e2e (desktop and phone): they are on the private build and not on the public one.
 **Estimate:** build ~30 min · suite ~10 min
 
+### RK-75 — A game's two teams: their lineups on Cleaning the Glass
+**In short:** A played game gains two links, one per team, to every lineup that team has played this season and how each did, on Cleaning the Glass.
+**Batch:** A
+**Sites:** private only
+**Why (owner, 2027-01-02, Claude chat, the deep dive on Cleaning the Glass: "add all these in"; Claude chat called this one marginal, since RK-74's databallr link already leads to a game's groups):** Cleaning the Glass (https://cleaningtheglass.com, by Ben Falk, who worked for the Sixers and the Blazers) takes garbage time and end-of-quarter heaves out of every number and puts a percentile beside each. It costs $5 a month or $50 a year, but every page shows its first table free and locks the rest. A team's Lineups page gives, free, every five it has played, by position, with its possessions, point differential and four factors on offense and defense: the season's answer to "was that five any good", next to this site's chart of one game.
+**Read in a browser (2027-01-02, Claude chat, the owner's Chrome, logged out; pages were loaded and read as text, not looked at):** `https://cleaningtheglass.com/stats/team/27/lineups` answered San Antonio's lineups (a table of 279 rows, no lock on it; the shooting and play-context versions are for subscribers). The same page takes `?min_possessions=<n>` and `?last_games=<n>` (read on the league's Lineups page, where each gave a different table; not read on a team's page). The site's own team numbers, read off `https://cleaningtheglass.com/stats/teams` (its 30 links, by team name; the pairing with the three-letter codes is Claude chat's): ATL 1, BOS 2, BKN 3, CHA 4, CHI 5, CLE 6, DAL 7, DEN 8, DET 9, GSW 10, HOU 11, IND 12, LAC 13, LAL 14, MEM 15, MIA 16, MIL 17, MIN 18, NOP 19, NYK 20, OKC 21, ORL 22, PHI 23, PHX 24, POR 25, SAC 26, SAS 27, TOR 28, UTA 29, WAS 30. `/stats/team/27` answered "San Antonio" and `/stats/team/8/lineups` answered "Denver"; the other 28 were not opened.
+**What:**
+1. A played game's score line, after RK-74's links when they are there: "CTG lineups: <AWAY> ↗ · <HOME> ↗", each to `https://cleaningtheglass.com/stats/team/<number>/lineups`, from the list above. Hover: "Cleaning the Glass: every five <team> has played this season and how it did, garbage time left out."
+2. A team with no number in the list gets `https://cleaningtheglass.com/stats/teams` and the hover says "pick the team there".
+3. Links only: nothing of the site is drawn or read by the app.
+4. `SITES.md` gets it, as private only.
+**Tests:** unit: the two addresses of a game, and of a team not in the list. e2e (desktop and phone): they are on the private build and not on the public one.
+**Estimate:** build ~15 min · suite ~10 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 _(empty)_
