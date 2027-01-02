@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOX_SCORE_BASE_URL, boxScoreUrl, calendarkitUrl, gameBoardUrl, statmuseUrl, teamScheduleUrl } from '../src/app/gameLinks.ts';
+import { BOX_SCORE_BASE_URL, boxScoreUrl, calendarkitUrl, gameBoardUrl, statLineShiftUrl, statmuseUrl, wowyUrl, teamScheduleUrl } from '../src/app/gameLinks.ts';
 import { TEAMS } from '../src/data/teams.ts';
 import { lastPlayed } from '../src/domain/nextGame.ts';
 import type { ScheduleEntry } from '../src/domain/types.ts';
@@ -56,6 +56,12 @@ describe("addresses of the owner's other tools", () => {
   it("CAL: the team's schedule on calendarkit; Board: the game's board on the whiteboard", () => {
     expect(teamScheduleUrl(g.home.tri)).toBe('https://gauntlet-home.vercel.app/calendar?view=team&layout=calendar&team=POR');
     expect(gameBoardUrl(g.id)).toBe('https://gauntlet-home.vercel.app/?game=0022600092');
+  });
+  it('databallr (RK-73): both tools opened on the player, his team and the season', () => {
+    const him = { id: 1630558, team: 'MIA', season: '2026-27' };
+    expect(wowyUrl(him)).toBe('https://databallr.com/wowy?team=MIA&from=2027&to=2027&players=1630558');
+    expect(statLineShiftUrl(him)).toBe('https://databallr.com/StatLineShift/MIA/2027/2027/1630558/regular');
+    expect(statLineShiftUrl({ id: 1630174, team: 'IND', season: '2025-26' })).toBe('https://databallr.com/StatLineShift/IND/2026/2026/1630174/regular');
   });
   it("Box: the team's last game, also one that is played but not in the data yet", () => {
     const last = lastPlayed([g], [], 'PHX', '2026-27');

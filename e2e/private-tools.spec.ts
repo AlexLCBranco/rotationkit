@@ -3,7 +3,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
-import { gameBoardUrl, statmuseUrl, teamScheduleUrl } from '../src/app/gameLinks.ts';
+import { gameBoardUrl, statLineShiftUrl, statmuseUrl, teamScheduleUrl, wowyUrl } from '../src/app/gameLinks.ts';
 import { lastPlayed, nextGame } from '../src/domain/nextGame.ts';
 import type { Game, ScheduleEntry } from '../src/domain/types.ts';
 import { CURRENT, expectNoCutText, noSidewaysScroll, settle, trackErrors } from './helpers.ts';
@@ -14,7 +14,7 @@ const hint = (page: Page) => page.getByTestId('hint');
 const read = async <T>(page: Page, path: string) => (await (await page.request.get(`/data/${CURRENT}/${path}`)).json()) as T;
 const boxOf = (g: { date: string; away: string; home: string }) => `https://hoopsjunkie.io/games/${g.date}/${g.away}-vs-${g.home}`.toLowerCase();
 
-test('four buttons under his team, each to a new tab, each saying what a click does', async ({ page }) => {
+test('six buttons under his team, each to a new tab, each saying what a click does', async ({ page }) => {
   const errors = trackErrors(page);
   mkdirSync('screenshots', { recursive: true });
   await nothingMissing(page);
@@ -32,6 +32,8 @@ test('four buttons under his team, each to a new tab, each saying what a click d
     ['box', 'Box', boxOf(lastPlayed(games, [], 'MIA', CURRENT)!), 'Click: open the box score on Hoops Junkie in a new tab'],
     ['cal', 'CAL', teamScheduleUrl('MIA'), 'Click: open their schedule on CalendarKit in a new tab'],
     ['board', 'Board', gameBoardUrl(next.id), "Click: open this game's board on the whiteboard in a new tab"],
+    ['wowy', 'WOWY', wowyUrl({ id: 1630558, team: 'MIA', season: CURRENT }), 'Click: open him on databallr in a new tab'],
+    ['shift', 'Stat line shift', statLineShiftUrl({ id: 1630558, team: 'MIA', season: CURRENT }), 'Click: open him on databallr in a new tab'],
   ];
   await expect(row.locator('a')).toHaveText(WANT.map((w) => w[1]));
   for (const [id, , href, click] of WANT) {
@@ -62,12 +64,12 @@ test('a low window: the buttons stand beside his photo, over nothing', async ({ 
   await page.screenshot({ path: 'screenshots/rk63-low.png' });
 });
 
-test('no next game: no Board button, the other three stay', async ({ page }) => {
+test('no next game: no Board button, the others stay', async ({ page }) => {
   await nothingMissing(page);
   await page.route(`**/data/${CURRENT}/schedule.json`, (r) => r.fulfill({ json: [] }));
   await page.goto(MITCHELL);
   await settle(page);
-  await expect(page.getByTestId('player-tools').locator('a')).toHaveText(['StatMuse', 'Box', 'CAL']);
+  await expect(page.getByTestId('player-tools').locator('a')).toHaveText(['StatMuse', 'Box', 'CAL', 'WOWY', 'Stat line shift']);
 });
 
 test("a roster line under the mouse: StatMuse and Box for that team-mate, and the line does not move", async ({ page }) => {

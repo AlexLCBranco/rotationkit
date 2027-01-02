@@ -1,8 +1,8 @@
 // RK-63 (private site): from a player, one click to the owner's other tools: the StatMuse builder about him, his team's
-// last box score, its schedule on CalendarKit and the whiteboard's board of its next game. Each opens a new tab. The
+// last box score, its schedule on CalendarKit and the whiteboard's board of its next game; RK-73: databallr's WOWY and Stat Line Shift. Each opens a new tab. The
 // addresses are in app/gameLinks.ts.
 
-import { boxScoreUrl, gameBoardUrl, statmuseUrl, teamScheduleUrl } from '../app/gameLinks.ts';
+import { boxScoreUrl, gameBoardUrl, statLineShiftUrl, statmuseUrl, teamScheduleUrl, wowyUrl } from '../app/gameLinks.ts';
 import { shortDate } from '../app/labels.ts';
 import { teamName } from '../app/teams.ts';
 import { lastPlayed, nextGame, type PlayedGame } from '../domain/nextGame.ts';
@@ -27,7 +27,7 @@ function Box({ last, team }: { last: PlayedGame | null; team: string }) {
 }
 
 /** The row under his team. In the order of the marks on his bets: box score, calendar, board. */
-export function PlayerTools({ name, team, season, data }: { name: string; team: string; season: string; data: PlayerData }) {
+export function PlayerTools({ id, name, team, season, data }: { id: number; name: string; team: string; season: string; data: PlayerData }) {
   const next = nextGame(data.schedule, team, new Set([...data.played, ...data.missing.map((e) => e.id)]), easternToday());
   return (
     <div className="tools" data-testid="player-tools">
@@ -35,6 +35,9 @@ export function PlayerTools({ name, team, season, data }: { name: string; team: 
       <Box last={lastPlayed(data.games, data.missing, team, season)} team={team} />
       <Tool id="cal" label="CAL" href={teamScheduleUrl(team)} what={`All games of the ${teamName(team)}`} click="open their schedule on CalendarKit" />
       {next && <Tool id="board" label="Board" href={gameBoardUrl(next.id)} what={`${team}'s next game: ${shortDate(next.date)}${next.opp ? ` ${next.home ? 'vs' : '@'} ${next.opp}` : ''}`} click="open this game's board on the whiteboard" />}
+      {/* RK-73: databallr, opened on him */}
+      <Tool id="wowy" label="WOWY" href={wowyUrl({ id, team, season })} what={`How the ${teamName(team)} do with ${name} on the court, and without him`} click="open him on databallr" />
+      <Tool id="shift" label="Stat line shift" href={statLineShiftUrl({ id, team, season })} what={`How ${name}'s numbers change when a teammate does not play. Pick the teammate there`} click="open him on databallr" />
     </div>
   );
 }

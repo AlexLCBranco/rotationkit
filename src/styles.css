@@ -1573,7 +1573,8 @@ a.qp-line[aria-current] { background: rgba(78, 161, 255, 0.25); }
 @media (min-width: 768px) and (max-height: 760px) {
   .pc-player { position: relative; }
   .pc-side .pl-head > .headshot { width: 50px; height: 50px; }
-  .pc-player > .tools { position: absolute; top: 0; left: 60px; right: 0; margin: 0; }
+  .pc-player > .tools { position: absolute; top: 0; left: 60px; right: 0; margin: 0; gap: 2px 4px; } /* three lines of them (RK-73) */
+  .pc-player > .tools .tool { height: 17px; line-height: 15px; font-size: 11px; }
 }
 @media (max-width: 767px) { .tool { height: 32px; line-height: 30px; padding: 0 10px; font-size: 13px; } }
 

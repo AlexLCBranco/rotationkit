@@ -21,6 +21,16 @@ export const gameBoardUrl = (id: string, base = CALENDARKIT_BASE_URL): string =>
 /** RK-63: the StatMuse builder about a player, by full name (the gauntlet's src/rosters/links.ts, `statmuseUrl`). */
 export const statmuseUrl = (fullName: string): string => `https://statmuse-builder.vercel.app/?player=${encodeURIComponent(fullName)}`;
 
+/**
+ * RK-73: databallr's two tools, opened on a player. Its addresses change when a team and players are picked (read in a
+ * browser on 2027-01-02, and opened again from nothing): NBA player ids, our team codes, a season by the year it ends in.
+ */
+const seasonEnd = (season: string) => Number(season.slice(0, 4)) + 1;
+/** WOWY: how the team does with him on the court and without him. */
+export const wowyUrl = (p: { id: number; team: string; season: string }): string => `https://databallr.com/wowy?${new URLSearchParams({ team: p.team, from: String(seasonEnd(p.season)), to: String(seasonEnd(p.season)), players: String(p.id) })}`;
+/** Stat Line Shift: how his numbers change with a team-mate on or off the court (the team-mates are picked there). */
+export const statLineShiftUrl = (p: { id: number; team: string; season: string }): string => `https://databallr.com/StatLineShift/${p.team}/${seasonEnd(p.season)}/${seasonEnd(p.season)}/${p.id}/regular`;
+
 /** RK-41: Hoops Junkie's game pages (box score), private site only: the public build has no address at all (empty
  *  here, so the text is not in its files). */
 export const BOX_SCORE_BASE_URL: string = IS_PRIVATE ? 'https://hoopsjunkie.io' : '';

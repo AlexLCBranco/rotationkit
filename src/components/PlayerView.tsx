@@ -225,7 +225,7 @@ export function PlayerView({ seasons, season, route, nav }: Props) {
       <div className="page player-page" ref={pageRef}>
         <PlayerColumns
           head={head}
-          tools={c && data.status === 'ok' ? <PlayerTools name={c.fullName} team={team} season={season} data={data.value} /> : <div className="tools" />}
+          tools={c && data.status === 'ok' ? <PlayerTools id={player} name={c.fullName} team={team} season={season} data={data.value} /> : <div className="tools" />}
           seasons={seasonRow}
           lines={<>{c && data.status === 'ok' && <SoonLines data={data.value} names={c.names} team={team} season={season} player={player} filters={route.filters} onFilters={(f) => go({ filters: f })} />}{(c || data.status !== 'loading') && <PlayerNotes key={player} player={player} />}</>}
           roster={<RosterPanel season={season} team={team} player={player} underPlayer />}
