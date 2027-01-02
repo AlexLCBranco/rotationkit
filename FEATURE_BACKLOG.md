@@ -52,6 +52,36 @@ A batch from the owner (2027-01-01, Claude chat, 22 numbered notes with pictures
 **Tests:** unit: the address of a played game. e2e (desktop and phone): it is on a played game of the private build and not on the public one.
 **Estimate:** build ~15 min · suite ~10 min
 
+A batch from the owner (2027-01-02, Claude chat, 31 numbered notes with pictures of his live apps; the rotationkit ones are below, each with its number in that list). His words are in quotes. Pictures are not in the repo: what they showed is written in each item. Choices he made in the chat are written as decided; what Claude chat chose alone is under "Chosen in Claude chat, not yet confirmed by the owner" in the item.
+
+### RK-77 — A player's games: shots and turnovers
+**In short:** The table of a player's games gains "FG" (made and tried, "2-5") and "TO" (turnovers) after AST.
+**Batch:** B
+**Sites:** private only
+**Why (owner, 2027-01-02, note 16, "add fg/fga and turnovers here"):** the picture showed the table's columns MIN, 1ST, 2ND, PTS, REB, AST with three games (9:18, 5:21, 3:56, 4, 1, 2 on the first line).
+**What:**
+1. Where: the games of a player's page (`src/components/PlayerBand.tsx`, the heads "1st" and "2nd" are there).
+2. Two columns after AST: "FG", made-tried ("2-5"), and "TO".
+3. First read whether the data kept for each game has shots made, shots tried and turnovers. What is missing is added from the same source the other numbers come from, in the data job; never worked out or guessed. A game without them shows "–".
+4. Phone (390 px): the table must not scroll the page sideways; say in the report how the two columns fit.
+5. `SITES.md` gets it, as private only.
+**Chosen in Claude chat, not yet confirmed by the owner:** private only (he said nothing about the public site).
+**Tests:** unit: a game's line with and without the numbers. e2e (desktop and phone): the two heads are there.
+**Estimate:** build ~40 min · suite ~10 min
+
+### RK-78 — "Copy picture" on a game's rotation chart
+**In short:** A game's rotation chart gains a "Copy picture" button.
+**Batch:** B
+**Sites:** private only
+**Why (owner, 2027-01-02, note 28, "actually a share option for most places makes sense make me a list with places where u think it makes sense"; Claude chat's list for rotationkit was a game's rotation chart, and he took nothing off it):** a team's page already has "Share" (`src/components/TeamView.tsx`) and the app has its own `copyAsImage`.
+**What:**
+1. First read which pages already have Share or "Copy as image", and say so in the report.
+2. A game's chart: "Copy picture", the chart with the game's title and score, no buttons in it.
+3. `SITES.md` gets it, as private only.
+**Chosen in Claude chat, not yet confirmed by the owner:** the place (his answer to the list was silence, not a yes) and private only.
+**Tests:** e2e (desktop and phone): the button is on a game's chart and ends with "Copied".
+**Estimate:** build ~30 min · suite ~10 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 _(empty)_
