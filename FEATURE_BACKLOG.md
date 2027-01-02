@@ -37,6 +37,21 @@ A batch from the owner (2027-01-01, Claude chat, 22 numbered notes with pictures
 **Tests:** unit: the two addresses of a game, and of a team not in the list. e2e (desktop and phone): they are on the private build and not on the public one.
 **Estimate:** build ~15 min · suite ~10 min
 
+### RK-76 — A played game: a link to how it went on Inpredictable
+**In short:** A played game gains a "Win probability" link that opens that very game on Inpredictable: a line showing who was winning at every moment, and which players changed it most.
+**Batch:** A
+**Sites:** private only
+**Why (owner, 2027-01-02, Claude chat, the deep dive on Inpredictable; to the three links Claude chat said it would build: "whatever u suggest"):** Inpredictable (https://www.inpredictable.com, its tools at https://stats.inpredictable.com; one person's hobby site, free, no account) draws the win probability of every NBA game since 1996-97, moment by moment, and says which player moved it most. Next to this site's chart of who was on the floor, it says when the game was really decided.
+**Read in a browser (2027-01-02, Claude chat, the owner's Chrome, logged out; pages were loaded and read as text, not looked at):** `https://stats.inpredictable.com/nba/wpBox.php?gid=0022600489` opened "Philadelphia 76ers 113, Milwaukee Bucks 101" (played 2027-01-01, read about three hours after it ended): the win-probability line of the whole game, "Excitement 1.9", "Comeback 1.4", "MVP Tyrese Maxey (PHI): +38.9%", a table per team of each player's win probability added, points and pace by quarter, each team's on/off and the games most like it. The id in the address is the NBA's own game id. A game still to be played answered HTTP 500 with no page at all (`?gid=0022600492`, CHA v CLE, and `?gid=0022600495`, NOP v MIA, both of 2027-01-02; ids from rotationkit's schedule), so the link is for finished games only. No login, lock or price on any page opened. Not read: how soon after the end the page is there, a game during play (the site's live page answered HTTP 500 at that hour), and what each column's short name means.
+**What:**
+1. A played game's score line, after RK-75's links when they are there: "Win probability ↗" to `https://stats.inpredictable.com/nba/wpBox.php?gid=<the game's id>` (the game ids here are the NBA's, as in `data/<season>/schedule.json`). Hover: "Inpredictable: who was winning at every moment of this game, and which player changed it most."
+2. Only on a game with status final. A game still to play or being played gets no link: its page there is an error.
+3. The address goes in `src/app/gameLinks.ts`, with the other outside addresses.
+4. A link only: nothing of the site is drawn or read by the app (I-9).
+5. `SITES.md` gets it, as private only.
+**Tests:** unit: the address of a played game. e2e (desktop and phone): it is on a played game of the private build and not on the public one.
+**Estimate:** build ~15 min · suite ~10 min
+
 ## Held (needs the owner's "go"; never built from "build the backlog")
 
 _(empty)_
