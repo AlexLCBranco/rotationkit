@@ -7,17 +7,19 @@ import { ClickLine } from './Hints.tsx';
 import { HINTS, OWN_POP } from '../app/hints.ts';
 import { NO_STRETCH, NO_STRETCH_WHY, TIDY, TYPICAL, typicalBars } from '../app/explain.ts';
 import { TipQ } from './HelpLink.tsx';
-import { usePhone } from '../app/phone.ts';
+import { usePhone, useQuarterGaps } from '../app/phone.ts';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { formatMin } from '../app/labels.ts';
 import { CHART } from '../domain/config.ts';
 import { chartLayout } from '../domain/chartLayout.ts';
-import { axisTicks, clockLabel, layoutRow, periodName } from '../domain/gameChart.ts';
+import { clockLabel, layoutRow } from '../domain/gameChart.ts';
 import { blowoutIntervals, teamPatternRows, type Selection, type TeamPattern } from '../domain/patterns.ts';
 import { TEAM_PATTERN } from '../domain/config.ts';
-import { periodEnd, periodStart, REGULATION_LEN } from '../domain/time.ts';
+import { REGULATION_LEN } from '../domain/time.ts';
 import type { PlayerGame } from '../domain/types.ts';
 import { COLS } from './GameChart.tsx';
+import { QuarterScale } from '../domain/quarterScale.ts';
+import { QuarterBands, QuarterNames } from './Axis.tsx';
 import { Headshot } from './Headshot.tsx';
 import { PlayerLink } from './Links.tsx';
 
@@ -61,8 +63,8 @@ export function PatternChart({ sel, tp, names, showRare, onToggleRare, rowClick,
   // RK-37: the squares get their own column after a gap, never over the chart.
   const { W, perLine, gpWidth, gap } = chartLayout(boxW, left, tp.games, phone);
   const cols = { left, pf: gap + gpWidth };
-  const k = W / REGULATION_LEN;
-  const ticks = useMemo(() => axisTicks(4), []);
+  const gaps = useQuarterGaps();
+  const scale = useMemo(() => new QuarterScale(4, gaps, 0, W), [gaps, W]);
   const contentRef = useRef<HTMLDivElement>(null);
   const [tip, setTip] = useState<{ x: number; y: number; text: string; id: number } | null>(null);
 
@@ -101,9 +103,9 @@ export function PatternChart({ sel, tp, names, showRare, onToggleRare, rowClick,
           id: p.id, name: p.name, team: sel.team, starter: false, played: true, min: 0, pts: 0, reb: 0, ast: 0, pf: 0, pm: 0,
           stints: typical.map((s) => [s.start, s.end, 0]),
         };
-        return { p, typical, rarelyUsed, layout: layoutRow(fake, 4, W, { trouble: false }) };
+        return { p, typical, rarelyUsed, layout: layoutRow(fake, 4, W, { trouble: false, gaps }) };
       }),
-    [tp, sel, W],
+    [tp, sel, W, gaps],
   );
   const regular = rows.filter((r) => !r.rarelyUsed);
   const rare = rows.filter((r) => r.rarelyUsed);
@@ -114,7 +116,7 @@ export function PatternChart({ sel, tp, names, showRare, onToggleRare, rowClick,
   };
   const tipAt = (id: number, name: string) => (e: React.PointerEvent | React.MouseEvent) => {
     const { x, y } = local(e);
-    const t = Math.max(0, Math.min(REGULATION_LEN - 0.01, (x - cols.left) / k));
+    const t = Math.max(0, Math.min(REGULATION_LEN - 0.01, scale.tAt(x - cols.left)));
     const { on, elig } = countAt(id, t);
     const bar = rows.find((r) => r.p.id === id)?.typical.find((s) => s.start <= t && t < s.end);
     const text = elig
@@ -153,32 +155,7 @@ export function PatternChart({ sel, tp, names, showRare, onToggleRare, rowClick,
                 onPointerMove={(e) => e.pointerType === 'mouse' && tipAt(p.id, p.name)(e)}
                 onClick={tipAt(p.id, p.name)}
               >
-                <i className="gc-band" style={{ top: CHART.laneTopPx, height: CHART.barPx }} />
-                {ticks.map((x) =>
-                  x.t === periodStart(x.period) ? (
-                    x.period > 1 && (
-                      <i
-                        key={x.t}
-                        className="gc-divider"
-                        style={{
-                          left: x.t * k,
-                          top: CHART.laneTopPx,
-                          height: CHART.barPx,
-                        }}
-                      />
-                    )
-                  ) : (
-                    <i
-                      key={x.t}
-                      className="gc-grid"
-                      style={{
-                        left: x.t * k,
-                        top: CHART.laneTopPx,
-                        height: CHART.barPx,
-                      }}
-                    />
-                  ),
-                )}
+                <QuarterBands scale={scale} top={CHART.laneTopPx} height={CHART.barPx} />
                 {!typical.length && (
                   <span className="gc-none" style={{ top: CHART.laneTopPx, height: CHART.barPx }} data-testid="no-typical">
                     {TIDY ? NO_STRETCH : NO_STRETCH_WHY}
@@ -237,23 +214,7 @@ export function PatternChart({ sel, tp, names, showRare, onToggleRare, rowClick,
             <span className="gc-min">MIN</span>
           </div>
           <div className="gc-track" style={{ width: W }}>
-            {[1, 2, 3, 4].map((q) => (
-              <span
-                key={q}
-                className="gc-qname"
-                style={{
-                  left: periodStart(q) * k,
-                  width: (periodEnd(q) - periodStart(q)) * k,
-                }}
-              >
-                {periodName(q)}
-              </span>
-            ))}
-            {ticks.map((x) => (
-              <span key={x.t} className="gc-clock" style={{ left: x.t * k }}>
-                {x.label}
-              </span>
-            ))}
+            <QuarterNames scale={scale} />
           </div>
           <div className="gc-pf gc-gp gc-sticky-r gc-colhead" title="One square per game of this selection, newest first" style={{ width: gpWidth, marginLeft: gap }}>
             Games

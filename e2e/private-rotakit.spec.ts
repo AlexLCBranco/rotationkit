@@ -149,7 +149,7 @@ test('drawn at 60%: the readout is under the pointer, and as small as the widget
   // the middle of the row is halftime
   expect(Math.abs(Number(await tip.getAttribute('data-t')) - 1440)).toBeLessThan(15);
   const line = (await page.getByTestId('cursor-line').boundingBox())!;
-  expect(Math.abs(line.x + line.width / 2 - (b.x + b.width / 2))).toBeLessThan(3);
+  expect(Math.abs(line.x + line.width / 2 - (b.x + b.width / 2))).toBeLessThan(5); // (the middle is the halftime gap: the line stands at its edge)
   const [drawn, laid] = await tip.evaluate((e) => [e.getBoundingClientRect().width, (e as HTMLElement).offsetWidth]);
   expect(drawn! / laid!).toBeCloseTo(0.6, 1);
   const t = (await tip.boundingBox())!;

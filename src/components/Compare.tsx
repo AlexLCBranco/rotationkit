@@ -287,7 +287,7 @@ function Bars({ c, data, player, team, season, periods, show, barPoints, off, na
               ) : usual.length === 0 ? (
                 <span className="muted">No usual times: his minutes change from game to game.</span>
               ) : (
-                <StintBars {...track} stints={usualShown} say={usualWords} active={pop?.key === 'usual' ? pop.stint : null} onHover={(s, _, el) => setPop(s && el ? { el, key: 'usual', stint: s, lines: [usualWords(s), `${formatMin(s[1] - s[0])} long`], opens: false } : null)} />
+                <StintBars {...track} periods={REG_PERIODS} stints={usualShown} say={usualWords} active={pop?.key === 'usual' ? pop.stint : null} onHover={(s, _, el) => setPop(s && el ? { el, key: 'usual', stint: s, lines: [usualWords(s), `${formatMin(s[1] - s[0])} long`], opens: false } : null)} />
               )}
             </div>
             <div className="num" title="Minutes a game he played">{min === null ? '—' : formatMin(min)}</div>
@@ -309,6 +309,7 @@ function Bars({ c, data, player, team, season, periods, show, barPoints, off, na
               <div className="strip">
                 <StintBars
                   {...track}
+                  periods={part ? REG_PERIODS : g.periods}
                   stints={cut.stints}
                   pts={cut.pts}
                   barPoints={barPoints}

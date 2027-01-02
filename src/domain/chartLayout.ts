@@ -4,6 +4,7 @@
 // chart and squares keep their old layout (squares pinned on the right of the scrolling chart box).
 
 import { timelineWidth } from './gameChart.ts';
+import { QUARTER_GAPS } from './quarterScale.ts';
 
 /** Square size + gap (px), kept in step with `.sq` in styles.css. */
 export const SQ_PITCH = 10;
@@ -37,10 +38,10 @@ export interface ChartLayout {
 export function chartLayout(boxW: number, left: number, games: number, phone: boolean): ChartLayout {
   if (phone) {
     const gpWidth = squaresWidth(games, true);
-    return { W: timelineWidth(4, Math.max(0, boxW - left - gpWidth)), perLine: squaresPerLine(games, true), gpWidth, gap: 0 };
+    return { W: timelineWidth(4, Math.max(0, boxW - left - gpWidth), QUARTER_GAPS.phone), perLine: squaresPerLine(games, true), gpWidth, gap: 0 };
   }
   const room = Math.max(0, Math.min(boxW, CHART_BOX_MAX) - left - squaresWidth(games, false) - SQ_GAP);
-  const W = timelineWidth(4, room);
+  const W = timelineWidth(4, room, QUARTER_GAPS.desktop);
   const free = boxW - left - W - SQ_GAP;
   const perFit = Math.floor((free - 6) / SQ_PITCH);
   const perLine = Math.max(squaresPerLine(games, false), Math.min(games, perFit));

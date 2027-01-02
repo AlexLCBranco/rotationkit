@@ -1,5 +1,6 @@
 // Upcoming games open the matchup view; Averages "Closers" table; "Game by game" view.
 
+import { xIn } from './quarters.ts';
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { closersTable } from '../src/domain/closers.ts';
@@ -77,11 +78,11 @@ test('Game by game: same players, order and rare group as the other views; last 
   // Labels: date and opponent.
   const first = gbg.getByTestId('gbg-strip').first();
   await expect(first).toContainText(last[0]!.home.tri === 'ORL' ? last[0]!.away.tri : last[0]!.home.tri);
-  // Bars sit on the quarter axis: a stint starting at t is at t × k from the track's left.
+  // Bars sit on the quarters' blocks.
   const bar = gbg.getByTestId('gbg-stint').nth(3);
   const track = bar.locator('xpath=..');
   const [bb, tb] = [(await bar.boundingBox())!, (await track.boundingBox())!];
-  expect(Math.abs(bb.x - (tb.x + (Number(await bar.getAttribute('data-start')) * tb.width) / 2880))).toBeLessThan(0.6);
+  expect(Math.abs(bb.x - (tb.x + xIn(tb.width, Number(await bar.getAttribute('data-start')))))).toBeLessThan(0.6);
   // Clicking a strip opens that game.
   await gbg.getByTestId('gbg-strip').nth(2).locator('.gc-track').click();
   await expect(page).toHaveURL(new RegExp(`/game/${last[2]!.id}\\?`));

@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { format, parse } from '../src/app/route.ts';
 import { clockRange, halves, overtime, partAverage, partStints, PARTS, satTheRest, secondsIn } from '../src/domain/showPart.ts';
-import { barLabels, closingPlace, mergeContinuousPts, outsideLabels, unlabelled } from '../src/domain/stints.ts';
+import { QUARTER_GAPS, QuarterScale } from '../src/domain/quarterScale.ts';
+import { barLabel, closingPlace, mergeContinuousPts, outsideLabels, unlabelled } from '../src/domain/stints.ts';
 import type { Game, Stint } from '../src/domain/types.ts';
 
 const HIM = 1630558;
@@ -58,16 +59,16 @@ describe('the clock on the bars', () => {
     expect(clockRange(2570, 2880)).toBe('5:10 to end');
     expect(clockRange(1850, 2361)).toBe('Q3 5:10 to Q4 8:39');
   });
-  it('2nd half: each quarter\'s part has its own clock, inside when it fits, else beside, at the right place', () => {
-    const width = 1000;
-    const k = width / 1440;
+  it('2nd half: a stint over the break has one clock, with both quarters named (RK-72)', () => {
+    const scale = new QuarterScale(4, QUARTER_GAPS.desktop, 1440, 1000);
     const { stints } = mergeContinuousPts(partStints(his(IND).stints, null, 'h2').stints, null);
     expect(stints.map(([a, b]) => [a, b])).toEqual([[1440, 1912], [2098, 2627]]);
-    const labs = stints.map((s) => barLabels(s, k, null, px, 40, clockRange));
-    expect([labs[0]!.total, labs[1]!.parts.map((p) => p.text)]).toEqual(['12:00 to 4:08', [null, '12:00 to 4:13']]);
-    const [out] = outsideLabels(unlabelled(stints, labs, [null, null]), stints, k, px, px, width, 1440, clockRange);
-    expect(out).toMatchObject({ text: '1:02 to end', side: 'left' });
-    expect(out!.x + out!.w).toBeCloseTo((2098 - 1440) * k - 3);
+    const labs = stints.map((s) => barLabel(s, scale.xEnd(s[1]) - scale.x(s[0]), null, px, 40, clockRange));
+    expect(labs).toEqual(['12:00 to 4:08', 'Q3 1:02 to Q4 4:13']);
+    // too narrow for it: beside the bar
+    const [out] = outsideLabels(unlabelled(stints, [labs[0]!, null], [null, null]), stints, scale, px, px, clockRange);
+    expect(out).toMatchObject({ text: 'Q3 1:02 to Q4 4:13', side: 'right' });
+    expect(out!.x).toBeCloseTo(scale.xEnd(2627) + 3);
   });
 });
 

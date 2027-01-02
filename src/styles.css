@@ -86,11 +86,12 @@ button, select, input { font: inherit; color: inherit; }
 svg .tick { stroke: rgba(0, 0, 0, 0.35); stroke-width: 1; vector-effect: non-scaling-stroke; }
 svg .divider { stroke: #0f1218; stroke-width: 2; vector-effect: non-scaling-stroke; }
 
-.track { position: relative; height: 24px; background: #141922; border-radius: 2px; }
+.track { position: relative; height: 24px; }
 .track > i { position: absolute; top: 0; bottom: 0; pointer-events: none; }
 .track .tick { width: 1px; background: var(--tick); }
-.track .divider { width: 2px; margin-left: -1px; background: var(--divider); opacity: 0.45; }
-.track .ot { background: var(--ot); }
+/* RK-72: each quarter and overtime is a block of its own, with a gap between them (domain/quarterScale.ts) */
+.track .block { background: #101010; border-radius: 4px; }
+.track .block.ot { background: linear-gradient(var(--ot), var(--ot)) #101010; }
 .track .blowout { background: repeating-linear-gradient(135deg, var(--blowout) 0 4px, transparent 4px 8px); }
 .track .foul { width: 3px; margin-left: -1.5px; top: -3px; bottom: auto; height: 9px; background: var(--foul); border-radius: 1px; z-index: 2; }
 .bar {
@@ -191,7 +192,7 @@ svg .divider { stroke: #0f1218; stroke-width: 2; vector-effect: non-scaling-stro
 
 .gc-track { position: relative; flex: none; }
 .gc-track > i { position: absolute; pointer-events: none; }
-.gc-band { left: 0; right: 0; background: #101010; border-radius: 5px; }
+.gc-band { background: #101010; border-radius: 5px; }
 .gc-grid { width: 1px; background: rgba(255, 255, 255, 0.05); }
 .gc-divider { width: 2px; margin-left: -1px; background: var(--bg); z-index: 1; }
 .gc-blowout { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0 4px, transparent 4px 8px); }
@@ -208,6 +209,7 @@ svg .divider { stroke: #0f1218; stroke-width: 2; vector-effect: non-scaling-stro
   font: 700 12px/1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-variant-numeric: tabular-nums;
 }
 .gc-label.in { color: #0b1a10; }
+.gc-label.over { border-radius: 3px; } /* RK-72: over the gap between two quarters, on the bar's own color */
 .gc-label.out { color: #cfcfcf; font-weight: 600; }
 .gc-label.out.lane-top, .gc-label.out.lane-bottom { font-size: 11px; color: #bdbdbd; }
 .gc-foul-arrow { position: absolute; width: 0; height: 0; margin-left: -3px; border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 5px solid #cfcfcf; z-index: 3; }
@@ -308,10 +310,9 @@ svg .divider { stroke: #0f1218; stroke-width: 2; vector-effect: non-scaling-stro
 }
 
 /* Player view stint rows: same look as the single-game chart (green bars on the dark track). */
-.track { background: #101010; border-radius: 4px; height: 22px; }
+.track { height: 22px; }
 .track .tick { background: rgba(255, 255, 255, 0.05); }
-.track .divider { width: 2px; margin-left: -1px; background: var(--bg); opacity: 1; z-index: 1; }
-.bar { background: #22c55e; color: #0b1a10; border-radius: 4px; top: 2px; bottom: 2px; font: 700 12px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.bar { --bar-fill: #22c55e; background: var(--bar-fill); color: #0b1a10; border-radius: 4px; top: 2px; bottom: 2px; font: 700 12px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .bar.zero { background: #e9e9e9; }
 .player-grid .name.link, .player-grid .name { color: #4ea1ff; font-weight: 600; }
 .lvl-typ-mid { background: #15803d; }
@@ -853,12 +854,10 @@ a.plain-link:focus-visible { outline: 1px solid var(--accent); outline-offset: 1
   .dnp-detail { min-width: 0; overflow-wrap: anywhere; }
 }
 
-/* RK-5: a stint across a quarter break: one bar, a dark notch at each break, alternating shades per quarter */
-.bar.split { justify-content: flex-start; }
-.bar-part { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.bar-part.alt { background: rgba(0, 0, 0, 0.16); }
-.bar-notch { position: absolute; top: -1px; bottom: -1px; width: 3px; margin-left: -1.5px; background: var(--bg); pointer-events: none; }
-.bar-total { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+/* RK-72: a stint over a quarter's end: a piece in each block, and its one label over the gap, on the bar's own colour */
+.bar.split { background: none; }
+.bar-part { position: absolute; top: 0; bottom: 0; background: var(--bar-fill); border-radius: 4px; }
+.bar-join { position: absolute; top: 50%; transform: translateY(-50%); text-align: center; white-space: nowrap; background: var(--bar-fill); border-radius: 3px; }
 /* RK-30: a label never leaves its bar (it is only drawn when it fits; this is the safety net) */
 .bar-label { max-width: 100%; overflow: hidden; white-space: nowrap; }
 
@@ -1381,7 +1380,6 @@ h1.home-search-label { margin: 0; font-weight: 400; }
 /* the clock under a zoomed part's quarters: 12:00 at the left edge, 0:00 at the right edge */
 .axis-clock { display: flex; text-transform: none; letter-spacing: 0; font-size: 12px; line-height: 15px; font-variant-numeric: tabular-nums; }
 .axis-clock > div { flex: 1; position: relative; height: 15px; }
-.axis-clock > div + div { border-left: 1px solid var(--divider); }
 .axis-clock span { position: absolute; left: 0; padding: 0 3px; }
 .axis-clock span:nth-child(2) { left: 25%; transform: translateX(-50%); }
 .axis-clock span:nth-child(3) { left: 50%; transform: translateX(-50%); }
@@ -1402,7 +1400,6 @@ h1.home-search-label { margin: 0; font-weight: 400; }
 .rk-capturing .pl-band { position: static; }
 /* a copied picture's title is a line of its own in the rows' grid: it must not widen the dates' column */
 .player-grid .copy-title { grid-column: 1 / -1; width: 0; }
-.big-bars.rk-capturing .half-line { grid-row-start: 3; }
 .pl-band-left { grid-column: span 3; align-self: start; min-width: 0; }
 .pl-band-left > div { width: 0; min-width: 100%; } /* the rows set the columns' width, never this text */
 .pl-band-left .label { font-size: 14px; margin: 0; }
@@ -1420,7 +1417,7 @@ h1.home-search-label { margin: 0; font-weight: 400; }
 .fc-head { display: block; font-size: 11px; line-height: 15px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .fc-head .help-q, .pl-sq .help-q, .pl-fourth .help-q { width: 14px; height: 14px; font-size: 10px; cursor: help; }
 .fc-over { display: flex; }
-.fc-over > div { flex: none; padding-right: 3px; }
+.fc-over > div { flex: none; }
 .fc-box { border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px 2px; font-size: 13px; line-height: 16px; min-height: 52px; height: 100%; }
 .fc-box > .sit-q { display: flex; justify-content: space-between; }
 /* (a phone's browser moves a tap to the nearest thing that reacts: with this the quarter's name does, and reads its box) */
@@ -1463,17 +1460,12 @@ a.qp-line[aria-current] { background: rgba(78, 161, 255, 0.25); }
   .big-bars .strip .dnp-tag { white-space: normal; line-height: 1.2; }
   .fc-box { font-size: 12px; padding: 1px 4px 2px; }
 }
-.half-line { position: absolute; grid-column: 4 / 5; grid-row: 2 / auto; inset: 0; pointer-events: none; z-index: 1; }
-/* (words that lie on the halftime line cover it) */
-.big-bars .pv-statline, .big-bars .strip .dnp-inline { position: relative; z-index: 2; background: var(--bg); }
-.half-line i { position: absolute; top: 0; bottom: 0; border-left: 1px dashed rgba(255, 255, 255, 0.45); }
 .big-bars .row > * { transition: background-color 0.4s; }
 .big-bars .row[data-marked] > * { background-color: rgba(78, 161, 255, 0.35); }
 .stint-pop { position: fixed; z-index: 60; left: 0; top: 0; max-width: calc(100vw - 16px); background: #05070a; border: 1px solid #3a4150; border-radius: 6px; padding: 4px 10px; font-size: 13px; pointer-events: none; font-variant-numeric: tabular-nums; }
 @media (max-width: 767px) {
   .pl-avg-top, .pl-fourth { margin: 4px 0; }
   .pv-half { display: none; }
-  .half-line { grid-column: 2 / 3; }
   .fc-line { margin: 6px 0; }
   .fc-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fc-box .sit-q { line-height: 22px; }
@@ -1593,7 +1585,7 @@ a.qp-line[aria-current] { background: rgba(78, 161, 255, 0.25); }
 .cmp-half .summary p { margin: 2px 0; }
 .cmp-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 17px; margin: 4px 0; }
 .cmp-grid { grid-template-columns: 120px minmax(0, 1fr) 46px; row-gap: 5px; font-size: 13px; }
-.cmp-grid .usual-strip .bar { background: var(--accent); }
+.cmp-grid .usual-strip .bar { --bar-fill: var(--accent); }
 .cmp-all { margin-top: 6px; font-size: 13px; }
 .cmp-diff { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; margin: 8px 0; padding: 8px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
 .cmp-pick { position: relative; margin: 4px 0; }

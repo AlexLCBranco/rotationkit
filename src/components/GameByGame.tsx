@@ -9,13 +9,13 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { formatMin, shortDate } from '../app/labels.ts';
 import { format, type Route } from '../app/route.ts';
 import { chartLayout } from '../domain/chartLayout.ts';
-import { axisTicks, periodName } from '../domain/gameChart.ts';
+import { QuarterScale } from '../domain/quarterScale.ts';
 import { lastGames, playerStrips, GAME_BY_GAME } from '../domain/gameByGame.ts';
 import type { AppearanceIndex } from '../domain/availability.ts';
 import { teamPatternRows, type Selection, type TeamPattern } from '../domain/patterns.ts';
-import { periodEnd, periodStart, REGULATION_LEN } from '../domain/time.ts';
+import { QuarterBands, QuarterNames } from './Axis.tsx';
 import { COLS } from './GameChart.tsx';
-import { usePhone } from '../app/phone.ts';
+import { usePhone, useQuarterGaps } from '../app/phone.ts';
 import { Headshot } from './Headshot.tsx';
 import { PlayerLink, TeamLink } from './Links.tsx';
 import { RareToggle } from './PatternChart.tsx';
@@ -61,22 +61,12 @@ export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, rowCli
   // RK-37: the squares get their own column after a gap, never over the chart.
   const { W, perLine, gpWidth, gap } = chartLayout(boxW, left, tp.games, phone);
   const cols = { left, pf: gap + gpWidth };
-  const k = W / REGULATION_LEN;
-  const ticks = useMemo(() => axisTicks(4), []);
+  const gaps = useQuarterGaps();
+  const scale = useMemo(() => new QuarterScale(4, gaps, 0, W), [gaps, W]);
   const games = useMemo(() => lastGames(sel.games), [sel.games]);
   const rows = useMemo(() => teamPatternRows(tp), [tp]);
   const gameRoute = (id: string): Route => ({ view: 'game', game: id, team: sel.team, season: sel.season, filters: sel.filters });
-  const grid = (
-    <>
-      {ticks.map((x) =>
-        x.t === periodStart(x.period) ? (
-          x.period > 1 && <i key={x.t} className="gc-divider" style={{ left: x.t * k, top: 2, height: STRIP_PX }} />
-        ) : (
-          <i key={x.t} className="gc-grid" style={{ left: x.t * k, top: 2, height: STRIP_PX }} />
-        ),
-      )}
-    </>
-  );
+  const grid = <QuarterBands scale={scale} top={2} height={STRIP_PX} />;
 
   const renderPlayer = ({ player: p, rarelyUsed }: (typeof rows)[number]) => {
     const strips = playerStrips(games, sel.team, p.id, idx);
@@ -122,13 +112,12 @@ export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, rowCli
               </TeamLink>
             </div>
             <div className="gc-track" style={{ width: W, height: STRIP_PX + 4 }}>
-              <i className="gc-band" style={{ top: 2, height: STRIP_PX }} />
               {grid}
               {s.stints.map(([a, b]) => (
                 <i
                   key={a}
                   className="gbg-bar"
-                  style={{ left: a * k, width: Math.max(2, (b - a) * k), top: 2, height: STRIP_PX }}
+                  style={{ left: scale.x(a), width: Math.max(2, (b - a) * scale.k), top: 2, height: STRIP_PX }}
                   data-testid="gbg-stint"
                   data-start={a}
                   data-end={b}
@@ -159,16 +148,7 @@ export function GameByGame({ sel, tp, names, idx, showRare, onToggleRare, rowCli
             <span className="gc-min">MIN</span>
           </div>
           <div className="gc-track" style={{ width: W }}>
-            {[1, 2, 3, 4].map((q) => (
-              <span key={q} className="gc-qname" style={{ left: periodStart(q) * k, width: (periodEnd(q) - periodStart(q)) * k }}>
-                {periodName(q)}
-              </span>
-            ))}
-            {ticks.map((x) => (
-              <span key={x.t} className="gc-clock" style={{ left: x.t * k }}>
-                {x.label}
-              </span>
-            ))}
+            <QuarterNames scale={scale} />
           </div>
           <div className="gc-pf gc-gp gc-sticky-r gc-colhead" title="One square per game of this selection, newest first (player line); minutes that game" style={{ width: gpWidth, marginLeft: gap }}>
             Games

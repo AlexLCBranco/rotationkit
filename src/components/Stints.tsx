@@ -3,10 +3,12 @@
 
 import { byMouse, HINTS, OPEN_CHART, OWN_POP } from '../app/hints.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { formatClock, periodAt, periodEnd, periodStart, REG_PERIODS } from '../domain/time.ts';
+import { formatClock, periodAt, periodEnd, REG_PERIODS } from '../domain/time.ts';
 import type { Stint } from '../domain/types.ts';
-import { barLabels, closingPlace, lengthWords, mergeContinuousPts, outsideLabels, ptsText, unlabelled, stintSplitText } from '../domain/stints.ts';
+import { barLabel, closingPlace, lengthWords, mergeContinuousPts, outsideLabels, ptsText, unlabelled, stintSplitText } from '../domain/stints.ts';
 import { clockRange } from '../domain/showPart.ts';
+import { QuarterScale } from '../domain/quarterScale.ts';
+import { useQuarterGaps } from '../app/phone.ts';
 import { periodLabel } from './Axis.tsx';
 import { signed } from '../app/labels.ts';
 
@@ -34,22 +36,31 @@ function useWidth<T extends HTMLElement>() {
   return [ref, w] as const;
 }
 
-/** Background of a timeline track: quarter/OT dividers, ticks every 3 minutes, OT tint. `from`: where the track starts. */
-export function TrackGrid({ periods, total, from = 0 }: { periods: number; total: number; from?: number }) {
-  const pct = (t: number) => `${((t - from) / (total - from)) * 100}%`;
-  const out = [];
-  for (let p = from ? periodAt(from + 0.05) : 1; p <= periods; p++) {
-    const s = periodStart(p);
-    for (let t = s + 180; t < periodEnd(p); t += 180) out.push(<i key={`t${t}`} className="tick" style={{ left: pct(t) }} />);
-    if (s > from) out.push(<i key={`p${p}`} className="divider" style={{ left: pct(s) }} />);
-  }
-  if (periods > REG_PERIODS) out.push(<i key="ot" className="ot" style={{ left: pct(periodEnd(REG_PERIODS)), width: pct(total - periodEnd(REG_PERIODS)) }} />);
-  return <>{out}</>;
+/**
+ * Background of a timeline track (RK-72): one block per quarter and overtime of this game, ticks every 3 minutes in it.
+ * `periods`: the game's own; the scale can be longer (another game in the list had overtime).
+ */
+export function TrackGrid({ periods, scale }: { periods: number; scale: QuarterScale }) {
+  return (
+    <>
+      {scale.blocks
+        .filter((b) => b.period <= periods)
+        .map((b) => (
+          <i key={b.period} className={`block${b.period > REG_PERIODS ? ' ot' : ''}`} style={{ left: scale.left(b.a), width: scale.span(b.a, b.b) }} data-testid="quarter-block" data-period={b.period} />
+        ))}
+      {scale.blocks
+        .filter((b) => b.period <= periods)
+        .flatMap((b) => Array.from({ length: Math.ceil((b.b - b.a) / 180) - 1 }, (_, i) => b.a + (i + 1) * 180))
+        .map((t) => <i key={`t${t}`} className="tick" style={{ left: scale.left(t) }} />)}
+    </>
+  );
 }
 
 interface Props {
   stints: Stint[];
+  /** Where the track ends (seconds since tip-off): the end of a quarter or overtime. */
   total: number;
+  /** Quarters and overtimes of this game: each is a block. */
   periods: number;
   blowout?: [number, number][];
   labels?: boolean;
@@ -101,25 +112,22 @@ export function StintBars({ stints: raw, total, periods, blowout = [], labels = 
   const { textPx, outPx, smallPx } = board ? BOARD : big ? BIG : NORMAL;
   const [ref, width] = useWidth<HTMLDivElement>();
   const { stints, pts } = useMemo(() => mergeContinuousPts(raw, rawPts), [raw, rawPts]);
-  const pct = (t: number) => `${((t - from) / (total - from)) * 100}%`;
-  const span = (sec: number) => `${(sec / (total - from)) * 100}%`;
-  const k = total > from ? width / (total - from) : 0;
+  const gaps = useQuarterGaps();
+  const scale = useMemo(() => new QuarterScale(periodAt(total), gaps, from, width), [total, gaps, from, width]);
   const words = from ? clockRange : lengthWords;
-  // RK-5: a stint across a quarter break stays one bar, cut by a notch at each break, each quarter's part in its
-  // own shade with its own minutes; the total only when no part has room.
+  // RK-72: a stint over a quarter's end is one button with a piece in each block and one label, over the gap.
   const shownPts = stints.map((_, i) => (barPoints && pts ? pts[i]! : null));
-  const labs = stints.map((s, i) => barLabels(s, k, shownPts[i]!, textPx, LABEL_PX, words));
-  // RK-38: a bar (or a quarter's part of one) with no room inside gets its time right of it, left of it, or just
-  // above it, never overlapping.
-  const outside = labels && width > 0 ? outsideLabels(unlabelled(stints, labs, shownPts), stints, k, outPx, smallPx, width, from, words) : [];
-  const end = closing && width > 0 ? closingPlace(((stints.at(-1)?.[1] ?? from) - from) * k, outside, outPx(closing), smallPx(closing), width) : null;
+  const labs = stints.map((s, i) => barLabel(s, s[1] > s[0] && width > 0 ? scale.xEnd(s[1]) - scale.x(s[0]) : 0, shownPts[i]!, textPx, LABEL_PX, words));
+  // RK-38: a bar with no room inside gets its time right of it, left of it, or just above it, never overlapping.
+  const outside = labels && width > 0 ? outsideLabels(unlabelled(stints, labs, shownPts), stints, scale, outPx, smallPx, words) : [];
+  const end = closing && width > 0 ? closingPlace(stints.length ? scale.xEnd(stints.at(-1)![1]) : 0, outside, outPx(closing), smallPx(closing), width) : null;
   const hasAbove = outside.some((o) => o.side === 'above') || end?.side === 'above';
   return (
     <div className={`track${hasAbove ? ' has-above' : ''}${big ? ' big' : ''}`} ref={ref}>
+      <TrackGrid periods={periods} scale={scale} />
       {blowout.map(([a, b]) => (
-        <i key={`b${a}`} className="blowout" style={{ left: pct(a), width: span(b - a) }} title="Blowout time" />
+        <i key={`b${a}`} className="blowout" style={{ left: scale.left(a), width: scale.span(a, b) }} title="Blowout time" />
       ))}
-      <TrackGrid periods={periods} total={total} from={from} />
       {end && (
         <span className={`bar-out bar-closing ${end.side}`} style={{ left: end.x }} data-testid="closing-words">
           {closing}
@@ -132,16 +140,15 @@ export function StintBars({ stints: raw, total, periods, blowout = [], labels = 
       ))}
       {stints.map((s, i) => {
         const p = pts ? pts[i]! : null;
-        const lab = labs[i]!;
-        const dur = s[1] - s[0] || 1;
-        const rel = (t: number) => `${((t - s[0]) / dur) * 100}%`;
-        const split = lab.parts.length > 1;
+        const lab = labels ? labs[i]! : null;
+        const parts = scale.partsIn(s[0], s[1]);
+        const split = parts.length > 1;
         return (
           <button
             key={i}
             type="button"
             className={`bar${active && active[0] === s[0] && active[1] === s[1] ? ' active' : ''}${s[1] === s[0] ? ' zero' : ''}${split ? ' split' : ''}`}
-            style={{ left: pct(s[0]), width: `max(3px, ${span(s[1] - s[0])})` }}
+            style={{ left: scale.left(s[0]), width: `max(3px, ${scale.span(s[0], s[1])})` }}
             onPointerEnter={(e) => onHover?.(s, p, e.currentTarget)}
             onPointerLeave={(e) => e.pointerType === 'mouse' && onLeave?.()}
             onFocus={(e) => onHover?.(s, p, e.currentTarget)}
@@ -156,25 +163,19 @@ export function StintBars({ stints: raw, total, periods, blowout = [], labels = 
             title={board ? describeStint(s, p) : undefined}
             {...(HINTS && opens ? { 'data-click': OPEN_CHART, ...(onHover ? { 'data-own-pop': '' } : {}) } : say ? OWN_POP : {})}
             data-testid="pl-stint"
-            data-parts={lab.parts.length}
+            data-parts={parts.length}
             {...(p !== null ? { 'data-pts': p } : {})}
           >
-            {split &&
-              lab.parts.map((part, j) => (
-                <span key={j} className={`bar-part${j % 2 ? ' alt' : ''}`} style={{ left: rel(part.a), width: rel(s[0] + part.b - part.a) }} data-testid="pl-stint-part" data-period={part.period}>
-                  {labels && part.text && !lab.total && <span className="bar-label" data-testid="pl-stint-label">{part.text}</span>}
-                </span>
-              ))}
-            {split && lab.parts.slice(1).map((part) => <i key={`n${part.a}`} className="bar-notch" style={{ left: rel(part.a) }} data-testid="pl-stint-notch" />)}
-            {labels && lab.total && (
-              <span className={split ? 'bar-total' : 'bar-label'} data-testid="pl-stint-label">
-                {lab.total}
+            {split && parts.map((part) => <span key={part.a} className="bar-part" style={{ left: part.left, width: part.width }} data-testid="pl-stint-part" data-period={part.period} />)}
+            {lab && (
+              <span className={split ? 'bar-join' : 'bar-label'} style={split ? { left: scale.labelX(s[0], s[1], outPx(lab)).x - scale.x(s[0]), width: outPx(lab) } : undefined} data-testid="pl-stint-label">
+                {lab}
               </span>
             )}
           </button>
         );
       })}
-      {stints.flatMap((s) => (s[3] ?? []).map((t) => <i key={`f${t}`} className="foul" style={{ left: pct(t) }} title={`Foul ${clockAt(t, false)}`} />))}
+      {stints.flatMap((s) => (s[3] ?? []).map((t) => <i key={`f${t}`} className="foul" style={{ left: scale.left(t, periodAt(t)) }} title={`Foul ${clockAt(t, false)}`} />))}
     </div>
   );
 }

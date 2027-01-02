@@ -38,8 +38,16 @@ function inspectChart(): string[] {
     const who = row.querySelector('.gc-name')?.textContent ?? '?';
     const bars = [...row.querySelectorAll<HTMLElement>('[data-testid=stint]')];
     const labels = [...row.querySelectorAll<HTMLElement>('[data-testid=stint-label]')];
-    if (bars.length !== labels.length) out.push(`${who}: ${bars.length} stints, ${labels.length} labels`);
     const barRects = bars.map((b) => b.getBoundingClientRect());
+    // RK-72: a stint that runs over a quarter's end is two bars with one label, its whole length
+    const runs: { a: number; b: number; left: number; right: number }[] = [];
+    bars.forEach((b, i) => {
+      const [s, e] = [Number(b.dataset.start), Number(b.dataset.end)];
+      const last = runs.at(-1);
+      if (last && last.b === s && last.b > last.a && e > s) Object.assign(last, { b: e, right: barRects[i]!.right });
+      else runs.push({ a: s, b: e, left: barRects[i]!.left, right: barRects[i]!.right });
+    });
+    if (runs.length !== labels.length) out.push(`${who}: ${runs.length} stints, ${labels.length} labels`);
     bars.forEach((b, i) => {
       const dur = Number(b.dataset.end) - Number(b.dataset.start);
       const r = barRects[i]!;
@@ -49,6 +57,9 @@ function inspectChart(): string[] {
         if (ratio === null) ratio = k;
         else if (Math.abs(k - ratio) * dur > 1) out.push(`${who}: bar width not proportional (${r.width} for ${dur}s)`);
       }
+    });
+    runs.forEach((r, i) => {
+      const dur = r.b - r.a;
       const l = labels[i];
       if (!l) return;
       const text = l.textContent ?? '';

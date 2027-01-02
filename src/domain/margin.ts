@@ -31,20 +31,26 @@ export const marginScale = (steps: [number, number][], min = 10) => Math.max(min
 
 /**
  * SVG paths for the strip: `up` fills away leads above the middle line, `down` home leads below it.
- * x = (t − from) × k (the bars' own mapping), y in [0, h] with the zero line at h/2.
+ * x = (t − from) × k (the bars' own mapping), y in [0, h] with the zero line at h/2. `blocks` (RK-72): the quarters' own
+ * blocks, each starting at pixel `x`; the areas stop at a block's end and go on in the next one.
  */
-export function marginPaths(steps: [number, number][], to: number, from: number, k: number, h: number, scale = marginScale(steps)) {
+export function marginPaths(steps: [number, number][], to: number, from: number, k: number, h: number, scale = marginScale(steps), blocks: { a: number; b: number; x: number }[] = [{ a: from, b: to, x: 0 }]) {
   const mid = h / 2;
   const y = (v: number) => mid - (v / scale) * (mid - 1);
   const area = (clip: (v: number) => number) => {
-    let d = `M0 ${mid}`;
-    steps.forEach(([t, v], i) => {
-      const x0 = (t - from) * k;
-      const x1 = ((steps[i + 1]?.[0] ?? to) - from) * k;
-      const yy = y(clip(v));
-      d += ` L${r2(x0)} ${r2(yy)} L${r2(x1)} ${r2(yy)}`;
-    });
-    return `${d} L${r2((to - from) * k)} ${mid} Z`;
+    return blocks
+      .map(({ a, b, x }) => {
+        let d = `M${r2(x)} ${mid}`;
+        steps.forEach(([t, v], i) => {
+          const end = steps[i + 1]?.[0] ?? to;
+          // (a score at the final horn is a step of no width at the very end)
+          if (end < a || t > b || (end === a && t < a) || (t === b && b !== to)) return;
+          const yy = y(clip(v));
+          d += ` L${r2(x + (Math.max(t, a) - a) * k)} ${r2(yy)} L${r2(x + (Math.min(end, b) - a) * k)} ${r2(yy)}`;
+        });
+        return `${d} L${r2(x + (b - a) * k)} ${mid} Z`;
+      })
+      .join(' ');
   };
   return { up: area((v) => Math.max(0, v)), down: area((v) => Math.min(0, v)), mid, scale };
 }

@@ -74,39 +74,20 @@ export function stintSplitText(st: Stint): string {
   return parts.length < 2 ? total : `${total} — ${parts.map((p) => `${periodName(p.period)} ${formatDuration(p.b - p.a)}`).join(', ')}`;
 }
 
-/** What a bar (or a quarter's part of it) says: how long it is, or (RK-53, zoomed) the clock it ran from and to. */
+/** What a bar says: how long it is, or (RK-53, zoomed) the clock it ran from and to. */
 export type BarWords = (a: number, b: number) => string;
 export const lengthWords: BarWords = (a, b) => formatDuration(b - a);
 
-/** Labels on a stint bar: one per part (null = too narrow, the notch still shows), or the total when no part fits. */
-export interface BarLabels {
-  /** Same order and length as stintParts(st). */
-  parts: (StintPart & { text: string | null })[];
-  /** Set when no part has room for its own label: the whole bar's label, as before RK-5 (null = none fits either). */
-  total: string | null;
-}
-
 /**
- * `pxPerSec` = bar scale; `textPx(text)` = width a label needs; `minPx` = narrowest bar that gets any label. Points
- * (`pts`, shown when not null) go once, after the last part's minutes ("12:00 · 17p") when that fits, else are left off.
+ * The one label of a (merged) stint (RK-72: also when it runs over a quarter's end), or null when it does not fit inside.
+ * `barPx` = the bar's width, gaps it crosses included; `textPx(text)` = width a label needs; `minPx` = narrowest bar
+ * that gets any label. Points (`pts`, shown when not null) are added when they fit ("12:00 · 17p").
  */
-export function barLabels(st: Stint, pxPerSec: number, pts: number | null, textPx: (t: string) => number, minPx: number, words: BarWords = lengthWords): BarLabels {
-  const fits = (sec: number, text: string) => sec * pxPerSec >= Math.max(minPx, textPx(text));
-  const withPts = (min: string) => (pts === null ? null : `${min} · ${pts}p`);
-  const parts = stintParts(st).map((p, i, all) => {
-    const min = words(p.a, p.b);
-    const long = i === all.length - 1 && all.length > 1 ? withPts(min) : null;
-    const text = long && fits(p.b - p.a, long) ? long : fits(p.b - p.a, min) ? min : null;
-    return { ...p, text };
-  });
-  if (parts.length > 1 && parts.some((p) => p.text !== null)) return { parts, total: null };
-  // As before RK-5: the total (with points when they fit) on any bar at least minPx wide.
-  const px = (st[1] - st[0]) * pxPerSec;
-  const min = words(st[0], st[1]);
-  const long = withPts(min);
-  // RK-30: the total too is drawn only when its text fits inside the bar.
-  const total = px < Math.max(minPx, textPx(min)) ? null : long && px >= textPx(long) ? long : min;
-  return { parts: parts.map((p) => ({ ...p, text: null })), total };
+export function barLabel(st: Stint, barPx: number, pts: number | null, textPx: (t: string) => number, minPx: number, words: BarWords = lengthWords): string | null {
+  const text = words(st[0], st[1]);
+  if (barPx < Math.max(minPx, textPx(text))) return null;
+  const long = pts === null ? null : `${text} · ${pts}p`;
+  return long && barPx >= textPx(long) ? long : text;
 }
 
 // ---------- RK-38: a short bar's time outside it ----------
@@ -116,7 +97,7 @@ export const OUTSIDE_MIN_SECONDS = 20;
 /** Free pixels between a bar and a label outside it, and between two labels. */
 const OUT_GAP = 3;
 
-/** A bar, or one quarter's part of a bar, with no time inside it. */
+/** A bar with no time inside it. */
 export interface Unlabelled {
   /** Index of its bar in the row. */
   bar: number;
@@ -126,46 +107,47 @@ export interface Unlabelled {
   pts: number | null;
 }
 
-/** The pieces of each bar that have no time inside (`labs[i]` = barLabels of `stints[i]`, points as passed to it). */
-export function unlabelled(stints: Stint[], labs: BarLabels[], pts: (number | null)[]): Unlabelled[] {
-  return stints.flatMap((st, bar) => {
-    const lab = labs[bar]!;
-    if (lab.total !== null) return [];
-    if (lab.parts.every((p) => p.text === null)) return [{ bar, a: st[0], b: st[1], pts: pts[bar] ?? null }];
-    return lab.parts.flatMap((p, j) => (p.text === null ? [{ bar, a: p.a, b: p.b, pts: j === lab.parts.length - 1 ? (pts[bar] ?? null) : null }] : []));
-  });
+/** The bars that have no time inside (`labs[i]` = barLabel of `stints[i]`). */
+export const unlabelled = (stints: Stint[], labs: (string | null)[], pts: (number | null)[]): Unlabelled[] =>
+  stints.flatMap((st, bar) => (labs[bar] === null ? [{ bar, a: st[0], b: st[1], pts: pts[bar] ?? null }] : []));
+
+/** Where moments stand on the row: a QuarterScale. */
+export interface RowScale {
+  x(t: number): number;
+  xEnd(t: number): number;
+  width: number;
 }
 
 export interface OutLabel {
-  /** Index of its bar in the row, and the start of the piece it labels. */
+  /** Index of its bar in the row, and the start of that bar. */
   bar: number;
   a: number;
   text: string;
-  /** Right of the piece, left of it, or above it in small type. */
+  /** Right of the bar, left of it, or above it in small type. */
   side: 'right' | 'left' | 'above';
   x: number;
   w: number;
 }
 
 /**
- * Labels for the pieces with no time inside (`items`, see `unlabelled`), in the order of tries: right of the piece
+ * Labels for the bars with no time inside (`items`, see `unlabelled`), in the order of tries: right of the bar
  * when the gap to the next bar holds it, else left of it, else just above it (`smallPx` measures the small type).
- * `stints` = every bar of the row (what labels must not cover). Points are added only when they still fit. Pieces
+ * `stints` = every bar of the row (what labels must not cover). Points are added only when they still fit. Bars
  * under OUTSIDE_MIN_SECONDS get none. Labels never overlap a bar or each other; one with no room anywhere is left
  * out (the hover / tap text still has it).
  */
 export function outsideLabels(
   items: Unlabelled[],
   stints: Stint[],
-  pxPerSec: number,
+  scale: RowScale,
   textPx: (t: string) => number,
   smallPx: (t: string) => number,
-  width: number,
-  /** RK-53: where the drawn part starts (seconds since tip-off), and what a label says. */
-  from = 0,
+  /** RK-53: what a label says. */
   words: BarWords = lengthWords,
 ): OutLabel[] {
-  const row: [number, number][] = stints.map(([a, b]) => [(a - from) * pxPerSec, (a - from) * pxPerSec + Math.max(3, (b - a) * pxPerSec)]);
+  const { width } = scale;
+  const bar = (a: number, b: number): [number, number] => [scale.x(a), scale.x(a) + Math.max(3, b > a ? scale.xEnd(b) - scale.x(a) : 0)];
+  const row = stints.map(([a, b]) => bar(a, b));
   const above: [number, number][] = [];
   const free = (x: number, w: number, occ: [number, number][]) => x >= 0 && x + w <= width && occ.every(([a, b]) => x + w + OUT_GAP <= a || x >= b + OUT_GAP);
   const out: OutLabel[] = [];
@@ -174,8 +156,8 @@ export function outsideLabels(
     if (dur < OUTSIDE_MIN_SECONDS) continue;
     const min = words(it.a, it.b);
     const texts = it.pts === null ? [min] : [`${min} · ${it.pts}p`, min];
-    const x0 = (it.a - from) * pxPerSec;
-    const w0 = Math.max(3, dur * pxPerSec);
+    const [x0, x1] = bar(it.a, it.b);
+    const w0 = x1 - x0;
     const place = (side: OutLabel['side'], text: string, x: number, w: number, occ: [number, number][]) => {
       occ.push([x, x + w]);
       out.push({ bar: it.bar, a: it.a, text, side, x, w });
@@ -193,7 +175,7 @@ export function outsideLabels(
     for (const text of texts) {
       const w = smallPx(text);
       const centre = Math.max(0, Math.min(width - w, x0 + w0 / 2 - w / 2));
-      // Centred over the piece, else moved sideways (at most its own width) past a label already up there.
+      // Centred over the bar, else moved sideways (at most its own width) past a label already up there.
       const cands = [centre, ...above.flatMap(([a, b]) => [b + OUT_GAP, a - OUT_GAP - w])].filter((x) => Math.abs(x - centre) <= w && free(x, w, above));
       if (cands.length) {
         place('above', text, cands.reduce((best, x) => (Math.abs(x - centre) < Math.abs(best - centre) ? x : best)), w, above);

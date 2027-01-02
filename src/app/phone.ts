@@ -1,6 +1,7 @@
 // Phone layout (RK-4): one breakpoint for the whole app. Must match the `max-width: 767px` media queries in styles.css.
 
 import { useEffect, useState } from 'react';
+import { QUARTER_GAPS, type QuarterGaps } from '../domain/quarterScale.ts';
 import { IN_KIT } from './kit.ts';
 
 export const PHONE_MAX_PX = 767;
@@ -21,6 +22,9 @@ export function usePhone(): boolean {
   }, []);
   return phone;
 }
+
+/** RK-72: the gaps between the quarters' blocks, and between the boxes and names over them. */
+export const useQuarterGaps = (): QuarterGaps => QUARTER_GAPS[usePhone() ? 'phone' : 'desktop'];
 
 /**
  * RK-71 (docs/NARROW.md): the steps between a phone and a big window. `half` = half of a big screen and smaller,

@@ -214,8 +214,6 @@ export function PlayerGames({ c, player, data, team, season, filters, nav, barPo
           ))}
           </>
           )}
-          {/* RK-54: one dashed line at halftime, down all rows */}
-          {IS_PRIVATE && !part && <div className="half-line" aria-hidden data-testid="half-line"><i style={{ left: `${(PARTS.h2.from / total) * 100}%` }} /></div>}
           {only && !rows.length && <p className="muted qp-empty">No game like this with these filters.</p>}
           {rows.map((r) => 'noData' in r ? (
             <NoDataRow key={r.noData.id} e={r.noData} tags={data.tags.get(r.noData.id)} team={team} opp={opp} />
@@ -269,7 +267,7 @@ export function PlayerGames({ c, player, data, team, season, filters, nav, barPo
                     stints={part && show ? partStints(r.stints, null, show).stints : r.stints}
                     total={total}
                     {...(part ? { from: part.from, closing: satTheRest(byId.get(r.gameId)!, team, r.stints) } : {})}
-                    periods={part ? REG_PERIODS : c.periods}
+                    periods={part ? REG_PERIODS : (byId.get(r.gameId)?.periods ?? c.periods)}
                     labels
                     opens
                     big={IS_PRIVATE && !phone}

@@ -3,6 +3,7 @@
 import { test, expect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { CURRENT, noSidewaysScroll, settle } from './helpers.ts';
+import { blocksUnderNames } from './quarters.ts';
 
 test('phone: lines, boxes, squares and the pop-up; no sideways scroll', async ({ page }) => {
   mkdirSync('screenshots', { recursive: true });
@@ -15,6 +16,7 @@ test('phone: lines, boxes, squares and the pop-up; no sideways scroll', async ({
   expect(tops).toHaveLength(4);
   expect(new Set(tops).size).toBe(2); // two by two (RK-55)
   await expect(page.getByTestId('pv-statline').first()).toContainText(/^1st half \d+:\d\d · 2nd half \d+:\d\d · /);
+  await blocksUnderNames(page, '[data-testid=player-grid] .axis-labels span', '[data-testid=game-row] .track'); // RK-72
   await noSidewaysScroll(page, 'player page');
   await page.screenshot({ path: 'screenshots/phone-rk54.png' });
 

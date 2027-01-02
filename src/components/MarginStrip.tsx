@@ -3,6 +3,7 @@
 
 import { useMemo } from 'react';
 import { finalMarginText, marginPaths, marginSteps } from '../domain/margin.ts';
+import { NO_GAPS, QuarterScale, type QuarterGaps } from '../domain/quarterScale.ts';
 import { gameLength } from '../domain/time.ts';
 import type { Game } from '../domain/types.ts';
 
@@ -10,11 +11,13 @@ export const MARGIN_STRIP_PX = 34;
 /** The Q4 tab must fit the window without scrolling (28 players in the worst real game), so its strip is thinner. */
 export const Q4_MARGIN_STRIP_PX = 24;
 
-export function MarginSvg({ g, from = 0, width, height = MARGIN_STRIP_PX }: { g: Game; from?: number; width: number; height?: number }) {
+export function MarginSvg({ g, from = 0, width, height = MARGIN_STRIP_PX, gaps = NO_GAPS }: { g: Game; from?: number; width: number; height?: number; /** RK-72: the quarters are separate blocks. */ gaps?: QuarterGaps }) {
   const to = gameLength(g.periods);
   const steps = useMemo(() => marginSteps(g, from, to), [g, from, to]);
-  const k = width / (to - from);
-  const p = marginPaths(steps, to, from, k, height);
+  const scale = new QuarterScale(g.periods, gaps, from, width);
+  const k = scale.k;
+  const blocks = gaps === NO_GAPS ? [{ a: from, b: to, x: 0 }] : scale.blocks.map(({ a, b }) => ({ a, b, x: scale.x(a) }));
+  const p = marginPaths(steps, to, from, k, height, undefined, blocks);
   return (
     <svg
       className="margin-svg"
@@ -30,7 +33,9 @@ export function MarginSvg({ g, from = 0, width, height = MARGIN_STRIP_PX }: { g:
     >
       <path className="margin-away" d={p.up} data-testid="margin-away" />
       <path className="margin-home" d={p.down} data-testid="margin-home" />
-      <line className="margin-zero" x1={0} x2={width} y1={p.mid} y2={p.mid} />
+      {blocks.map((b) => (
+        <line key={b.a} className="margin-zero" x1={b.x} x2={b.x + (b.b - b.a) * k} y1={p.mid} y2={p.mid} />
+      ))}
     </svg>
   );
 }

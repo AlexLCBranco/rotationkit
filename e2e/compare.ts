@@ -11,7 +11,7 @@ export const half = (page: Page, n: 1 | 2) => page.locator(`[data-testid=compare
 export async function oneScale(page: Page) {
   const box = async (h: Locator) => {
     await expect(h.getByTestId('pl-stint').first()).toBeVisible();
-    return h.locator('.track').evaluateAll((els) => els.map((e) => [e.getBoundingClientRect().left, e.getBoundingClientRect().width, e.querySelectorAll('.divider').length].map((x) => Math.round(x * 10) / 10).join()));
+    return h.locator('.track').evaluateAll((els) => els.map((e) => [e.getBoundingClientRect().left, e.getBoundingClientRect().width, ...[...e.querySelectorAll('.block')].slice(0, 4).map((b) => b.getBoundingClientRect().left)].map((x) => Math.round(x * 10) / 10).join()));
   };
   const tracks = [...(await box(half(page, 1))), ...(await box(half(page, 2)))];
   expect(new Set(tracks).size, tracks.join(' | ')).toBe(1);

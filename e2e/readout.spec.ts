@@ -4,6 +4,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { cursorInfo } from '../src/domain/gameChart.ts';
 import { gameLength } from '../src/domain/time.ts';
+import { xIn } from './quarters.ts';
 import type { Game } from '../src/domain/types.ts';
 
 const load = (season: string, id: string) => JSON.parse(readFileSync(`data/${season}/games/${id}.json`, 'utf8')) as Game;
@@ -23,7 +24,7 @@ async function hoverAt(page: Page, g: Game, id: number, t: number, dx = 0) {
   await row(page, id).scrollIntoViewIfNeeded();
   const b = (await track.boundingBox())!;
   // whole pixels, as a real mouse (a click reports whole pixels; a fractional hover could fall a second away from it)
-  await page.mouse.move(Math.round(b.x + (t / gameLength(g.periods)) * b.width + dx), Math.round(b.y + b.height - 6));
+  await page.mouse.move(Math.round(b.x + xIn(b.width, t, g.periods) + dx), Math.round(b.y + b.height - 6));
   await expect(tip(page)).toHaveAttribute('data-player', String(id));
 }
 /** Readout lineups in the DOM: team → [{id, fouls, me}]. */

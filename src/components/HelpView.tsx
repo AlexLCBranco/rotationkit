@@ -126,6 +126,7 @@ export function HelpView({ route, season }: { route: Extract<Route, { view: 'hel
               Real example: the first bar above says {formatMin(first[1] - first[0])}. He played {formatMin(first[1] - first[0])} before his first rest.
             </p>
           )}
+          <p>There is a small gap between two quarters, and a bigger gap at halftime. If he stays on the court after a quarter ends, his bar goes on after the gap. It is still one stretch, so it has one number, and the number stands over the gap.</p>
           <p>{insideLabelRule()}</p>
           <p>If you turn on "Points on the bars", a bar can say "12:00 · 8p". That means 12 minutes on the court and 8 points scored in that time.</p>
           {IS_PRIVATE && (

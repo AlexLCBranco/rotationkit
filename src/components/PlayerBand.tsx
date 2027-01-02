@@ -12,10 +12,12 @@ import { averageShots } from '../app/stintWords.ts';
 import { lineTotals } from '../domain/stintLine.ts';
 import { playerSquare, SQUARE_WORDS } from '../domain/playerSquares.ts';
 import { PARTS, partAverage, overtime, type ShowPart } from '../domain/showPart.ts';
-import { formatClock, periodEnd, periodLength, REG_PERIODS, REGULATION_LEN } from '../domain/time.ts';
+import { formatClock, REG_PERIODS, REGULATION_LEN } from '../domain/time.ts';
 import type { Filters as F } from '../domain/patterns.ts';
 import { boxesHelp, type QuarterBox } from '../domain/quarterPatterns.ts';
 import { useElementWidth } from '../app/hooks.ts';
+import { useQuarterGaps } from '../app/phone.ts';
+import { QuarterScale } from '../domain/quarterScale.ts';
 import { AxisLabels, periodLabel, ZoomAxis } from './Axis.tsx';
 import { PatternLines, type LinePicks } from './PatternBoxes.tsx';
 import type { PlayerSelection } from './PlayerGames.tsx';
@@ -172,17 +174,22 @@ export function FirstChangeLine({ c, picks, periods }: { c: PlayerSelection; pic
 }
 
 /** Narrowest quarter (px) that holds a First change box: "Starts, rests 7:00 to 3:30, finishes · 3 games" on two lines. */
-const BOX_MIN_PX = 170;
+const BOX_MIN_PX = 167;
 
 /** The chart's heading (a computer): the first line of the rows' grid, on the rows' own columns. */
 export function PlayerBand({ c, player, team, show, summary, picks, only, chip }: Common & { summary: ReactNode; picks: LinePicks; only: ReadonlySet<string> | null; /** The picked line's name; a click lists all games again. */ chip: ReactNode }) {
   const part = show && PARTS[show];
   const boxes = part ? c.boxes.filter((x) => part.periods.includes(x.period)) : c.boxes;
-  const total = part ? part.to - part.from : periodEnd(c.periods);
+  // RK-72: the boxes stand on the bars' own scale, so each is exactly over its quarter's block
+  const gaps = useQuarterGaps();
   // too narrow a window: the boxes' words would not fit over their quarters, so they stand in a line of their own
   const [bars, barsW] = useElementWidth<HTMLDivElement>();
-  const over = !barsW || (periodLength(1) / total) * barsW >= BOX_MIN_PX;
-  const width = (p: number) => ({ width: `${(periodLength(p) / total) * 100}%` });
+  const scale = new QuarterScale(part ? REG_PERIODS : c.periods, gaps, part?.from ?? 0, barsW);
+  const over = !barsW || scale.blockWidth(REG_PERIODS) >= BOX_MIN_PX;
+  const width = (p: number) => {
+    const b = scale.blocks.find((x) => x.period === p)!;
+    return { width: scale.span(b.a, b.b), marginLeft: b.before };
+  };
   return (
     <>
     {!over && <FirstChangeLine c={c} picks={picks} periods={part?.periods} />}

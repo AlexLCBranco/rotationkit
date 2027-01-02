@@ -26,15 +26,17 @@ test('1920 x 950: the first row starts by 300 px, each box is over its quarter, 
   // (the row's cell, not the bar in it: a short bar's time stands over it and moves the bar down 11 px)
   expect((await page.getByTestId('game-row').first().locator('.strip').boundingBox())!.y).toBeLessThanOrEqual(300);
 
-  const track = (await page.getByTestId('game-row').first().locator('.track').boundingBox())!;
-  const total = 2880 + 300; // his season has an overtime game: every row is that wide
   for (const q of [1, 2, 3, 4]) {
     const b = (await page.locator(`[data-testid=sit-box][data-q="${q}"]`).boundingBox())!;
-    expect(Math.abs(b.x - (track.x + (((q - 1) * 720) / total) * track.width)), `Q${q}`).toBeLessThanOrEqual(2);
-    expect(b.width).toBeLessThanOrEqual((720 / total) * track.width);
+    // RK-72: exactly its quarter's block
+    const block = (await page.getByTestId('game-row').first().locator(`[data-testid=quarter-block][data-period="${q}"]`).boundingBox())!;
+    expect(Math.abs(b.x - block.x), `Q${q}`).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(b.width - block.width), `Q${q}`).toBeLessThanOrEqual(0.5);
   }
-  const line = (await page.getByTestId('half-line').locator('i').boundingBox())!;
-  expect(Math.abs(line.x - (track.x + (1440 / total) * track.width))).toBeLessThanOrEqual(2);
+  await expect(page.getByTestId('half-line')).toHaveCount(0);
+  // overtime: a fifth block, only in the game that had one
+  await expect(page.locator(`[data-testid=game-row][data-game="${LAC}"]`).getByTestId('quarter-block')).toHaveCount(5);
+  await expect(page.locator(`[data-testid=game-row]:not([data-game="${LAC}"])`).first().getByTestId('quarter-block')).toHaveCount(4);
   // the sentence and the squares start where the dates start
   const left = (await page.getByTestId('game-row').first().locator('.pv-when').boundingBox())!.x;
   for (const id of ['selection-label', 'player-squares']) expect(Math.abs((await page.getByTestId(id).boundingBox())!.x - left), id).toBeLessThanOrEqual(1);

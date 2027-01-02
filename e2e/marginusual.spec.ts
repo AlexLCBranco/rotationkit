@@ -1,5 +1,6 @@
 // Score margin strip (Games + Q4) and the "Usual" overlay (Games).
 
+import { xIn } from './quarters.ts';
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { marginSteps } from '../src/domain/margin.ts';
@@ -16,14 +17,14 @@ const teamGames = (team: string) =>
 
 /** x of every vertical edge in an SVG step path (pairs of points with the same x), as written (0.01 px). */
 const edges = (d: string) => {
-  const pts = d.replace(/^M/, '').split(' L').map((p) => p.split(' ').map(Number) as [number, number]);
-  return pts.slice(1, -1).map(([x]) => x);
+  const pts = d.replace(/ Z/g, '').replace(/^M/, '').split(/ [LM]/).map((p) => p.split(' ').map(Number) as [number, number]);
+  return pts.map(([x]) => x);
 };
 /** The path rounds to 0.01 px; rounding both sides again to 0.1 px failed for some fonts (a 12.345 → 12.35 → 12.4 vs
  * 12.3 tie), so compare unrounded, within the path's own rounding. */
 const hasEdge = (xs: number[], x: number) => xs.some((e) => Math.abs(e - x) <= 0.006);
 
-async function stripMatchesAxis(page: Page, trackSel: string, from: number) {
+async function stripMatchesAxis(page: Page, trackSel: string, from: number, x = (_width: number, t: number, k: number) => (t - from) * k) {
   const g = load(GAME);
   const strip = page.getByTestId('margin-strip');
   await expect(strip).toBeVisible();
@@ -34,15 +35,15 @@ async function stripMatchesAxis(page: Page, trackSel: string, from: number) {
   const k = Number(await strip.getAttribute('data-k'));
   const d = (await page.getByTestId('margin-away').getAttribute('d'))! + (await page.getByTestId('margin-home').getAttribute('d'))!;
   const xs = edges(d);
-  // Every lead change of the stored margin timeline is an edge at (t − from) × k (the bars' mapping).
-  for (const [t] of marginSteps(g, from).slice(1, 30)) expect(hasEdge(xs, (t - from) * k), `edge at t=${t}`).toBe(true);
+  // Every lead change of the stored margin timeline is an edge where the bars have that moment.
+  for (const [t] of marginSteps(g, from).slice(1, 30)) expect(hasEdge(xs, x(sb.width, t, k)), `edge at t=${t}`).toBe(true);
   return { g, k, sb };
 }
 
 test('Games: the strip sits on the bars\' axis; edges at the margin changes; final margin; cursor lines up', async ({ page }) => {
   await page.goto(`/game/${GAME}`);
   await expect(page.getByTestId('gc-player-row').first()).toBeVisible();
-  const { g, k, sb } = await stripMatchesAxis(page, '[data-testid=gc-player-row] .gc-track', 0);
+  const { g, sb } = await stripMatchesAxis(page, '[data-testid=gc-player-row] .gc-track', 0, (w, t) => xIn(w, t, load(GAME).periods));
   // Above the first team's quarter timeline.
   const axis = (await page.locator('.gc-axis').first().boundingBox())!;
   expect(sb.y + sb.height).toBeLessThanOrEqual(axis.y + 1);
@@ -50,13 +51,13 @@ test('Games: the strip sits on the bars\' axis; edges at the margin changes; fin
   // A stint's bar starts at the same x as the strip's time for that moment.
   const bar = page.getByTestId('stint').nth(3);
   const start = Number(await bar.getAttribute('data-start'));
-  expect(Math.abs((await bar.boundingBox())!.x - (sb.x + start * k))).toBeLessThan(0.6);
+  expect(Math.abs((await bar.boundingBox())!.x - (sb.x + xIn(sb.width, start, g.periods)))).toBeLessThan(0.6);
   // Hovering a row: the lineup cursor is at the readout's moment on the strip's axis.
   const tb = (await page.getByTestId('gc-player-row').nth(2).locator('.gc-track').boundingBox())!;
   await page.mouse.move(tb.x + tb.width * 0.4, tb.y + 10);
   const t = Number(await page.getByTestId('chart-tip').getAttribute('data-t'));
   const line = (await page.getByTestId('cursor-line').boundingBox())!;
-  expect(Math.abs(line.x - (sb.x + t * k))).toBeLessThan(1);
+  expect(Math.abs(line.x - (sb.x + xIn(sb.width, t, g.periods)))).toBeLessThan(1);
   // The cursor crosses the strip.
   expect(line.y).toBeLessThanOrEqual(sb.y);
   // Garbage time shading stays.

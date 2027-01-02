@@ -7,7 +7,7 @@
 
 import { ClickLine } from './Hints.tsx';
 import { byMouse, hintOf, HINTS, OWN_POP } from '../app/hints.ts';
-import { usePhone, useTapOutside } from '../app/phone.ts';
+import { usePhone, useQuarterGaps, useTapOutside } from '../app/phone.ts';
 import { createPortal } from 'react-dom';
 import { drawnScale, IN_KIT, POP_EVENTS, popRoot, sizePop } from '../app/kit.ts';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -20,13 +20,15 @@ import { teamName } from '../app/teams.ts';
 import { CHART, CHART_BOARD, CHART_COMPACT, type ChartGeo } from '../domain/config.ts';
 import type { ReadoutSettings } from '../app/readoutSettings.ts';
 import {
-  axisTicks, clockLabel, foulReadout, hoverReadout, layoutRow, periodName, scoreAt, timelineWidth, type HoverReadout, type LineupSegment, type RowLayout,
+  clockLabel, foulReadout, hoverReadout, layoutRow, periodName, scoreAt, timelineWidth, type HoverReadout, type LineupSegment, type RowLayout,
 } from '../domain/gameChart.ts';
 import { blowoutIntervals } from '../domain/patterns.ts';
-import { gameLength, periodEnd, periodStart } from '../domain/time.ts';
+import { gameLength } from '../domain/time.ts';
 import type { Game, PlayerGame, Stint, TeamInfo } from '../domain/types.ts';
 import { Headshot, TeamLogo } from './Headshot.tsx';
 import { PlayerLink, TeamLink } from './Links.tsx';
+import { QuarterBands, QuarterNames } from './Axis.tsx';
+import { QUARTER_GAPS, QuarterScale, type QuarterGaps } from '../domain/quarterScale.ts';
 import { MarginLabel, MarginSvg } from './MarginStrip.tsx';
 import { usualAt, usualLine, usualStintAt, type Usual } from '../domain/usual.ts';
 import { seasonOf } from '../domain/season.ts';
@@ -157,7 +159,7 @@ function boardCols(g: Game) {
   const names = [g.home.tri, g.away.tri].flatMap((tri) => [...shortNames([...g.players, ...(g.inactive ?? [])].filter((p) => p.team === tri)).values()]);
   return { left: Math.ceil(Math.max(90, ...names.map((n) => textWidth(n, "600 13px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"))) + 64), pf: 28 };
 }
-const boardTimeline = (g: Game) => (gameLength(g.periods) / 60) * CHART_BOARD.minPxPerMinute;
+const boardTimeline = (g: Game) => (gameLength(g.periods) / 60) * CHART_BOARD.minPxPerMinute + new QuarterScale(g.periods, QUARTER_GAPS.desktop).gapPx;
 /** The narrowest the whiteboard's chart can be drawn. */
 export const boardChartWidth = (g: Game) => boardCols(g).left + boardTimeline(g) + boardCols(g).pf;
 
@@ -171,11 +173,11 @@ export function GameChart({ g, trouble, cursor, setCursor, names, segments, read
   const cols = useMemo(() => (board ? boardCols(g) : phone ? COLS.phone : { left: leftW, pf: COLS.desktop.pf }), [board, phone, g, leftW]);
   const [boxRef, boxW] = useWidth<HTMLDivElement>();
   const total = gameLength(g.periods);
+  const gaps = useQuarterGaps();
   const room = Math.max(0, boxW - cols.left - cols.pf);
-  const W = board ? Math.max(boardTimeline(g), room) : timelineWidth(g.periods, room);
-  const k = W / total;
+  const W = board ? Math.max(boardTimeline(g), room) : timelineWidth(g.periods, room, gaps);
+  const scale = useMemo(() => new QuarterScale(g.periods, gaps, 0, W), [g.periods, gaps, W]);
   const blowout = useMemo(() => blowoutIntervals(g), [g]);
-  const ticks = useMemo(() => axisTicks(g.periods), [g.periods]);
   const contentRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
   // Text of the hovered item (stint / foul tick / DNP); a ref so the move handler sees it in the same event.
@@ -191,7 +193,7 @@ export function GameChart({ g, trouble, cursor, setCursor, names, segments, read
   const local = (clientX: number) => (clientX - contentRef.current!.getBoundingClientRect().left) / drawnScale(contentRef.current);
   const tAt = (x: number) => {
     const tx = x - cols.left;
-    return tx < 0 || tx > W ? null : Math.max(0, Math.min(total, tx / k));
+    return tx < 0 || tx > W ? null : scale.tAt(tx);
   };
   const cursorText = (t: number) => {
     const [h, a] = scoreAt(g, t);
@@ -289,7 +291,7 @@ export function GameChart({ g, trouble, cursor, setCursor, names, segments, read
             <MarginLabel g={g} />
           </div>
           <div className="gc-track" {...OWN_POP} style={{ width: W }}>
-            <MarginSvg g={g} width={W} {...(compact || board ? { height: 18 } : {})} />
+            <MarginSvg g={g} width={W} gaps={gaps} {...(compact || board ? { height: 18 } : {})} />
           </div>
           <div className="gc-pf gc-sticky-r" />
         </div>
@@ -302,10 +304,9 @@ export function GameChart({ g, trouble, cursor, setCursor, names, segments, read
             axis={!(compact || board) || i === 0}
             g={g}
             team={team}
-            W={W}
-            k={k}
+            scale={scale}
+            gaps={gaps}
             blowout={blowout}
-            ticks={ticks}
             trouble={trouble}
             points={readout.barPoints && !!g.stintPts}
             show={show}
@@ -315,7 +316,7 @@ export function GameChart({ g, trouble, cursor, setCursor, names, segments, read
           />
         ))}
         {cursor && (
-          <div className="gc-cursor" style={{ left: cols.left + cursor.t * k }} data-testid="cursor-line" data-capture-exclude="true">
+          <div className="gc-cursor" style={{ left: cols.left + scale.x(cursor.t) }} data-testid="cursor-line" data-capture-exclude="true">
             <span
               className="gc-cursor-handle"
               onPointerDown={(e) => {
@@ -372,10 +373,9 @@ function TeamRows({
   compact,
   board,
   axis,
-  W,
-  k,
+  scale,
+  gaps,
   blowout,
-  ticks,
   trouble,
   points,
   show,
@@ -390,10 +390,9 @@ function TeamRows({
   board: boolean;
   /** Show the clock axis row (compact, whiteboard: only above the first team, shared by both). */
   axis: boolean;
-  W: number;
-  k: number;
+  scale: QuarterScale;
+  gaps: QuarterGaps;
   blowout: [number, number][];
-  ticks: { t: number; label: string; period: number }[];
   trouble: boolean;
   /** Points on the bars (readout setting, only for game files with points per stint). */
   points: boolean;
@@ -416,16 +415,9 @@ function TeamRows({
   ];
   const band = (
     <>
-      <i className="gc-band" style={{ top: geo.laneTopPx, height: geo.barPx }} />
-      {ticks.map((x) =>
-        x.t === periodStart(x.period) ? (
-          x.period > 1 && <i key={x.t} className="gc-divider" style={{ left: x.t * k, top: geo.laneTopPx, height: geo.barPx }} />
-        ) : (
-          <i key={x.t} className="gc-grid" style={{ left: x.t * k, top: geo.laneTopPx, height: geo.barPx }} />
-        ),
-      )}
-      {blowout.map(([a, b]) => (
-        <i key={`b${a}`} className="gc-blowout" style={{ left: a * k, width: (b - a) * k, top: geo.laneTopPx, height: geo.barPx }} />
+      <QuarterBands scale={scale} top={geo.laneTopPx} height={geo.barPx} />
+      {blowout.flatMap(([a, b]) => scale.pieces(a, b)).map((b) => (
+        <i key={`b${b.a}`} className="gc-blowout" style={{ left: b.x, width: b.w, top: geo.laneTopPx, height: geo.barPx }} />
       ))}
     </>
   );
@@ -476,26 +468,17 @@ function TeamRows({
           </span>
           <span className="gc-min">MIN</span>
         </div>
-        <div className="gc-track" {...OWN_POP} style={{ width: W }}>
-          {Array.from({ length: g.periods }, (_, i) => (
-            <span key={i} className="gc-qname" style={{ left: periodStart(i + 1) * k, width: (periodEnd(i + 1) - periodStart(i + 1)) * k }}>
-              {periodName(i + 1)}
-            </span>
-          ))}
-          {!board && ticks.map((x) => (
-            <span key={x.t} className="gc-clock" style={{ left: x.t * k }}>
-              {x.label}
-            </span>
-          ))}
+        <div className="gc-track" {...OWN_POP} style={{ width: scale.width }}>
+          <QuarterNames scale={scale} clocks={!board} />
         </div>
         <div className="gc-pf gc-sticky-r gc-colhead" title={board ? 'Fouls' : undefined}>PF</div>
       </div>}
       {starters.map((p) => (
-        <PlayerRow key={p.id} p={p} g={g} W={W} k={k} trouble={trouble} points={points} compact={compact} board={board} band={band} show={show} leave={leave} usual={usual?.get(p.id) ?? null} name={nameOf(p)} />
+        <PlayerRow key={p.id} p={p} g={g} scale={scale} gaps={gaps} trouble={trouble} points={points} compact={compact} board={board} band={band} show={show} leave={leave} usual={usual?.get(p.id) ?? null} name={nameOf(p)} />
       ))}
       {bench.length > 0 && <div className="gc-bench-divider" aria-hidden />}
       {bench.map((p) => (
-        <PlayerRow key={p.id} p={p} g={g} W={W} k={k} trouble={trouble} points={points} compact={compact} board={board} band={band} show={show} leave={leave} usual={usual?.get(p.id) ?? null} name={nameOf(p)} />
+        <PlayerRow key={p.id} p={p} g={g} scale={scale} gaps={gaps} trouble={trouble} points={points} compact={compact} board={board} band={band} show={show} leave={leave} usual={usual?.get(p.id) ?? null} name={nameOf(p)} />
       ))}
       {board && dnp.length > 0 && (
         <p className="gc-board-dnp" data-testid="board-dnp">
@@ -531,7 +514,7 @@ function TeamRows({
             {nameOf(p)}
             <span className="gc-min muted">—</span>
           </div>
-          <div className="gc-track" {...OWN_POP} style={{ width: W }}>
+          <div className="gc-track" {...OWN_POP} style={{ width: scale.width }}>
             {/* The reason, readable without hovering: kind tag + the source's detail. */}
             <span className="gc-dnp-reason" data-testid="dnp-reason">
               <span className={`dnp-tag ${p.label.kind}`} data-testid="dnp-tag">
@@ -547,11 +530,14 @@ function TeamRows({
   );
 }
 
+/** RK-72: a label over the gap is this much lower than the bar, above and below, so the gap still shows. */
+const overGapInset = (barPx: number) => (barPx >= 18 ? 4 : 1);
+
 function PlayerRow({
   p,
   g,
-  W,
-  k,
+  scale,
+  gaps,
   usual,
   trouble,
   points,
@@ -564,8 +550,8 @@ function PlayerRow({
 }: {
   p: PlayerGame;
   g: Game;
-  W: number;
-  k: number;
+  scale: QuarterScale;
+  gaps: QuarterGaps;
   usual: Usual | null;
   trouble: boolean;
   points: boolean;
@@ -577,7 +563,7 @@ function PlayerRow({
   name: React.ReactNode;
 }) {
   const geo: ChartGeo = board ? CHART_BOARD : compact ? CHART_COMPACT : CHART;
-  const r: RowLayout = useMemo(() => layoutRow(p, g.periods, W, { trouble, points, compact, board }), [p, g.periods, W, trouble, points, compact, board]);
+  const r: RowLayout = useMemo(() => layoutRow(p, g.periods, scale.width, { trouble, points, compact, board, gaps, join: true }), [p, g.periods, scale, trouble, points, compact, board, gaps]);
   const y = { top: 0, bar: geo.laneTopPx, bottom: geo.laneTopPx + geo.barPx };
   return (
     <div className="gc-row" data-testid="gc-player-row" data-player={p.id}>
@@ -588,17 +574,17 @@ function PlayerRow({
           {formatMin(totalPlayed(p))}
         </span>
       </div>
-      <div className="gc-track" {...OWN_POP} style={{ width: W, height: r.height }}>
+      <div className="gc-track" {...OWN_POP} style={{ width: scale.width, height: r.height }}>
         {band}
         {/* Usual stints: behind the bars, never taking pointer events or space. */}
-        {!board && usual?.stints.map((u) => (
+        {!board && usual?.stints.flatMap((u) => scale.pieces(u.start, u.end)).map((u) => (
           <i
-            key={`u${u.start}`}
+            key={`u${u.a}`}
             className="gc-usual"
-            style={{ left: u.start * k, width: (u.end - u.start) * k, top: geo.laneTopPx - 2, height: geo.barPx + 4 }}
+            style={{ left: u.x, width: u.w, top: geo.laneTopPx - 2, height: geo.barPx + 4 }}
             data-testid="usual-stint"
-            data-start={u.start}
-            data-end={u.end}
+            data-start={u.a}
+            data-end={u.b}
           />
         ))}
         {r.bars.map((b, i) => (
@@ -617,12 +603,12 @@ function PlayerRow({
           </div>
         ))}
         {/* the whiteboard's rows have no lane for foul numbers: a mark on the bar, as on a player's bars */}
-        {board && (p.fouls ?? []).map(([t], i) => <i key={`f${i}`} className="gc-foul-mark" style={{ left: t * k }} data-testid="foul-mark" data-t={t} />)}
-        {r.bars.map((b, i) => (
+        {board && (p.fouls ?? []).map(([t, period], i) => <i key={`f${i}`} className="gc-foul-mark" style={{ left: scale.x(t, period) }} data-testid="foul-mark" data-t={t} />)}
+        {r.bars.map((b, i) => !b.goesOn && (
           <span
             key={`l${i}`}
-            className={`gc-label${b.label.inside ? ' in' : ` out lane-${b.label.lane}`}`}
-            style={{ left: b.label.x, width: b.label.w, top: y[b.label.lane], height: b.label.lane === 'bar' ? geo.barPx : geo.laneTopPx }}
+            className={`gc-label${b.label.inside ? ' in' : ` out lane-${b.label.lane}`}${b.label.over ? ` over ${trouble ? `lvl-${b.label.over}` : 'lvl-neutral'}` : ''}`}
+            style={{ left: b.label.x, width: b.label.w, top: y[b.label.lane] + (b.label.over ? overGapInset(geo.barPx) : 0), height: b.label.lane === 'bar' ? geo.barPx - (b.label.over ? 2 * overGapInset(geo.barPx) : 0) : geo.laneTopPx }}
             data-testid="stint-label"
             data-inside={b.label.inside}
             data-lane={b.label.lane}

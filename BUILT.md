@@ -4,6 +4,10 @@ Shipped work only, newest first. Planned work is in `FEATURE_BACKLOG.md`, never 
 Entries dated before 2026-11-16 were backfilled from the git commit messages (data, docs, test-only, merge and
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2027-01-02
+- RK-72 — Quarters are four separate blocks (v0.50.0)
+  Every chart of a whole game is cut into a block per quarter, right under its box or name, with a wider gap at halftime; a stretch that goes on after a quarter ends has one number, over the gap.
+
 ## 2026-12-31
 - Narrow windows: also with wider letters (v0.49.1)
   On a computer or phone whose own letters are wider, the tables on a player's page and the names on Home fit too.

@@ -153,7 +153,7 @@ function BarsRow({ r, c, season, team, filters }: Who & { r: ListRow; c: PlayerS
         )}
       </span>
       {!('out' in r) && r.played ? (
-        <StintBars stints={r.stints} total={periodEnd(c.periods)} periods={c.periods} labels board pts={g.stintPts ? (r.ptsS ?? r.stints.map(() => 0)) : null} barPoints={DEFAULT_READOUT.barPoints} />
+        <StintBars stints={r.stints} total={periodEnd(c.periods)} periods={g.periods} labels board pts={g.stintPts ? (r.ptsS ?? r.stints.map(() => 0)) : null} barPoints={DEFAULT_READOUT.barPoints} />
       ) : (
         <span className="wb-out" title={why?.detail || undefined}>
           Did not play · {'out' in r ? `out${r.out.estimated ? ' (estimated)' : ''}` : why!.tag}

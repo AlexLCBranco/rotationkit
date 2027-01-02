@@ -6,6 +6,7 @@ import { blowoutIntervals } from './patterns.ts';
 import { formatClock, formatDuration, gameLength, periodAt, periodEnd, REG_PERIODS } from './time.ts';
 import type { Game, PlayerGame, Stint } from './types.ts';
 import { stintPoints } from './stints.ts';
+import { NO_GAPS, QuarterScale, type QuarterGaps } from './quarterScale.ts';
 
 // ---------- fouls ----------
 
@@ -281,7 +282,10 @@ export interface BarLayout {
   segments: (Segment & { x: number; w: number })[];
   /** Points in this stint, when shown on the bar (`points` option); null otherwise. */
   pts: number | null;
-  label: Box & { text: string; inside: boolean };
+  /** `over`: this label stands over the gap between two quarters, on a bar of this color. */
+  label: Box & { text: string; inside: boolean; over?: Trouble };
+  /** RK-72: this bar goes on from the one before the gap, whose label speaks for both: none of its own. */
+  goesOn: boolean;
 }
 export interface TickLayout extends FoulMark {
   x: number;
@@ -302,8 +306,8 @@ export interface RowLayout {
   height: number;
 }
 
-/** Timeline width for a container: never below the minimum scale. */
-export const timelineWidth = (periods: number, containerPx: number) => Math.max(containerPx, (gameLength(periods) / 60) * CHART.minPxPerMinute);
+/** Timeline width for a container: never below the minimum scale (the gaps between quarters come on top). */
+export const timelineWidth = (periods: number, containerPx: number, gaps: QuarterGaps = NO_GAPS) => Math.max(containerPx, (gameLength(periods) / 60) * CHART.minPxPerMinute + new QuarterScale(periods, gaps).gapPx);
 
 export const durationText = (sec: number) => formatDuration(sec);
 export const labelWidth = (text: string) => text.length * CHART.labelCharPx + 2 * CHART.labelPadPx;
@@ -328,36 +332,39 @@ function nearestFree(desired: number, w: number, occ: Occ, min: number, max: num
  * view uses from = start of Q4): x is measured from there and only stints, fouls and PF badges from that period on are
  * laid out. Foul numbers stay cumulative over the whole game.
  * `board` (RK-49, the whiteboard's chart): only bars, with their minutes inside or beside them; no foul numbers or badges.
+ * `gaps` (RK-72): the quarters are separate blocks. `join`: a stint that runs over a quarter's end (stored as one per
+ * quarter) has one label, its whole length, over the gap.
  */
-export function layoutRow(p: PlayerGame, periods: number, width: number, opts: { trouble?: boolean; from?: number; points?: boolean; compact?: boolean; board?: boolean } = {}): RowLayout {
+export function layoutRow(p: PlayerGame, periods: number, width: number, opts: { trouble?: boolean; from?: number; points?: boolean; compact?: boolean; board?: boolean; gaps?: QuarterGaps; join?: boolean } = {}): RowLayout {
   const from = opts.from ?? 0;
   const firstPeriod = periodAt(from + 0.05);
-  const total = gameLength(periods) - from;
-  const k = width / total;
+  const scale = new QuarterScale(periods, opts.gaps ?? NO_GAPS, from, width);
+  const k = scale.k;
   const occ: Record<Lane, Occ> = { top: [], bar: [], bottom: [] };
   // One bar per stint as stored: stints never cross a quarter, so bars split at quarter lines like the reference chart.
   const display = from ? p.stints.filter((st) => st[0] >= from) : p.stints;
   const marks = opts.board ? [] : from ? foulMarks(p).filter((m) => m.period >= firstPeriod) : foulMarks(p);
 
   // Bars (fixed geometry, proportional to time).
-  const bars: BarLayout[] = display.map((st) => {
-    const x = (st[0] - from) * k;
+  const bars: BarLayout[] = display.map((st, i) => {
+    const x = scale.x(st[0]);
+    const before = display[i - 1];
     const w = Math.max(2, (st[1] - st[0]) * k);
     occ.bar.push([x, x + w]);
     const segments = (opts.trouble === false ? [{ a: st[0], b: st[1], level: 'ok' as Trouble }] : barSegments(st, p)).map((s) => ({
       ...s,
-      x: (s.a - from) * k,
+      x: x + (s.a - st[0]) * k,
       w: Math.max(st[1] === st[0] ? 2 : 0, (s.b - s.a) * k),
     }));
     const k0 = p.stints.indexOf(st);
-    return { st, x, w, segments, pts: opts.points ? (p.ptsS?.[k0] ?? 0) : null, label: { text: durationText(st[1] - st[0]), x: 0, w: 0, lane: 'bar', inside: false } };
+    return { st, x, w, segments, goesOn: !!opts.join && !!before && before[1] === st[0] && before[1] > before[0] && st[1] > st[0], pts: opts.points ? (p.ptsS?.[k0] ?? 0) : null, label: { text: durationText(st[1] - st[0]), x: 0, w: 0, lane: 'bar', inside: false } };
   });
 
   // Per-quarter PF badges, right-aligned at the end of the quarter, in the top lane.
   const badges: BadgeLayout[] = [];
   for (const q of quarterStats(p, periods)) {
     if (opts.board || !q.pf || q.period < firstPeriod) continue;
-    const x = (periodEnd(q.period) - from) * k - BADGE_W - 1;
+    const x = scale.x(periodEnd(q.period), q.period) - BADGE_W - 1;
     badges.push({ period: q.period, n: q.pf, box: { x, w: BADGE_W, lane: 'top' } });
     occ.top.push([x, x + BADGE_W]);
   }
@@ -365,7 +372,7 @@ export function layoutRow(p: PlayerGame, periods: number, width: number, opts: {
   // Foul tick numbers, as close to the tick as possible. Tick lines also occupy the top lane.
   const ticks: TickLayout[] = [];
   for (const m of marks) {
-    const x = (m.t - from) * k;
+    const x = scale.x(m.t, m.period);
     const w = tickWidth(m.n);
     const lx = nearestFree(x - w / 2, w, occ.top, 0, width) ?? x - w / 2;
     occ.top.push([lx, lx + w]);
@@ -375,21 +382,31 @@ export function layoutRow(p: PlayerGame, periods: number, width: number, opts: {
 
   // Duration labels: inside for long stints; beside, then above, then below for short ones.
   let usesBottom = false;
-  for (const b of bars) {
-    const dur = b.st[1] - b.st[0];
+  bars.forEach((first, i) => {
+    if (first.goesOn) return void (first.label = { ...first.label, text: '', x: first.x });
+    // the whole stretch this label speaks for: this bar and the ones that go on from it after a gap
+    let n = i + 1;
+    while (bars[n]?.goesOn) n++;
+    const run = bars.slice(i, n);
+    const last = run.at(-1)!;
+    const dur = last.st[1] - first.st[0];
+    const b = { x: first.x, w: last.x + last.w - first.x, pts: first.pts === null ? null : run.reduce((x, r) => x + r.pts!, 0), label: { ...first.label, text: durationText(dur) } };
+    const inside = (text: string, w: number) => {
+      const at = run.length > 1 ? scale.labelX(first.st[0], last.st[1], w).x : b.x + (b.w - w) / 2;
+      const under = run.flatMap((r) => r.segments).findLast((s) => s.x <= at) ?? first.segments[0]!;
+      first.label = { text, x: at, w, lane: 'bar', inside: true, ...(run.length > 1 ? { over: under.level } : {}) };
+    };
     // Points on the bar ("12:00 · 8p") only inside a bar long enough for them; else the plain duration as usual.
     if (b.pts !== null && dur >= CHART.insideLabelMinSeconds) {
       const text = `${b.label.text} · ${b.pts}p`;
       const pw = labelWidth(text);
       if (pw <= b.w) {
-        b.label = { ...b.label, text, x: b.x + (b.w - pw) / 2, w: pw, lane: 'bar', inside: true };
-        continue;
+        return inside(text, pw);
       }
     }
     const w = labelWidth(b.label.text);
     if (dur >= CHART.insideLabelMinSeconds && w <= b.w) {
-      b.label = { ...b.label, x: b.x + (b.w - w) / 2, w, lane: 'bar', inside: true };
-      continue;
+      return inside(b.label.text, w);
     }
     const right = b.x + b.w + GAP + 1;
     const left = b.x - GAP - 1 - w;
@@ -407,8 +424,8 @@ export function layoutRow(p: PlayerGame, periods: number, width: number, opts: {
     }
     if (!placed && (opts.compact || opts.board)) {
       // These rows have no bottom lane: no room = no label (the readout still gives the duration).
-      b.label = { ...b.label, text: '', x: b.x, w: 0, lane: 'bar', inside: false };
-      continue;
+      first.label = { text: '', x: b.x, w: 0, lane: 'bar', inside: false };
+      return;
     }
     if (!placed) {
       const x = nearestFree(b.x + b.w / 2 - w / 2, w, occ.bottom, 0, width) ?? b.x;
@@ -416,8 +433,8 @@ export function layoutRow(p: PlayerGame, periods: number, width: number, opts: {
       usesBottom = true;
     }
     occ[placed.lane].push([placed.x, placed.x + placed.w]);
-    b.label = { ...b.label, ...placed, inside: false };
-  }
+    first.label = { text: b.label.text, ...placed, inside: false };
+  });
 
   return {
     width,
