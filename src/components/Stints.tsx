@@ -95,7 +95,8 @@ const measure = (text: string, px: number) => {
   if (measureCtx === undefined) measureCtx = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
   if (!measureCtx) return (text.length * 7.5 * px) / 12 + 10;
   measureCtx.font = barFont(px);
-  return Math.ceil(measureCtx.measureText(text).width) + 10;
+  // the bars' digits are all equally wide (tabular-nums); a canvas measures the font's own "1", narrower in some fonts
+  return Math.ceil(measureCtx.measureText(text.replace(/\d/g, '0')).width) + 10;
 };
 /** RK-38: a label outside a bar (the row's text, same font, 2 px each side) and the small type above a bar (10 px). */
 const labelSizes = (px: number, small: number) => {

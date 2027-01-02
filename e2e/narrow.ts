@@ -110,7 +110,7 @@ export async function neverGone(page: Page, sizes: Size[]) {
       await page.setViewportSize({ width, height });
       for (const p of parts) await expect(first.locator(p).first(), `${p} at ${width}`).toBeVisible();
       if (!address.startsWith('/player')) await expect(page.locator('.game-title').first(), `the score at ${width}`).toContainText('121');
-      await expect.poll(async () => (await first.locator(bars).first().boundingBox())!.width, { message: `the bars on ${address} at ${width}` }).toBeGreaterThanOrEqual(150);
+      await expect.poll(async () => (await first.locator(bars).first().boundingBox())?.width ?? 0, { message: `the bars on ${address} at ${width}` }).toBeGreaterThanOrEqual(150);
     }
   }
 }

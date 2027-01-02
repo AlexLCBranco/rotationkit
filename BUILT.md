@@ -5,6 +5,8 @@ Entries dated before 2026-11-16 were backfilled from the git commit messages (da
 spec commits left out). New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list and ideas").
 
 ## 2027-01-02
+- Numbers over a quarter's gap always fit, also in other letters (v0.51.1)
+  On some computers a number with many 1s ("11:01") could be cut at the end of a bar.
 - RK-73 — Links to databallr on a player's page (v0.51.0)
   On your own copy, two more buttons under a player's team, "WOWY" and "Stat line shift", open databallr already on him.
 - RK-72 — Quarters are four separate blocks (v0.50.0)
