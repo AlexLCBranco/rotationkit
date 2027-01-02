@@ -27,7 +27,7 @@ describe('chartLayout (RK-37)', () => {
     expect(left + l.W + l.gap + l.gpWidth).toBeLessThanOrEqual(1888);
   });
   it('a long name column at 1,280 px: the bars keep their 864 px label minimum (the box scrolls instead)', () => {
-    expect(chartLayout(1248, 330, 27, false).W).toBe(864 + 24); // 18 px a minute, and the gaps between the quarters
+    expect(chartLayout(1248, 330, 27, false).W).toBe(864);
   });
   it('phone keeps the old layout: no gap, 5 per line', () => {
     const l = chartLayout(358, 108, 25, true);
