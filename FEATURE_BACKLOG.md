@@ -78,7 +78,7 @@ A batch from the owner (2027-01-02, Claude chat, 31 numbered notes with pictures
 1. First read which pages already have Share or "Copy as image", and say so in the report.
 2. A game's chart: "Copy picture", the chart with the game's title and score, no buttons in it.
 3. `SITES.md` gets it, as private only.
-**Chosen in Claude chat, not yet confirmed by the owner:** the place (his answer to the list was silence, not a yes) and private only.
+**Chosen in Claude chat, not yet confirmed by the owner:** private only. The place is confirmed (owner, 2027-01-02, read the list back: "keep all").
 **Tests:** e2e (desktop and phone): the button is on a game's chart and ends with "Copied".
 **Estimate:** build ~30 min · suite ~10 min
 
